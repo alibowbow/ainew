@@ -1,5 +1,5 @@
 /* Official releases reviewed 2026-12-04. No cross-benchmark rankings inferred. */
-function applyWeekly20261204(models) {
+function applyWeekly20261204(models, metrics, rows) {
   const checkedAt='2026-12-04';
   function add(value) {
     const m=Object.assign({current:true,checkedAt,announcementDate:null,releaseDate:null,previewDate:null,apiDate:null,weightsDate:null,scores:{},sourceStatus:'official',recordType:'model',regionTags:[],apiPricing:{status:'unverified',checkedAt,source:value.source,note:'공식 고정 단가를 확인하지 못했습니다.'},benchmarkReview:{checkedAt,scope:'benchmark-only',source:value.source,aaStatus:'unconfirmed',note:'비교 가능한 독립 평가 수치는 확인하지 못했습니다.'}},value);
@@ -16,5 +16,16 @@ function applyWeekly20261204(models) {
   for(const [id,name,highlight,modality] of [['live','Gemini 4 Live','자연스러운 실시간 대화와 시각 기반 상호작용','음성 · 시각 정보 → 음성'],['live-translate','Gemini 4 Live Translate','70개 이상 언어의 실시간 음성 간 번역','음성 → 번역 음성']]) add({id:'gemini-4-'+id,name,family:'Gemini 4 Audio',provider:'Google DeepMind',region:'US',category:'voice',announcementDate:'2026-12-02',access:'Google Gemini 서비스 · 상세 제공 범위 확인',accessType:'custom-license',license:'Google 서비스 약관',params:'Gemini 4 Audio',context:'실시간 음성 상호작용',modality,highlight,source:live,sourceLabel:'Google Gemini 4 Audio 공식 모델 카드',note:'모델 카드 공개일을 발표일로 기록했으며 별도 API 및 일반 출시일은 확인하지 않았습니다.'});
   const cell='https://deepmind.google/models/gemma/cellgemma/';
   add({id:'cellgemma-e4b',name:'CellGemma E4B',family:'CellGemma',provider:'Google DeepMind',region:'US',category:'multimodal',announcementDate:'2026-12-01',releaseDate:'2026-12-01',weightsDate:'2026-12-01',access:'공개 모델 · 연구용',accessType:'open-weights',license:'공식 모델 조건 확인',params:'Gemma 4 E4B',context:'세포 반응 예측',modality:'세포 · 약물 · 생물학적 정보 → 세포 반응 예측',highlight:'약물에 대한 인간 세포 반응을 예측하는 생물학 연구 모델',source:cell,sourceLabel:'Google DeepMind CellGemma 공식 안내',sources:[cell,'https://gemma.ai/models/releases/']});
+  const mai='https://microsoft.ai/news/mai-transcribe-2-5/';
+  const maiCard='https://microsoft.ai/pdf/MAI-Transcribe-2.5-Model-Card-Memo.pdf';
+  add({id:'mai-transcribe-2-5',name:'MAI Transcribe 2.5',family:'MAI Transcribe',provider:'Microsoft',region:'US',category:'voice',announcementDate:'2026-12-03',previewDate:'2026-12-03',apiDate:'2026-12-03',access:'Microsoft Foundry 공개 프리뷰 · OpenRouter · Vercel · MAI Labs',accessType:'api-only',license:'Microsoft 및 각 서비스 약관',params:'65개 언어 · 최대 10,000개 키워드',context:'음성 1시간을 6초 미만에 처리한 Microsoft 내부 측정',modality:'음성 → 텍스트 · 화자 분리 · 단어별 타임스탬프',highlight:'다국어 음성 인식·화자 분리와 의료·전문 용어 인식',source:mai,sourceLabel:'Microsoft 공식 발표',sources:[mai,maiCard,'https://techcommunity.microsoft.com/blog/azure-ai-foundry-blog/mai-transcribe-2-5-1-on-multilingual-accuracy-and-speed-at-0-10-per-hour-of-audi/4578746'],note:'2026-12-03 Foundry 공개 프리뷰. Microsoft가 제시한 FLEURS 64개 언어 평균 WER은 4.5%, David AI 평가의 한국어 CER은 2.95%입니다. 수치는 평가 환경별로 달라집니다.',apiPricing:{status:'verified',currency:'USD',unit:'오디오 시간',rates:[{label:'음성 인식',amount:0.10}],checkedAt,source:mai,note:'Microsoft 발표 가격. 실제 과금과 프리뷰 조건은 선택한 제공사에서 확인.'}});
+  if(metrics && rows) {
+    const cohort='microsoft-mai-transcribe-2-5-20261203';
+    for(const [key,name,score,version] of [['mai25FleursWer','FLEURS 64개 언어 평균 WER',4.5,'FLEURS test · 64 languages · 지정 언어'],['mai25KoreanCer','David AI 한국어 CER',2.95,'David AI · Korean · separated channels'],['mai25DavidMixed','David AI 21개 언어 평균 오류율',7.45,'David AI · 21 languages · WER/CER 혼합']]) {
+      metrics[key]={key,name,description:'Microsoft 모델 카드 제공사 보고 결과. 평가 조건을 확인하세요.',direction:'lower',rankable:false};
+      const row={modelId:'mai-transcribe-2-5',benchmark:key,score,unit:'%',cohort,cohortLabel:'Microsoft MAI Transcribe 2.5 모델 카드 · 2026-12-03',modelVariant:'공개 프리뷰',source:maiCard,sourceLabel:'Microsoft 공식 모델 카드',sourceType:'provider-reported',checkedAt,publishedAt:'2026-12-03',rankMode:'reference',benchmarkVersion:version,harness:'Microsoft 모델 카드 보고 · 음성 평가',tools:'음성 인식',reasoningBudget:'해당 없음',comparisonNote:'평가 데이터·언어·오류 단위가 같은 경우에만 비교합니다.'};
+      const i=rows.findIndex(r=>r.modelId===row.modelId&&r.benchmark===key&&r.cohort===cohort);if(i<0)rows.push(row);else rows[i]=row;
+    }
+  }
   models.sort((a,b)=>(b.date||'').localeCompare(a.date||'')||a.name.localeCompare(b.name));
 }

@@ -53,7 +53,7 @@ const get = code => {
     vm.runInContext('applyWeekly20261123(MODELS,METRICS,BENCHMARK_ROWS,BENCHMARK_SNAPSHOTS)',context);
     vm.runInContext('applyWeekly20261130(MODELS,METRICS,BENCHMARK_ROWS,BENCHMARK_SNAPSHOTS)',context);
   }
-  if (code.startsWith('apply')) vm.runInContext('applyWeekly20261204(MODELS)',context);
+  if (code.startsWith('apply')) vm.runInContext('applyWeekly20261204(MODELS,METRICS,BENCHMARK_ROWS)',context);
   return value;
 };
 const models = get('MODELS'), rows = get('BENCHMARK_ROWS'), metrics = get('METRICS');
@@ -237,13 +237,13 @@ assert(get('comparisonBenchmarks([modelById("eleven-music-2-5")]).includes("ì•„ì
 console.log('All-source coverage, pagination, empty states and benchmark comparison: pass');
 
 // Weekly additions: no guessed dates, no open-world/open-source confusion.
-assert.equal(models.length,330);
-for (const id of ["medgemma-2-e4b","medgemma-2-26b-a4b","amazon-ergo-1-0","molmo-3-4b","molmo-3-8b","gemini-4-live","gemini-4-live-translate","cellgemma-e4b"]) assert(modelByIdTest(id), `Missing ${id}`);
+assert.equal(models.length,331);
+for (const id of ["mai-transcribe-2-5","medgemma-2-e4b","medgemma-2-26b-a4b","amazon-ergo-1-0","molmo-3-4b","molmo-3-8b","gemini-4-live","gemini-4-live-translate","cellgemma-e4b"]) assert(modelByIdTest(id), `Missing ${id}`);
 function modelByIdTest(id) { return models.find(m => m.id === id); }
 assert.equal(modelByIdTest("medgemma-2-e4b").weightsDate, "2026-12-03");
 assert.equal(modelByIdTest("gemini-4-live").apiDate, null);
 assert.equal(modelByIdTest("amazon-ergo-1-0").license, "Amazon Ergo Open-Weights License");
-assert.equal(rows.length,1034);
+assert.equal(rows.length,1037);
 assert.equal(get('modelById("gpt-6-astra-law").recordType'),'configuration');
 assert.equal(get('modelById("gpt-6-astra-law").releaseDate'),'2026-11-17');
 assert.equal(get('modelById("gpt-6-astra-law").apiDate'),'2026-11-17');
