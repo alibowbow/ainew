@@ -1130,3 +1130,72 @@ const weekly3011Before=JSON.stringify({models,rows,snapshots:get('BENCHMARK_SNAP
 get('applyWeekly20261130(MODELS,METRICS,BENCHMARK_ROWS,BENCHMARK_SNAPSHOTS)');
 assert.equal(JSON.stringify({models,rows,snapshots:get('BENCHMARK_SNAPSHOTS')}),weekly3011Before);
 console.log('November 30 releases, date states, regional/open filters, fresh benchmark cohorts and idempotence: pass');
+
+// Live search keeps the focused input mounted and filters only after typing or composition settles.
+const searchHandlers = new Map();
+const historyCountNode = {textContent:''};
+const historyResultsNode = {innerHTML:''};
+const catalogCountNode = {innerHTML:''};
+const catalogResultsNode = {innerHTML:''};
+const catalogBadge = {textContent:''};
+const catalogCategoryButton = {
+  dataset:{catalogCategory:'all'},
+  querySelector(selector) {
+    assert.equal(selector, '.number');
+    return catalogBadge;
+  },
+};
+const searchNodes = new Map([
+  ['#historyCount',historyCountNode], ['#historyResults',historyResultsNode],
+  ['#content .banner-count',catalogCountNode], ['#catalogResults',catalogResultsNode],
+]);
+let pendingSearch;
+context.document = {
+  addEventListener:(type,callback) => searchHandlers.set(type,callback),
+  querySelector(selector) {
+    assert(searchNodes.has(selector), 'live search unexpectedly redraws the page: '+selector);
+    return searchNodes.get(selector);
+  },
+  querySelectorAll(selector) {
+    assert.equal(selector, '#content [data-catalog-category]');
+    return [catalogCategoryButton];
+  },
+};
+context.window.addEventListener = () => {};
+context.setTimeout = callback => { pendingSearch = callback; return 1; };
+context.clearTimeout = () => { pendingSearch = undefined; };
+get('bind()');
+
+get('Object.assign(state,{route:"catalog",catalogCategory:"all",catalogRegion:"all",catalogAccess:"all",catalogPage:2})');
+const catalogInput = {id:'catalogSearch',value:'M',isConnected:true};
+searchHandlers.get('input')({target:catalogInput});
+const firstSearch = pendingSearch;
+catalogInput.value = 'MAI Transcribe 2.5';
+searchHandlers.get('input')({target:catalogInput});
+assert.notEqual(pendingSearch, firstSearch);
+assert.equal(catalogResultsNode.innerHTML, '');
+pendingSearch();
+assert(catalogResultsNode.innerHTML.includes('MAI Transcribe 2.5'));
+assert.equal(Number(catalogBadge.textContent), get('catalogList().length'));
+assert.equal(get('state.catalogPage'), 1);
+
+get('Object.assign(state,{route:"history",historyQuery:"",historyPeriod:"all",historyEra:"all"})');
+const historyInput = {id:'historySearch',value:'ㄷ',isConnected:true};
+searchHandlers.get('compositionstart')({target:historyInput});
+searchHandlers.get('input')({target:historyInput,isComposing:true});
+assert.equal(pendingSearch, undefined);
+assert.equal(get('state.historyQuery'), '');
+historyInput.value = '딥러닝';
+searchHandlers.get('compositionend')({target:historyInput});
+pendingSearch();
+assert.equal(get('state.historyQuery'), '딥러닝');
+assert.equal(historyCountNode.textContent, get('historyList().length')+' 사건');
+assert(historyResultsNode.innerHTML.includes('history-event'));
+
+const resultsBeforeNavigation = historyResultsNode.innerHTML;
+historyInput.value = '';
+searchHandlers.get('input')({target:historyInput});
+historyInput.isConnected = false;
+pendingSearch();
+assert.equal(historyResultsNode.innerHTML, resultsBeforeNavigation, 'detached input must not refresh a new page');
+console.log('Search typing, composition, counts and detached input handling: pass');

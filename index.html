@@ -225,11 +225,25 @@ function overview(){
   </section>
  </div>`;
 }
+function historyList(){
+ const query = state.historyQuery.trim().toLowerCase();
+ return HISTORY.filter(event => {
+  const year = parseInt(event.date, 10);
+  const period = year < 2000 ? "early" : year < 2020 ? "deep" : year < 2024 ? "generative" : "recent";
+  return (state.historyEra === "all" || event.era === state.historyEra)
+   && (state.historyPeriod === "all" || period === state.historyPeriod)
+   && (!query || [event.title,event.text,event.impact,event.tag,event.date].join(" ").toLowerCase().includes(query));
+ });
+}
+function historyResults(list){
+ const p = take(list, state.historyPage, 12, "history");
+ return list.length?'<div class="history-track">'+p.items.map(function(e){return '<article class="history-event" style="--c:'+esc(e.color||"")+'"><div class="history-meta"><time class="history-date">'+esc(e.date)+'</time><span class="type">'+esc(e.tag)+'</span></div><div class="history-copy"><h3>'+esc(e.title)+'</h3><p class="history-summary">'+esc(e.text)+'</p><div class="history-foot"><p class="history-impact"><b>의미 · 한계</b> '+esc(e.impact)+'</p><a class="history-source" href="'+esc(e.source)+'" target="_blank" rel="noopener noreferrer" title="'+esc(e.sourceLabel)+'" aria-label="원문: '+esc(e.sourceLabel)+'">원문 ↗</a></div></div></article>'}).join("")+'</div>'+p.pager:'<div class="empty">조건에 맞는 사건이 없습니다.</div>';
+}
 function historyView(){
  var names={all:"전체 주제",foundations:"기초 · 기호 AI",architectures:"아키텍처","deep-learning":"딥러닝","foundation-models":"언어 · 생성 미디어",reasoning:"추론 · 탐색",agents:"에이전트 · 로봇",science:"과학 AI"};
  var periods={all:"전체 시대",early:"1943–1999",deep:"2000–2019",generative:"2020–2023",recent:"2024–현재"};
- var q=state.historyQuery.trim().toLowerCase(),list=HISTORY.filter(function(e){var y=parseInt(e.date,10),period=y<2000?"early":y<2020?"deep":y<2024?"generative":"recent";return(state.historyEra==="all"||e.era===state.historyEra)&&(state.historyPeriod==="all"||period===state.historyPeriod)&&(!q||[e.title,e.text,e.impact,e.tag,e.date].join(" ").toLowerCase().indexOf(q)>-1)}),p=take(list,state.historyPage,12,"history");
- return '<header class="history-title"><h1>AI 역사</h1><span class="count">'+list.length+' 사건</span></header><section class="panel history-filter-panel"><div class="research-controls history-controls"><label><span class="sr-only">검색</span><input id="historySearch" type="search" value="'+esc(state.historyQuery)+'" placeholder="사건 · 기술 · 연도"></label><label><span class="sr-only">시대</span><select id="historyPeriod">'+Object.keys(periods).map(function(k){return '<option value="'+k+'" '+(state.historyPeriod===k?"selected":"")+'>'+periods[k]+'</option>'}).join("")+'</select></label><label><span class="sr-only">주제</span><select id="historyTopic">'+Object.keys(names).map(function(k){return '<option value="'+k+'" '+(state.historyEra===k?"selected":"")+'>'+names[k]+'</option>'}).join("")+'</select></label></div></section><section class="panel">'+(list.length?'<div class="history-track">'+p.items.map(function(e){return '<article class="history-event" style="--c:'+esc(e.color||"")+'"><div class="history-meta"><time class="history-date">'+esc(e.date)+'</time><span class="type">'+esc(e.tag)+'</span></div><div class="history-copy"><h3>'+esc(e.title)+'</h3><p class="history-summary">'+esc(e.text)+'</p><div class="history-foot"><p class="history-impact"><b>의미 · 한계</b> '+esc(e.impact)+'</p><a class="history-source" href="'+esc(e.source)+'" target="_blank" rel="noopener noreferrer" title="'+esc(e.sourceLabel)+'" aria-label="원문: '+esc(e.sourceLabel)+'">원문 ↗</a></div></div></article>'}).join("")+'</div>'+p.pager:'<div class="empty">조건에 맞는 사건이 없습니다.</div>')+'</section>';
+ const list = historyList();
+ return '<header class="history-title"><h1>AI 역사</h1><span class="count" id="historyCount">'+list.length+' 사건</span></header><section class="panel history-filter-panel"><div class="research-controls history-controls"><label><span class="sr-only">검색</span><input id="historySearch" type="search" value="'+esc(state.historyQuery)+'" placeholder="사건 · 기술 · 연도"></label><label><span class="sr-only">시대</span><select id="historyPeriod">'+Object.keys(periods).map(function(k){return '<option value="'+k+'" '+(state.historyPeriod===k?"selected":"")+'>'+periods[k]+'</option>'}).join("")+'</select></label><label><span class="sr-only">주제</span><select id="historyTopic">'+Object.keys(names).map(function(k){return '<option value="'+k+'" '+(state.historyEra===k?"selected":"")+'>'+names[k]+'</option>'}).join("")+'</select></label></div></section><section class="panel">'+ '<section class="panel" id="historyResults">'+historyResults(list)+'</section>';
 }
 function catalogScope(){
  const query = state.catalogQuery.trim().toLowerCase();
@@ -246,7 +260,7 @@ function catalogList(scope = catalogScope()){
  if(state.catalogSort==="oldest")list.sort(function(a,b){return a.date.localeCompare(b.date)});else if(state.catalogSort==="name")list.sort(function(a,b){return a.name.localeCompare(b.name)});else if(state.catalogSort==="provider")list.sort(function(a,b){return a.provider.localeCompare(b.provider)||b.date.localeCompare(a.date)});else list.sort(function(a,b){return b.date.localeCompare(a.date)||a.name.localeCompare(b.name)});
  return list;
 }
-function catalogView(){
+function catalogData(){
  const scope = catalogScope();
  const counts = new Map([["all", scope.length]]);
  for (const model of scope) counts.set(model.category, (counts.get(model.category) || 0) + 1);
@@ -254,14 +268,22 @@ function catalogView(){
  const category = state.catalogCategory;
  const openCatalog = state.route === "opensource";
  const list = catalogList(scope);
- const p = take(list, state.catalogPage, 12, "catalog");
- const cats = ["all", ...Object.keys(CATEGORY_LABELS)];
- const regions = {all:"전체 지역",China:"중국",US:"미국",Europe:"유럽",Korea:"한국",Global:"지역 미확인"};
  const allCategoryCount = cCount(category);
  const allModelsLink = openCatalog && category !== "all" && allCategoryCount > (counts.get(category) || 0)
   ? `<a class="source-link" href="#/catalog" data-route="catalog" data-category="${esc(category)}">전체 ${esc(CATEGORY_LABELS[category])} ${allCategoryCount}개 보기</a>`
   : "";
- return pageHeader(openCatalog ? "오픈소스 모델" : "모델 카탈로그", list.length, "결과", allModelsLink)+'<section class="panel"><div class="catalog-toolbar"><div class="filter-row" role="group" aria-label="모델 유형">'+cats.map(function(c){return '<button type="button" class="filter '+(state.catalogCategory===c?"active":"")+'" data-catalog-category="'+c+'">'+esc(c==="all"?"전체":CATEGORY_LABELS[c])+'<span class="number">'+(counts.get(c)||0)+'</span></button>'}).join("")+'</div><div class="catalog-controls"><input id="catalogSearch" type="search" value="'+esc(state.catalogQuery)+'" placeholder="모델명·제공사·기능 검색" aria-label="카탈로그 검색"><select id="catalogRegion" aria-label="지역 필터">'+Object.keys(regions).map(function(r){return '<option value="'+r+'" '+(state.catalogRegion===r?"selected":"")+'>'+regions[r]+'</option>'}).join("")+'</select><select id="catalogAccess" aria-label="공개 방식 필터"><option value="all" '+(state.catalogAccess==="all"?"selected":"")+'>전체 공개 방식</option><option value="open" '+(state.catalogAccess==="open"?"selected":"")+'>오픈소스 모델 · 오픈 웨이트 포함</option><option value="open-source-license" '+(state.catalogAccess==="open-source-license"?"selected":"")+'>OSI 오픈소스 라이선스</option><option value="open-weights" '+(state.catalogAccess==="open-weights"?"selected":"")+'>Open weights · 라이선스 별도</option><option value="api-only" '+(state.catalogAccess==="api-only"?"selected":"")+'>API 전용</option><option value="custom-license" '+(state.catalogAccess==="custom-license"?"selected":"")+'>커스텀/제품 라이선스</option></select><select id="catalogSort" aria-label="정렬"><option value="latest" '+(state.catalogSort==="latest"?"selected":"")+'>최신 공개일순</option><option value="oldest" '+(state.catalogSort==="oldest"?"selected":"")+'>오래된 순</option><option value="name" '+(state.catalogSort==="name"?"selected":"")+'>이름순</option><option value="provider" '+(state.catalogSort==="provider"?"selected":"")+'>제공사순</option></select></div></div>'+(p.items.length?'<div class="model-grid">'+p.items.map(card).join("")+'</div>'+p.pager:'<div class="empty"><b>조건에 맞는 모델이 없습니다.</b><br>검색어 또는 공개 방식 필터를 넓혀 보세요.</div>')+'</section>';
+ return {counts, list, allModelsLink};
+}
+function catalogResults(list){
+ const p = take(list, state.catalogPage, 12, "catalog");
+ return p.items.length?'<div class="model-grid">'+p.items.map(card).join("")+'</div>'+p.pager:'<div class="empty"><b>조건에 맞는 모델이 없습니다.</b><br>검색어 또는 공개 방식 필터를 넓혀 보세요.</div>';
+}
+function catalogView(){
+ const {counts, list, allModelsLink} = catalogData();
+ const openCatalog = state.route === "opensource";
+ const cats = ["all", ...Object.keys(CATEGORY_LABELS)];
+ const regions = {all:"전체 지역",China:"중국",US:"미국",Europe:"유럽",Korea:"한국",Global:"지역 미확인"};
+ return pageHeader(openCatalog ? "오픈소스 모델" : "모델 카탈로그", list.length, "결과", allModelsLink)+'<section class="panel"><div class="catalog-toolbar"><div class="filter-row" role="group" aria-label="모델 유형">'+cats.map(function(c){return '<button type="button" class="filter '+(state.catalogCategory===c?"active":"")+'" data-catalog-category="'+c+'">'+esc(c==="all"?"전체":CATEGORY_LABELS[c])+'<span class="number">'+(counts.get(c)||0)+'</span></button>'}).join("")+'</div><div class="catalog-controls"><input id="catalogSearch" type="search" value="'+esc(state.catalogQuery)+'" placeholder="모델명·제공사·기능 검색" aria-label="카탈로그 검색"><select id="catalogRegion" aria-label="지역 필터">'+Object.keys(regions).map(function(r){return '<option value="'+r+'" '+(state.catalogRegion===r?"selected":"")+'>'+regions[r]+'</option>'}).join("")+'</select><select id="catalogAccess" aria-label="공개 방식 필터"><option value="all" '+(state.catalogAccess==="all"?"selected":"")+'>전체 공개 방식</option><option value="open" '+(state.catalogAccess==="open"?"selected":"")+'>오픈소스 모델 · 오픈 웨이트 포함</option><option value="open-source-license" '+(state.catalogAccess==="open-source-license"?"selected":"")+'>OSI 오픈소스 라이선스</option><option value="open-weights" '+(state.catalogAccess==="open-weights"?"selected":"")+'>Open weights · 라이선스 별도</option><option value="api-only" '+(state.catalogAccess==="api-only"?"selected":"")+'>API 전용</option><option value="custom-license" '+(state.catalogAccess==="custom-license"?"selected":"")+'>커스텀/제품 라이선스</option></select><select id="catalogSort" aria-label="정렬"><option value="latest" '+(state.catalogSort==="latest"?"selected":"")+'>최신 공개일순</option><option value="oldest" '+(state.catalogSort==="oldest"?"selected":"")+'>오래된 순</option><option value="name" '+(state.catalogSort==="name"?"selected":"")+'>이름순</option><option value="provider" '+(state.catalogSort==="provider"?"selected":"")+'>제공사순</option></select></div></div>'+ '<div id="catalogResults">'+catalogResults(list)+'</div></section>';
 }
 function rows(metric){
  return BENCHMARK_ROWS.filter(function(r){return r.benchmark===metric.key}).map(function(r){return{m:modelById(r.modelId),s:r.score,r:r}}).filter(function(x){return x.m}).sort(function(a,b){if(a.r.cohort===b.r.cohort&&a.r.rankMode==="official")return a.r.officialRank-b.r.officialRank;return(metric.direction==="lower"?a.s-b.s:b.s-a.s)||a.m.name.localeCompare(b.m.name)});
@@ -380,7 +402,38 @@ function sourcesView(){
 }
 function view(){if(state.route==="history")return historyView();if(state.route==="catalog")return catalogView();if(state.route==="opensource")return catalogView();if(state.route==="benchmarks")return benchmarkView();if(state.route==="media")return mediaView();if(state.route==="sources")return sourcesView();return overview()}
 function dock(){var node=$("#compareDock"),models=state.pins.map(modelById).filter(Boolean);if(!models.length){node.classList.remove("show");node.innerHTML="";return}node.classList.add("show");node.innerHTML='<div class="compare-names">'+models.map(function(m){return'<span>'+esc(m.name)+'</span>'}).join("")+'</div><button type="button" data-action="compare">비교 '+models.length+'</button>'}
-function render(focus){state.route=routeNow();$(".stage").setAttribute("data-route",state.route);document.documentElement.setAttribute("data-theme",state.theme);nav();$("#content").innerHTML=view();dock();document.title=labelRoute(state.route)+" · Model Atlas";if(focus)setTimeout(function(){var input=$(focus);if(input){input.focus();if(input.setSelectionRange&&["text","search","url","tel","password"].indexOf(input.type)>-1)input.setSelectionRange(input.value.length,input.value.length)}},0)}
+let searchTimer;
+const composingSearches = new WeakSet();
+
+function updateSearchResults(input){
+ const isHistory = input.id === "historySearch";
+ const queryKey = isHistory ? "historyQuery" : "catalogQuery";
+ const pageKey = isHistory ? "historyPage" : "catalogPage";
+ state[queryKey] = input.value;
+ state[pageKey] = 1;
+
+ clearTimeout(searchTimer);
+ searchTimer = setTimeout(() => {
+  if (!input.isConnected) return;
+  if (isHistory) {
+   const list = historyList();
+   $("#historyCount").textContent = list.length + " 사건";
+   $("#historyResults").innerHTML = historyResults(list);
+   return;
+  }
+  const {counts, list, allModelsLink} = catalogData();
+  for (const button of $$("#content [data-catalog-category]")) {
+   $(".number", button).textContent = counts.get(button.dataset.catalogCategory) || 0;
+  }
+  $("#content .banner-count").innerHTML = "<b>" + list.length + "</b>결과" + allModelsLink;
+  $("#catalogResults").innerHTML = catalogResults(list);
+ }, 250);
+}
+function isLiveSearch(input){
+ return input?.id === "historySearch" || input?.id === "catalogSearch";
+}
+
+function render(focus){clearTimeout(searchTimer);state.route=routeNow();$(".stage").setAttribute("data-route",state.route);document.documentElement.setAttribute("data-theme",state.theme);nav();$("#content").innerHTML=view();dock();document.title=labelRoute(state.route)+" · Model Atlas";if(focus)setTimeout(function(){var input=$(focus);if(input){input.focus();if(input.setSelectionRange&&["text","search","url","tel","password"].indexOf(input.type)>-1)input.setSelectionRange(input.value.length,input.value.length)}},0)}
 function benchmarkReviewDetails(m){
  if(!m.benchmarkReview)return "";
  return '<div class="model-benchmark-review"><p class="bench-note">평가 검수 '+esc(m.benchmarkReview.checkedAt)+' · '+esc(m.benchmarkReview.note)+'</p>'+(m.benchmarkCaveat?'<p class="bench-note">'+esc(m.benchmarkCaveat)+'</p>':"")+'</div>';
@@ -454,7 +507,21 @@ function bind(){
   var mt=e.target.closest("[data-metric]");if(mt){state.benchmarkViewMode="registered";state.metric=mt.dataset.metric;state.benchmarkCohort=mt.dataset.cohort||"";state.benchmarkPage=1;render();$("#content").focus({preventScroll:true});window.scrollTo({top:0,behavior:"auto"});return}
   var ac=e.target.closest("[data-action]");if(ac){if(ac.dataset.action==="theme"){toggleTheme(ac)}else if(ac.dataset.action==="expand-history"){state.historyExpanded=true;render()}else if(ac.dataset.action==="compare"){openCompare()}else if(ac.dataset.action==="close-modal"){closeModal()}return}
  });
- document.addEventListener("input",function(e){if(e.target&&e.target.id==="historySearch"){state.historyQuery=e.target.value;state.historyPage=1;render("#historySearch");return}if(e.target&&e.target.id==="catalogSearch"){state.catalogQuery=e.target.value;state.catalogPage=1;render("#catalogSearch")}});
+ document.addEventListener("compositionstart", event => {
+  if (!isLiveSearch(event.target)) return;
+  composingSearches.add(event.target);
+  clearTimeout(searchTimer);
+ });
+ document.addEventListener("compositionend", event => {
+  if (!isLiveSearch(event.target)) return;
+  composingSearches.delete(event.target);
+  updateSearchResults(event.target);
+ });
+ document.addEventListener("input", event => {
+  if (isLiveSearch(event.target) && !event.isComposing && !composingSearches.has(event.target)) {
+   updateSearchResults(event.target);
+  }
+ });
  document.addEventListener("change",function(e){if(!e.target)return;if(e.target.id==="benchmarkMetric"){state.metric=e.target.value;state.benchmarkCohort="";state.benchmarkPage=1;render("#benchmarkMetric");return}if(e.target.id==="benchmarkCohort"){state.benchmarkCohort=e.target.value;state.benchmarkPage=1;render("#benchmarkCohort");return}if(e.target.id==="historyPeriod"){state.historyPeriod=e.target.value;state.historyPage=1;render("#historyPeriod");return}if(e.target.id==="historyTopic"){state.historyEra=e.target.value;state.historyPage=1;render("#historyTopic");return}if(e.target.id==="catalogRegion"){state.catalogRegion=e.target.value;state.catalogPage=1;render()}if(e.target.id==="catalogAccess"){state.catalogAccess=e.target.value;state.catalogPage=1;render()}if(e.target.id==="catalogSort"){state.catalogSort=e.target.value;state.catalogPage=1;render()}});
  document.addEventListener("submit",function(e){if(e.target&&(e.target.id==="globalSearchForm"||e.target.id==="heroSearchForm")){e.preventDefault();state.catalogQuery=$(e.target.id==="heroSearchForm"?"#heroSearch":"#globalSearch").value.trim();state.catalogCategory="all";state.catalogRegion="all";state.catalogAccess="all";state.catalogPage=1;go("catalog")}});
  document.addEventListener("keydown",function(e){
