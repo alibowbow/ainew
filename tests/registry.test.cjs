@@ -130,6 +130,32 @@ const openCount=get('catalogList().length');
 assert(get('catalogList().every(isOpenModel)'));
 get('state.route="catalog"');
 assert.equal(get('catalogList().length'),models.length,'open filter leaks across routes');
+
+// A category badge predicts the filtered total before the user changes categories.
+function verifyCatalogCounts(route, region, access, query) {
+  get(`Object.assign(state, ${JSON.stringify({route,catalogRegion:region,catalogAccess:access,catalogQuery:query,catalogCategory:'all',catalogPage:1})})`);
+  const badges = [...get('catalogView()').matchAll(/data-catalog-category="([^"]+)"[^>]*>[^<]*<span class="number">(\d+)<\/span>/g)];
+  assert.equal(badges.length, Object.keys(get('CATEGORY_LABELS')).length + 1);
+  for (const [, category, badge] of badges) {
+    get(`state.catalogCategory=${JSON.stringify(category)}`);
+    const rendered = get('catalogView()');
+    assert(rendered.includes(`<div class="banner-count"><b>${badge}</b>결과`), `${route} / ${region} / ${category}: category badge differs from results`);
+    assert.equal([...rendered.matchAll(/class="model-card"/g)].length, Math.min(Number(badge), 12));
+  }
+}
+
+verifyCatalogCounts('catalog', 'all', 'all', '');
+verifyCatalogCounts('opensource', 'all', 'all', '');
+verifyCatalogCounts('catalog', 'US', 'api-only', 'transcribe');
+get('state.route="opensource";state.catalogCategory="music";state.catalogRegion="all";state.catalogAccess="all";state.catalogQuery=""');
+const openMusicCount = models.filter(m => m.category === 'music' && get(`isOpenModel(modelById(${JSON.stringify(m.id)}))`)).length;
+const musicCount = models.filter(m => m.category === 'music').length;
+assert(openMusicCount < musicCount);
+assert(get('catalogView()').includes(`data-category="music">전체 음악 ${musicCount}개 보기`));
+get('state.route="catalog";state.catalogCategory="music"');
+assert.equal(get('catalogList().length'), musicCount);
+get('state.catalogCategory="all"');
+
 get('state.catalogRegion="Korea"');
 assert.equal(get('catalogList().length'),8);
 get('state.catalogRegion="China";state.catalogAccess="open"');
