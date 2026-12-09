@@ -56,6 +56,7 @@ const get = code => {
   if (code.startsWith('apply')) {
     vm.runInContext('applyWeekly20261204(MODELS,METRICS,BENCHMARK_ROWS)',context);
     vm.runInContext('applyWeekly20261207(MODELS,METRICS,BENCHMARK_ROWS,BENCHMARK_SNAPSHOTS)',context);
+    vm.runInContext('applyDecisionCatalog(MODELS,METRICS,BENCHMARK_ROWS)',context);
   }
   return value;
 };
@@ -266,13 +267,13 @@ assert(get('comparisonBenchmarks([modelById("eleven-music-2-5")]).includes("아�
 console.log('All-source coverage, pagination, empty states and benchmark comparison: pass');
 
 // Weekly additions: no guessed dates, no open-world/open-source confusion.
-assert.equal(models.length,357);
+assert.equal(models.length,382);
 for (const id of ["mai-transcribe-2-5","medgemma-2-e4b","medgemma-2-26b-a4b","amazon-ergo-1-0","molmo-3-4b","molmo-3-8b","gemini-4-live","gemini-4-live-translate","cellgemma-e4b"]) assert(modelByIdTest(id), `Missing ${id}`);
 function modelByIdTest(id) { return models.find(m => m.id === id); }
 assert.equal(modelByIdTest("medgemma-2-e4b").weightsDate, "2026-12-03");
 assert.equal(modelByIdTest("gemini-4-live").apiDate, '2026-12-02');
 assert.equal(modelByIdTest("amazon-ergo-1-0").license, "Amazon Ergo Open-Weights License");
-assert.equal(rows.length,1070);
+assert.equal(rows.length,1100);
 assert.equal(get('modelById("gpt-6-astra-law").recordType'),'configuration');
 assert.equal(get('modelById("gpt-6-astra-law").releaseDate'),'2026-11-17');
 assert.equal(get('modelById("gpt-6-astra-law").apiDate'),'2026-11-17');
@@ -368,7 +369,7 @@ for(const [id,apiId,languages] of [
   assert(m.highlight.includes(languages));
   assert(!get('isOpenModel(modelById('+JSON.stringify(id)+'))'));
 }
-assert.equal(openCount,155);
+assert.equal(openCount,157);
 get('state.route="catalog";state.catalogCategory="voice";state.catalogRegion="all";state.catalogAccess="all";state.catalogQuery=""');
 assert(get('catalogList().some(m=>m.id==="gemini-3-8-flash-tts")'));
 assert(get('catalogList().some(m=>m.id==="gemini-3-8-flash-lite-tts")'));
@@ -421,15 +422,15 @@ assert.equal(get('catalogList().length'),models.length,'weekly open filter leaks
 console.log('September 28 launches, lineage, prices, benchmark metadata and filter isolation: pass');
 
 const priceStatuses=new Set(['verified','provider-dependent','no-public-rate','unverified']);
-const firstPartyHosts=new Set(['developers.openai.com','platform.claude.com','ai.google.dev','cloud.google.com','api-docs.deepseek.com','docs.x.ai','docs.meshy.ai','docs.z.ai','docs.mistral.ai','platform.minimaxi.com','www.upstage.ai','help.aliyun.com','ideogram.ai','particle.ai','fal.ai','blog.google','www.inceptionlabs.ai','microsoft.ai','learn.microsoft.com','dev.meta.ai','research.meta.ai','www.anthropic.com','www.minimax.io','platform.kimi.ai','huggingface.co','www.liquid.ai','tinker-docs.thinkingmachines.ai','docs.aws.amazon.com','docs.qwencloud.com','platform.stepfun.ai','fish.audio','bfl.ai']);
+const firstPartyHosts=new Set(['developers.openai.com','platform.claude.com','ai.google.dev','cloud.google.com','api-docs.deepseek.com','docs.x.ai','docs.meshy.ai','docs.z.ai','docs.mistral.ai','platform.minimaxi.com','www.upstage.ai','help.aliyun.com','ideogram.ai','particle.ai','fal.ai','blog.google','www.inceptionlabs.ai','microsoft.ai','learn.microsoft.com','dev.meta.ai','research.meta.ai','www.anthropic.com','www.minimax.io','platform.kimi.ai','huggingface.co','www.liquid.ai','tinker-docs.thinkingmachines.ai','docs.aws.amazon.com','docs.qwencloud.com','platform.stepfun.ai','fish.audio','bfl.ai','openrouter.ai']);
 for(const m of models){
   const p=m.apiPricing;
   assert(p&&priceStatuses.has(p.status), 'missing price status: '+m.id);
-  assert(['2026-09-24','2026-09-27','2026-09-28','2026-09-29','2026-10-01','2026-10-05','2026-10-12','2026-10-19','2026-10-23','2026-10-26','2026-10-31','2026-11-02','2026-11-09','2026-11-13','2026-11-16','2026-11-18','2026-11-19','2026-11-23','2026-11-30','2026-12-04','2026-12-07'].includes(p.checkedAt),'unexpected price check date: '+m.id);
+  assert(['2026-09-24','2026-09-27','2026-09-28','2026-09-29','2026-10-01','2026-10-05','2026-10-12','2026-10-19','2026-10-23','2026-10-26','2026-10-31','2026-11-02','2026-11-09','2026-11-13','2026-11-16','2026-11-18','2026-11-19','2026-11-23','2026-11-30','2026-12-04','2026-12-07','2026-12-09'].includes(p.checkedAt),'unexpected price check date: '+m.id);
   if(p.status==='verified'){
     assert(firstPartyHosts.has(new URL(p.source).hostname),'unofficial price source: '+m.id);
     assert(['USD','CNY','CREDITS'].includes(p.currency) && p.unit && p.rates.length,'incomplete price: '+m.id);
-    assert(p.rates.every(r=>r.label && Number.isFinite(r.amount) && r.amount>=0)&&p.rates.some(r=>r.amount>0),'invalid price: '+m.id);
+    assert(p.rates.every(r=>r.label && Number.isFinite(r.amount) && r.amount>=0)&&(p.rates.some(r=>r.amount>0)||m.decision?.free===true),'invalid price: '+m.id);
   } else {
     assert(!p.rates && p.note,'unknown price must not invent rates: '+m.id);
   }
@@ -571,7 +572,7 @@ assert(launchPanel.includes('low <b>42</b>'));
 assert(launchPanel.includes('max <b>52</b>'));
 assert(launchPanel.includes('aa-current-score\">53</td>'));
 assert(css.includes('.modal-head{position:sticky;top:0;'));
-assert(html.includes('atlas.css?v=20261204.1'),'stylesheet URL must invalidate old cached CSS');
+assert(html.includes('atlas.css?v=20261209.1'),'stylesheet URL must invalidate old cached CSS');
 assert(html.includes('aa-index-2026-10-01.js?v=1'),'score data URL must invalidate old cached JS');
 assert(html.includes('launches-2026-10-01.js?v=2'),'launch data URL must invalidate old cached JS');
 assert.equal((html.match(/aria-label="(?:상세|비교) 창 닫기">닫기/g)||[]).length,2);
