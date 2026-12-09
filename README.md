@@ -129,3 +129,11 @@ Source: https://artificialanalysis.ai/articles/openai-has-the-2-model-in-the-int
 On future benchmark reviews, update the chart source, image, edition, publication date and verification date together. Retain the complete publisher chart, its error fallback, and a link to the article.
 
 Responsive verification: `tests/weekly-responsive.html` renders the overview, catalog and benchmark routes in 320/390/768/1280px frames.
+
+## Model picker
+
+Open [작업에 맞는 AI 모델](https://alibowbow.github.io/ainew/#/finder). It groups candidates by work: structured decisions, text, coding, scientific reasoning, visual understanding, and media generation. A task uses a single clearly labeled benchmark snapshot when one is registered; media and visual candidates without a comparable snapshot are listed by release date, not by an invented score.
+
+The decision view's dated registry separates OpenRouter endpoint capabilities and price from independent Artificial Analysis Decision Index v2.1 performance and latency. Missing scores stay blank. The workload calculator estimates text input cost in USD using the displayed OpenRouter rate; it is not a quote for media or a guarantee of free capacity. Select a model for its sources or pin up to four to compare. The upstream model list is linked for the latest availability; the local comparison is a checked snapshot.
+
+Refresh decision model metadata in `decisions-2026-12-09.js` or a new dated snapshot: match exact model/API versions, label modality and price per route, preserve missing values, and do not assign a score from a differently named checkpoint without evidence. Run `node --test tests/*.test.cjs`.
