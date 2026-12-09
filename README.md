@@ -132,7 +132,7 @@ Responsive verification: `tests/weekly-responsive.html` renders the overview, ca
 
 ## Model picker
 
-Open [작업에 맞는 AI 모델](https://alibowbow.github.io/ainew/#/finder). It groups candidates by work: structured decisions, text, coding, scientific reasoning, visual understanding, and media generation. A task uses a single clearly labeled benchmark snapshot when one is registered; media and visual candidates without a comparable snapshot are listed by release date, not by an invented score.
+Open [작업에 맞는 AI 모델](https://alibowbow.github.io/ainew/#/finder). It groups candidates by work: structured decisions, text, coding, scientific reasoning, visual understanding, and media generation. The default All Models tab exposes the entire registry; each task tab derives its full candidate list from catalog data. Search, filter by provider or access, and load 24 entries at a time. Media offers image, video, voice/transcription, music, 3D, and simulation filters. A task uses a single clearly labeled benchmark snapshot when one is registered; candidates missing that evaluation are still visible without a score. Price sorting uses comparable USD input-token rates only.
 
 The decision view's dated registry separates OpenRouter endpoint capabilities and price from independent Artificial Analysis Decision Index v2.1 performance and latency. Missing scores stay blank. The workload calculator estimates text input cost in USD using the displayed OpenRouter rate; it is not a quote for media or a guarantee of free capacity. Select a model for its sources or pin up to four to compare. The upstream model list is linked for the latest availability; the local comparison is a checked snapshot.
 

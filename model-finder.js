@@ -1,14 +1,15 @@
 /* Workload-first browsing. Recommendations are evidence snapshots, not a universal rank. */
 const FINDER_TASKS = [
+  {id:'all',name:'전체 모델',icon:'layers',desc:'등록된 모델 모두',category:'all'},
   {id:'decision',name:'판정·라우팅',icon:'bulb',desc:'의도 분류 · 도구 선택',category:'decision'},
   {id:'writing',name:'글·대화',icon:'chat',desc:'작성 · 분석 · 응답',category:'llm'},
   {id:'coding',name:'코딩',icon:'layers',desc:'코드 수정 · 터미널 작업',category:'reasoning'},
   {id:'reasoning',name:'전문 추론',icon:'sparkle',desc:'과학 · 기술 · 복합 사고',category:'reasoning'},
   {id:'vision',name:'이미지 이해',icon:'image',desc:'문서 · 차트 · 화면 해석',category:'multimodal'},
-  {id:'media',name:'콘텐츠 생성',icon:'play',desc:'이미지 · 영상 · 음성',category:'image'}
+  {id:'media',name:'미디어·생성',icon:'play',desc:'이미지 · 영상 · 음성 외',category:'image'}
 ];
 const FINDER_MEDIA = [
-  ['image','이미지'],['video','영상'],['voice','음성'],['music','음악'],['3d','3D'],['world','시뮬레이션']
+  ['all','모든 유형'],['image','이미지'],['video','영상'],['voice','음성·전사'],['music','음악'],['3d','3D'],['world','시뮬레이션']
 ];
 const FINDER_DECISIONS = [
   ['all','전체'],['routing','의도·도구 선택'],['vision','이미지 판정'],
@@ -37,9 +38,9 @@ function finderOpen(task){
   if(location.hash===hash)render();else location.hash=hash;
 }
 function finderTaskTiles(compact=false){
-  return `<nav class="finder-tiles" aria-label="작업별 AI 모델 찾기">${FINDER_TASKS.map(t=>
+  return `<nav class="finder-tiles${compact?'':' finder-tiles-expanded'}" aria-label="작업별 AI 모델 찾기">${FINDER_TASKS.filter(t=>!compact||t.id!=='all').map(t=>
     `<a href="#/finder?task=${t.id}" data-finder-task="${t.id}"${!compact&&finderHash().id===t.id?' aria-current="page"':''}>
-     ${icon(t.icon)}<span><strong>${esc(t.name)}</strong><small>${esc(t.desc)}</small></span></a>`).join('')}</nav>`;
+     ${icon(t.icon)}<span><strong>${esc(t.name)}${compact?'':` <span class="finder-count">${finderTaskCount(t)}</span>`}</strong><small>${esc(t.desc)}</small></span></a>`).join('')}</nav>`;
 }
 function finderOverview(){
   return `<section class="overview-panel finder-home" aria-labelledby="finder-home-title">
@@ -124,38 +125,138 @@ function finderDecisionView(){
     사양·단가: <a href="${DECISION_CATALOG}" target="_blank" rel="noopener noreferrer">OpenRouter 카탈로그</a> 기준(경로 미확인 Snap은 AA 인용 단가). 입력량 추정에는 미디어 변환·재시도 비용이 포함되지 않습니다. 무료*는 요청 한도가 별도로 적용됩니다.</p>
   </section>`;
 }
-function finderEvidence(task){
+const FINDER_PAGE_SIZE=24;
+const FINDER_LANGUAGE=new Set(['llm','reasoning','multimodal']);
+const FINDER_GENERATIVE=new Set(FINDER_MEDIA.map(([id])=>id).filter(id=>id!=='all'));
+const FINDER_ACCESS=[
+  ['all','전체'],['open','공개 모델'],['api-only','API·서비스'],['priced','공식 요금 확인']
+];
+const finderSearchKey=value=>String(value||'').normalize('NFKC').toLowerCase();
+const finderSearchCompact=value=>finderSearchKey(value).replace(/[^\p{L}\p{N}]+/gu,'');
+function finderModelMatches(m,task,measured){
+  if(task==='all')return true;
+  if(task==='decision')return m.category==='decision'&&Boolean(m.decision);
+  if(task==='media')return FINDER_GENERATIVE.has(m.category);
+  if(measured?.has(m.id))return true;
+  if(!FINDER_LANGUAGE.has(m.category))return false;
+  const mode=m.modality||'';
+  const [input,output]=mode.split(/→|↔|->/);
+  // Exclude embeddings, classifiers and domain-specific predictors from general text jobs.
+  if(output&&!/텍스트|text|코드|code|행동|산출물|에이전트/i.test(output))return false;
+  if(task==='writing')return /텍스트|text|언어|language/i.test(output||input);
+  if(task==='vision')return /이미지|image|vision|영상|video|컴퓨터 화면/i.test(input);
+  const info=[mode,m.id,m.highlight,(m.tags||[]).join(' ')].join(' ');
+  if(task==='coding')return /코드|코딩|프로그래밍|개발 에이전트|소프트웨어|터미널|coding|coder|swe[- ]bench|code\b|programming|terminal/i.test(info);
+  return task==='reasoning'&&(m.category==='reasoning'||/추론|reasoning|thinking|수학|math\b|과학|science/i.test(info));
+}
+function finderTaskCount(task){
+  const evidence=finderEvidenceMap(task);
+  return MODELS.filter(m=>finderModelMatches(m,task.id,evidence)).length;
+}
+function finderEvidenceMap(task){
   const spec=FINDER_BENCHMARKS[task.id];
-  const media=task.id==='media';
-  if(spec&&!spec.unranked){
-    const seen=new Set();
-    const result=BENCHMARK_ROWS.filter(r=>r.benchmark===spec.metric&&r.cohort===spec.cohort)
-      .sort((a,b)=>b.score-a.score).map(r=>({r,m:modelById(r.modelId)}))
-      .filter(x=>x.m&&!seen.has(x.m.id)&&seen.add(x.m.id));
-    return {rows:result.slice(0,8),title:spec.name,note:spec.note,category:task.category,metric:spec.metric,cohort:spec.cohort};
+  const match=new Map();
+  if(spec&&!spec.unranked) for(const row of BENCHMARK_ROWS){
+    if(row.benchmark===spec.metric&&row.cohort===spec.cohort&&(!match.has(row.modelId)||match.get(row.modelId).score<row.score)){
+      match.set(row.modelId,row);
+    }
   }
-  const category=media?state.finder.media:task.category;
-  const rows=MODELS.filter(m=>m.category===category&&m.current!==false&&m.date)
-    .sort((a,b)=>b.date.localeCompare(a.date)||a.name.localeCompare(b.name)).slice(0,8).map(m=>({m,r:null}));
-  return {rows,title:media?'최근 공개 모델':spec.name,category,
-    note:media?'이 목록은 최근 공개 순입니다. 이미지·영상·음성 가격 단위와 성능은 서로 비교하지 않습니다.':spec.note};
+  return match;
+}
+function finderGeneralSettings(task){
+  const panes=state.finder.panes||(state.finder.panes=Object.create(null));
+  return panes[task.id]||(panes[task.id]={query:'',provider:'all',access:'all',media:'all',sort:FINDER_BENCHMARKS[task.id]&&!FINDER_BENCHMARKS[task.id].unranked?'evidence':'latest',limit:FINDER_PAGE_SIZE});
+}
+function finderTokenPrice(m){
+  const p=m.apiPricing;
+  if(p?.status!=='verified'||p.currency!=='USD'||!(/^(100만 토큰|1M (?:input )?tokens)$/i.test(p.unit)))return Infinity;
+  const input=p.rates.find(r=>/^(입력|input)(?:\s*(?:정가|·\s*cache miss))?$/i.test(r.label)&&Number.isFinite(r.amount));
+  return input?input.amount:Infinity;
+}
+function finderEvidence(task,settings=finderGeneralSettings(task)){
+  const spec=FINDER_BENCHMARKS[task.id];
+  const ranked=Boolean(spec&&!spec.unranked);
+  const scores=finderEvidenceMap(task);
+  const base=MODELS.filter(m=>finderModelMatches(m,task.id,scores)&&
+    (task.id!=='media'||settings.media==='all'||m.category===settings.media));
+  const providers=[...new Set(base.map(m=>m.provider).filter(Boolean))].sort((a,b)=>a.localeCompare(b));
+  const query=finderSearchKey(settings.query).trim().split(/\s+/).filter(Boolean);
+  const date=m=>m.date||'';
+  const rows=base.filter(m=>{
+    if(settings.provider!=='all'&&m.provider!==settings.provider)return false;
+    if(settings.access==='priced'&&m.apiPricing?.status!=='verified')return false;
+    if(settings.access!=='priced'&&!accessMatches(m,settings.access))return false;
+    if(!query.length)return true;
+    const hay=finderSearchKey([m.name,m.id,m.family,m.provider,m.modality,m.highlight,CATEGORY_LABELS[m.category]].join(' '));
+    const modelKey=finderSearchCompact(m.name)+':'+finderSearchCompact(m.id);
+    return query.every(token=>hay.includes(token)||(finderSearchCompact(token)&&modelKey.includes(finderSearchCompact(token))));
+  }).map(m=>({m,r:scores.get(m.id)||null})).sort((a,b)=>{
+    if(settings.sort==='evidence'&&(a.r||b.r)){
+      if(!a.r)return 1;
+      if(!b.r)return -1;
+      if(b.r.score!==a.r.score)return b.r.score-a.r.score;
+    }
+    if(settings.sort==='price'){
+      const aa=finderTokenPrice(a.m), bb=finderTokenPrice(b.m);
+      if(aa!==bb)return aa-bb;
+    }
+    if(settings.sort==='name')return a.m.name.localeCompare(b.m.name);
+    return date(b.m).localeCompare(date(a.m))||a.m.name.localeCompare(b.m.name);
+  });
+  return {rows,providers,total:base.length,category:task.id==='media'?settings.media:task.category,
+    note: ranked?spec.note+' 이 평가에 없는 모델도 포함합니다.':task.id==='vision'?'이미지나 영상 입력을 지원하는 이해 모델을 모았어요. 이미지 생성과 디시전 모델은 별도 탭에 있습니다.':task.id==='media'?'이미지·영상·음성·음악·3D·시뮬레이션을 유형별로 찾아보세요. 서로 다른 요금 단위는 비교하지 않습니다.':'전체 카탈로그를 바로 검색하고, 작업 탭에서 후보를 좁힐 수 있어요.',
+    metric:ranked?spec.metric:null, title:ranked?spec.name:null, cohort:ranked?spec.cohort:null};
+}
+function finderGeneralResults(task,d,f){
+  const shown=d.rows.slice(0,f.limit);
+  return `<p class="finder-result-summary" role="status">${d.rows.length}개 결과 · ${shown.length}개 표시 <small>(이 목록 ${d.total}개)</small></p>
+    ${shown.length?`<div class="finder-table-wrap" role="region" aria-label="${esc(task.name)} 모델 비교" tabindex="0"><table class="finder-table finder-general">
+     <thead><tr><th scope="col">모델</th><th scope="col">강점 · 입출력</th><th scope="col">${d.metric?'평가 점수':'공개 날짜'}</th><th scope="col">API 요금</th><th scope="col">비교·원문</th></tr></thead>
+     <tbody>${shown.map(({m,r})=>`<tr>
+       <th scope="row" data-label="모델"><button class="finder-name" type="button" data-model="${esc(m.id)}">${esc(m.name)}</button><small>${esc(m.provider)} · ${esc(CATEGORY_LABELS[m.category]||m.category)} · ${esc(accessKindLabel(m))}</small></th>
+       <td class="finder-fit" data-label="강점">${esc(m.highlight)}<small>${esc(m.modality)}</small></td>
+       <td class="finder-numeric" data-label="${d.metric?'평가':'공개 날짜'}">${d.metric?(r?esc(rowScore({r,s:r.score})):'—'):(m.date?esc(formatDate(m.date)):'—')}${r?.modelVariant?`<small>${esc(r.modelVariant)}</small>`:''}</td>
+       <td data-label="API 요금">${esc(apiPriceSummary(m))}</td><td class="finder-commands">${finderPin(m)} ${finderPortal(m)}</td></tr>`).join('')}</tbody></table></div>`:
+     '<p class="empty">조건에 맞는 모델이 없어요. 검색어나 필터를 바꿔보세요.</p>'}
+    ${shown.length<d.rows.length?`<button class="filter" type="button" id="finderGeneralMore" data-finder-general-more>모델 ${Math.min(FINDER_PAGE_SIZE,d.rows.length-shown.length)}개 더 보기</button>`:''}`;
 }
 function finderGeneralView(task){
-  const d=finderEvidence(task);
+  const f=finderGeneralSettings(task);
+  const d=finderEvidence(task,f);
+  const sort=[...(d.metric?[['evidence','이 평가 점수 우선']]:[]),['latest','최근 공개 순'],['name','모델 이름순'],...(task.id==='media'?[]:[['price','USD 입력 단가 낮은 순']])];
   return `<section class="overview-panel finder-workspace">
-    <header class="finder-section-head"><div><h2>${esc(task.name)} <small>· ${esc(d.title)}</small></h2><p>${esc(d.note)}</p></div>
+    <header class="finder-section-head"><div><h2>${esc(task.name)}${d.metric?` <small>· ${esc(d.title)}</small>`:''}</h2><p>${esc(d.note)}</p></div>
      <a class="source-link" href="#/catalog" data-route="catalog" data-category="${esc(d.category)}">전체 카탈로그 ↗</a></header>
-    ${task.id==='media'?`<div class="finder-controls finder-single"><label>생성 유형<select id="finderMedia">${finderOptionList(FINDER_MEDIA,d.category)}</select></label></div>`:''}
-    <div class="finder-table-wrap" role="region" aria-label="${esc(task.name)} 모델 비교" tabindex="0"><table class="finder-table finder-general">
-     <caption>${d.rows.length}개 후보${d.metric?' · 동일 평가 스냅샷':' · 강점과 가격을 확인할 후보'}</caption>
-     <thead><tr><th scope="col">모델</th><th scope="col">강점 · 입출력</th><th scope="col">${d.metric?'평가 점수':'공개 날짜'}</th><th scope="col">API 요금</th><th scope="col">비교·원문</th></tr></thead>
-     <tbody>${d.rows.map(({m,r})=>`<tr>
-       <th scope="row" data-label="모델"><button class="finder-name" type="button" data-model="${esc(m.id)}">${esc(m.name)}</button><small>${esc(m.provider)} · ${esc(accessKindLabel(m))}</small></th>
-       <td class="finder-fit" data-label="강점">${esc(m.highlight)}<small>${esc(m.modality)}</small></td>
-       <td class="finder-numeric" data-label="${d.metric?'평가':'공개 날짜'}">${r?esc(rowScore({r,s:r.score})):esc(formatDate(m.date))}${r?.modelVariant?`<small>${esc(r.modelVariant)}</small>`:''}</td>
-       <td data-label="API 요금">${esc(apiPriceSummary(m))}</td><td class="finder-commands">${finderPin(m)} ${finderPortal(m)}</td></tr>`).join('')}</tbody></table></div>
-    ${d.metric?`<button class="filter" type="button" data-route="benchmarks" data-metric="${d.metric}" data-cohort="${d.cohort}">평가 설정·출처 보기 ↗</button>`:''}
+    <div class="finder-controls finder-general-controls">
+      <label>모델 검색<input id="finderQuery" type="search" autocomplete="off" placeholder="모델명·제공사·기능" value="${esc(f.query)}"></label>
+      ${task.id==='media'?`<label>미디어 유형<select id="finderMedia">${finderOptionList(FINDER_MEDIA,f.media)}</select></label>`:''}
+      <label>제공사<select id="finderProvider">${finderOptionList([['all','모든 제공사'],...d.providers.map(p=>[p,p])],f.provider)}</select></label>
+      <label>접근 방식<select id="finderGeneralAccess">${finderOptionList(FINDER_ACCESS,f.access)}</select></label>
+      <label>정렬<select id="finderGeneralSort">${finderOptionList(sort,f.sort)}</select></label>
+    </div>
+    <div id="finderGeneralResults">${finderGeneralResults(task,d,f)}</div>
+    ${d.metric?`<button class="filter" type="button" data-route="benchmarks" data-metric="${d.metric}" data-cohort="${d.cohort}">평가 설정·출처 보기 ↗</button> <span class="finder-footnote">—는 이 평가의 점수가 없음을 뜻합니다.</span>`:''}
+    ${f.sort==='price'?'<p class="finder-footnote">미화 / 입력 100만 토큰의 기본 단가만 비교합니다. 그 외 단위·조건은 뒤에 표시합니다.</p>':''}
   </section>`;
+}
+function finderUpdateQuery(target){
+  if(target.id!=='finderQuery')return;
+  const task=finderHash();
+  const f=finderGeneralSettings(task);
+  f.query=target.value;
+  f.limit=FINDER_PAGE_SIZE;
+  const results=document.getElementById('finderGeneralResults');
+  if(results)results.innerHTML=finderGeneralResults(task,finderEvidence(task,f),f);
+}
+function finderMoreGeneral(){
+  const task=finderHash();
+  const f=finderGeneralSettings(task);
+  const previous=f.limit;
+  f.limit+=FINDER_PAGE_SIZE;
+  const results=document.getElementById('finderGeneralResults');
+  if(!results)return;
+  results.innerHTML=finderGeneralResults(task,finderEvidence(task,f),f);
+  results.querySelectorAll('.finder-name')[previous]?.focus({preventScroll:true});
 }
 function modelFinderView(){
   const task=finderHash();
@@ -165,9 +266,17 @@ function modelFinderView(){
    ${finderTaskTiles()}${task.id==='decision'?finderDecisionView():finderGeneralView(task)}`;
 }
 function finderSetControl(target){
-  const settings={finderFit:'fit',finderInput:'input',finderAccess:'access',finderSort:'sort',finderMedia:'media'};
+  const settings={finderFit:'fit',finderInput:'input',finderAccess:'access',finderSort:'sort'};
   if(settings[target.id]){
     state.finder[settings[target.id]]=target.value;state.finder.all=false;render('#'+target.id);return true;
+  }
+  const general={finderMedia:'media',finderProvider:'provider',finderGeneralAccess:'access',finderGeneralSort:'sort'};
+  if(general[target.id]){
+    const f=finderGeneralSettings(finderHash());
+    f[general[target.id]]=target.value;
+    if(target.id==='finderMedia')f.provider='all';
+    f.limit=FINDER_PAGE_SIZE;
+    render('#'+target.id);return true;
   }
   return false;
 }

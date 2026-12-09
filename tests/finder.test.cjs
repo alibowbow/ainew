@@ -47,3 +47,37 @@ test('task routes render without fabricating comparable scores',()=>{
   assert(run('overview().includes("작업에 맞는 모델 찾기")'));
   assert(run('benchmarkView().includes("Decision Index v2.1")'));
 });
+
+test('finder reaches the full catalog and exposes unbenchmarked models on every general task',()=>{
+  run('location.hash="#/finder"');
+  assert.equal(run('finderHash().id'),'all');
+  assert.equal(run('finderEvidence(finderHash()).rows.length'),run('MODELS.length'));
+  assert.equal(run('new Set(finderEvidence(finderHash()).rows.map(x=>x.m.id)).size'),run('MODELS.length'));
+  assert.equal(run('modelFinderView().match(/data-finder-general-more/g).length'),1);
+  for(const id of ['writing','coding','reasoning','vision','media']){
+    const task='FINDER_TASKS.find(t=>t.id==="'+id+'")';
+    assert(run('finderEvidence('+task+').rows.length>=50'),id);
+    assert(run('finderEvidence('+task+').rows.some(x=>!x.r)'),id);
+  }
+  assert(run('finderEvidence(FINDER_TASKS.find(t=>t.id==="vision")).rows.some(x=>x.m.id==="gemini-4-neon")'));
+  assert(run('finderEvidence(FINDER_TASKS.find(t=>t.id==="coding")).rows.some(x=>x.m.id==="gpt-6-2-sol")'));
+  assert(run('finderEvidence(FINDER_TASKS.find(t=>t.id==="writing")).rows.every(x=>x.m.id!=="embeddinggemma-2")'));
+  assert(run('finderEvidence(FINDER_TASKS.find(t=>t.id==="vision")).rows.every(x=>x.m.category!=="image")'));
+});
+test('general finder: uncapped media types, search, provider and access filters remain independent',()=>{
+  const media='FINDER_TASKS.find(t=>t.id==="media")';
+  assert.equal(run('finderEvidence('+media+',{...finderGeneralSettings('+media+'),media:"music"}).rows.length'),run('cCount("music")'));
+  for(const cat of ['music','image','video','voice','3d','world']){
+    const expr='finderEvidence('+media+',{...finderGeneralSettings('+media+'),media:"'+cat+'"})';
+    assert(run(expr+'.rows.length>=10'),cat);
+    assert(run(expr+'.rows.every(x=>x.m.category==="'+cat+'")'),cat);
+  }
+  const all='FINDER_TASKS[0]';
+  const filter=(extra)=>'finderEvidence('+all+',{...finderGeneralSettings('+all+'),'+extra+'}).rows';
+  assert.equal(run(filter('query:"GPT6.2 sol"')+'[0].m.id'),'gpt-6-2-sol');
+  assert(run(filter('provider:"OpenAI",access:"priced"')+'.every(x=>x.m.provider==="OpenAI"&&x.m.apiPricing?.status==="verified")'));
+  assert(run(filter('access:"open"')+'.some(x=>isOpenModel(x.m))'));
+  assert.equal(run(filter('query:"__never matches 97zz__"')+'.length'),0);
+  assert.equal(run('finderTokenPrice({apiPricing:{status:"verified",currency:"USD",unit:"1MP 이미지",rates:[{label:"입력",amount:.01}]}})'),Infinity);
+  assert.equal(run('finderTokenPrice({apiPricing:{status:"verified",currency:"USD",unit:"100만 토큰",rates:[{label:"입력",amount:.01}]}})'),.01);
+});

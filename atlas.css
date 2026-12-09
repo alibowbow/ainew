@@ -696,3 +696,13 @@ html.vt-theme .route-tabs button.active{view-transition-name:none}
   .finder-section-head p{grid-row:2;grid-column:1/-1}
   .finder-section-head>a{grid-row:1;grid-column:2;white-space:nowrap}
 }
+
+/* The picker shows every matching catalog entry, with compact on-page filters. */
+.finder-count{color:var(--muted);font-size:.68rem;font-weight:500;white-space:nowrap}
+.finder-general-controls{grid-template-columns:repeat(auto-fit,minmax(120px,1fr))}
+.finder-general-controls input{width:100%;min-width:0;min-height:38px;padding:4px 8px;color:var(--ink);background:var(--surface);border:1px solid var(--line-strong);border-radius:6px;font:inherit;font-size:.8rem}
+.finder-result-summary{font-size:.8rem;font-weight:650;margin:8px 0;color:var(--ink)}
+.finder-result-summary small{color:var(--muted);font-weight:400}
+#finderGeneralMore{margin:8px 6px 8px 0}
+@media(min-width:1051px){.finder-tiles-expanded{grid-template-columns:repeat(7,minmax(0,1fr))}}
+@media(max-width:620px){.finder-general-controls{grid-template-columns:repeat(2,minmax(0,1fr))}.finder-general-controls label:first-child{grid-column:1/-1}}
