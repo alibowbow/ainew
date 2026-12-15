@@ -37,7 +37,9 @@ const get = code => {
   }
   const currentCalls=new Set([
     'applyWeekly20261207(MODELS,METRICS,BENCHMARK_ROWS,BENCHMARK_SNAPSHOTS)',
-    'applyWeekly20261214(MODELS,METRICS,BENCHMARK_ROWS,BENCHMARK_SNAPSHOTS)'
+    'applyWeekly20261214(MODELS,METRICS,BENCHMARK_ROWS,BENCHMARK_SNAPSHOTS)',
+    'applyWeekly20261215(MODELS,METRICS,BENCHMARK_ROWS,BENCHMARK_SNAPSHOTS)',
+    'applyAaCurrent20261215(MODELS,METRICS,BENCHMARK_ROWS,BENCHMARK_SNAPSHOTS)'
   ]);
   if (code.startsWith('apply') && !currentCalls.has(code)) {
     vm.runInContext('applyWeekly20261019(MODELS,METRICS,BENCHMARK_ROWS,BENCHMARK_SNAPSHOTS)',context);
@@ -59,6 +61,8 @@ const get = code => {
     vm.runInContext('applyWeekly20261207(MODELS,METRICS,BENCHMARK_ROWS,BENCHMARK_SNAPSHOTS)',context);
     vm.runInContext('applyDecisionCatalog(MODELS,METRICS,BENCHMARK_ROWS)',context);
     vm.runInContext('applyWeekly20261214(MODELS,METRICS,BENCHMARK_ROWS,BENCHMARK_SNAPSHOTS)',context);
+    vm.runInContext('applyWeekly20261215(MODELS,METRICS,BENCHMARK_ROWS,BENCHMARK_SNAPSHOTS)',context);
+    vm.runInContext('applyAaCurrent20261215(MODELS,METRICS,BENCHMARK_ROWS,BENCHMARK_SNAPSHOTS)',context);
   }
   return value;
 };
@@ -212,7 +216,7 @@ assert.equal((aaHome.match(/id="aa-official-current-title"/g)||[]).length,1);
 assert(aaHome.includes('data-official-chart src="https://cdn.sanity.io/'));
 assert(aaHome.includes('<img data-official-chart src="https://huggingface.co/inclusionAI/Ming-Image-0.1-Design/resolve/main/assets/uiux_leaderboard.webp"'));
 assert(aaHome.includes('data-metric="aaImageUiuxDesign"'));
-assert(aaHome.includes('2026.11.17'));
+assert(aaHome.includes('2026.12.11'));
 assert(aaHome.includes('2026.10.01'));
 assert(aaHome.includes('Intelligence Index'));
 assert(aaHome.includes('gemini-4-argon-google-top-three-labs'));
@@ -276,13 +280,13 @@ assert(get('comparisonBenchmarks([modelById("eleven-music-2-5")]).includes("아�
 console.log('All-source coverage, pagination, empty states and benchmark comparison: pass');
 
 // Weekly additions: no guessed dates, no open-world/open-source confusion.
-assert.equal(models.length,409);
+assert.equal(models.length,423);
 for (const id of ["mai-transcribe-2-5","medgemma-2-e4b","medgemma-2-26b-a4b","amazon-ergo-1-0","molmo-3-4b","molmo-3-8b","gemini-4-live","gemini-4-live-translate","cellgemma-e4b"]) assert(modelByIdTest(id), `Missing ${id}`);
 function modelByIdTest(id) { return models.find(m => m.id === id); }
 assert.equal(modelByIdTest("medgemma-2-e4b").weightsDate, "2026-12-03");
 assert.equal(modelByIdTest("gemini-4-live").apiDate, '2026-12-02');
 assert.equal(modelByIdTest("amazon-ergo-1-0").license, "Amazon Ergo Open-Weights License");
-assert.equal(rows.length,1114);
+assert.equal(rows.length,1243);
 assert.equal(get('modelById("gpt-6-astra-law").recordType'),'configuration');
 assert.equal(get('modelById("gpt-6-astra-law").releaseDate'),'2026-11-17');
 assert.equal(get('modelById("gpt-6-astra-law").apiDate'),'2026-11-17');
@@ -378,7 +382,7 @@ for(const [id,apiId,languages] of [
   assert(m.highlight.includes(languages));
   assert(!get('isOpenModel(modelById('+JSON.stringify(id)+'))'));
 }
-assert.equal(openCount,175);
+assert.equal(openCount,181);
 get('state.route="catalog";state.catalogCategory="voice";state.catalogRegion="all";state.catalogAccess="all";state.catalogQuery=""');
 assert(get('catalogList().some(m=>m.id==="gemini-3-8-flash-tts")'));
 assert(get('catalogList().some(m=>m.id==="gemini-3-8-flash-lite-tts")'));
@@ -431,11 +435,11 @@ assert.equal(get('catalogList().length'),models.length,'weekly open filter leaks
 console.log('September 28 launches, lineage, prices, benchmark metadata and filter isolation: pass');
 
 const priceStatuses=new Set(['verified','provider-dependent','no-public-rate','unverified']);
-const firstPartyHosts=new Set(['openai.com','developers.openai.com','developers.cloudflare.com','platform.claude.com','ai.google.dev','cloud.google.com','api-docs.deepseek.com','docs.x.ai','docs.meshy.ai','docs.z.ai','docs.mistral.ai','platform.minimaxi.com','www.upstage.ai','help.aliyun.com','ideogram.ai','particle.ai','fal.ai','blog.google','www.inceptionlabs.ai','microsoft.ai','learn.microsoft.com','dev.meta.ai','research.meta.ai','www.anthropic.com','www.minimax.io','platform.kimi.ai','huggingface.co','www.liquid.ai','tinker-docs.thinkingmachines.ai','docs.aws.amazon.com','docs.qwencloud.com','platform.stepfun.ai','fish.audio','bfl.ai','openrouter.ai']);
+const firstPartyHosts=new Set(['openai.com','developers.openai.com','developers.cloudflare.com','platform.claude.com','ai.google.dev','cloud.google.com','api-docs.deepseek.com','docs.x.ai','docs.meshy.ai','docs.z.ai','docs.mistral.ai','platform.minimaxi.com','www.upstage.ai','help.aliyun.com','ideogram.ai','particle.ai','fal.ai','blog.google','www.inceptionlabs.ai','microsoft.ai','learn.microsoft.com','dev.meta.ai','research.meta.ai','www.anthropic.com','www.minimax.io','platform.kimi.ai','huggingface.co','www.liquid.ai','tinker-docs.thinkingmachines.ai','docs.aws.amazon.com','docs.qwencloud.com','platform.stepfun.ai','platform.minimax.io','kling.ai','fish.audio','bfl.ai','openrouter.ai']);
 for(const m of models){
   const p=m.apiPricing;
   assert(p&&priceStatuses.has(p.status), 'missing price status: '+m.id);
-  assert(['2026-09-24','2026-09-27','2026-09-28','2026-09-29','2026-10-01','2026-10-05','2026-10-12','2026-10-19','2026-10-23','2026-10-26','2026-10-31','2026-11-02','2026-11-09','2026-11-13','2026-11-16','2026-11-18','2026-11-19','2026-11-23','2026-11-30','2026-12-04','2026-12-07','2026-12-09','2026-12-14'].includes(p.checkedAt),'unexpected price check date: '+m.id);
+  assert(['2026-09-24','2026-09-27','2026-09-28','2026-09-29','2026-10-01','2026-10-05','2026-10-12','2026-10-19','2026-10-23','2026-10-26','2026-10-31','2026-11-02','2026-11-09','2026-11-13','2026-11-16','2026-11-18','2026-11-19','2026-11-23','2026-11-30','2026-12-04','2026-12-07','2026-12-09','2026-12-14','2026-12-15'].includes(p.checkedAt),'unexpected price check date: '+m.id);
   if(p.status==='verified'){
     assert(firstPartyHosts.has(new URL(p.source).hostname),'unofficial price source: '+m.id);
     assert(['USD','CNY','CREDITS'].includes(p.currency) && p.unit && p.rates.length,'incomplete price: '+m.id);
@@ -525,7 +529,7 @@ assert.equal(sonnet.apiPricing.rates[1].amount,10);
 assert.equal(sonnet.apiPricing.rates[2].amount,0.1);
 assert(!get('isOpenModel(modelById("claude-sonnet-5-5"))'));
 const sonnetRows=rows.filter(r=>r.modelId===sonnet.id);
-assert.equal(sonnetRows.length,37);
+assert.equal(sonnetRows.length,40);
 assert(sonnetRows.every(r=>r.evaluationDate===null&&['reference','official'].includes(r.rankMode)));
 assert.deepEqual(Array.from(sonnetRows.filter(r=>r.benchmark==='aaIntelligence432'&&r.cohort==='aa-v432-checked-20261001'),r=>r.score).sort((a,b)=>b-a),[56,52,47,41]);
 assert.equal(sonnetRows.find(r=>r.benchmark==='frontierCode'&&r.modelVariant==='max').score,46.2);
@@ -561,8 +565,8 @@ assert.equal(sol61.releaseDate,'2026-09-29');
 assert.equal(sol61.apiDate,'2026-09-29');
 assert.deepEqual(Array.from(sol61.apiPricing.rates,r=>r.amount),[2,10,0.1,2.5]);
 assert(get('card(modelById("gpt-6-1-sol")).includes("입력 $2 · 출력 $10")'));
-assert.equal(rows.filter(r=>r.modelId===argon.id).length,34);
-assert.equal(rows.filter(r=>r.modelId===sol61.id).length,20);
+assert.equal(rows.filter(r=>r.modelId===argon.id).length,36);
+assert.equal(rows.filter(r=>r.modelId===sol61.id).length,23);
 assert(!rows.some(r=>r.modelId===sol61.id&&r.benchmark==='deepSWE'),'unsupported third-party score');
 assert.equal(rows.find(r=>r.modelId===argon.id&&r.benchmark==='deepSWE').score,77.9);
 assert.equal(rows.find(r=>r.modelId===sol61.id&&r.benchmark==='solHealthBenchProfessional').score,64.2);
@@ -641,7 +645,7 @@ assert.equal(effortScores('solar-mini-4')['provider default'],24);
 assert.equal(rows.find(r=>r.modelId==='solar-mini-4'&&r.benchmark==='aaIntelligenceQuoted432').score,24.1);
 assert.equal(models.find(m=>m.id==='mercury-voice').category,'reasoning','Mercury Voice is a text LLM in a voice pipeline');
 assert.equal(models.find(m=>m.id==='mercury-voice').releaseDate,'2026-09-29');
-assert(models.filter(m=>m.date>='2026-09-01').every(m=>m.benchmarkReview&&['2026-10-01','2026-10-05','2026-10-12','2026-10-19','2026-10-23','2026-10-26','2026-10-31','2026-11-02','2026-11-09','2026-11-13','2026-11-16','2026-11-18','2026-11-19','2026-11-23','2026-11-30','2026-12-04','2026-12-07','2026-12-14'].includes(m.benchmarkReview.checkedAt)));
+assert(models.filter(m=>m.date>='2026-09-01').every(m=>m.benchmarkReview&&['2026-10-01','2026-10-05','2026-10-12','2026-10-19','2026-10-23','2026-10-26','2026-10-31','2026-11-02','2026-11-09','2026-11-13','2026-11-16','2026-11-18','2026-11-19','2026-11-23','2026-11-30','2026-12-04','2026-12-07','2026-12-14','2026-12-15'].includes(m.benchmarkReview.checkedAt)));
 assert.equal(models.find(m=>m.id==='gemini-3-8-flash-lite-tts').benchmarkReview.aaStatus,'not-applicable');
 assert.equal(models.find(m=>m.id==='decision-model-preview').benchmarkReview.aaStatus,'unconfirmed');
 get('state.benchmarkViewMode="artificial-analysis"');
@@ -796,7 +800,7 @@ assert.equal(get('isOpenModel(modelById("nemotron-3-5-bolt-e4b-4gb"))'),true);
 assert.equal(rows.find(r=>r.modelId===k31.id&&r.benchmark==='terminal4').score,65.7);
 assert.equal(rows.find(r=>r.modelId===k31.id&&r.benchmark==='mmmuPro').score,84.1);
 assert.equal(rows.find(r=>r.modelId===k31.id&&r.benchmark==='sweMarathon').benchmarkVersion,'SWE-Marathon v1.1');
-assert.equal(rows.filter(r=>r.modelId===k31.id).length,20);
+assert.equal(rows.filter(r=>r.modelId===k31.id).length,27);
 assert.equal(rows.filter(r=>r.modelId===boltE4.id).length,20);
 assert.deepEqual(Array.from(rows.filter(r=>r.modelId===boltE4.id&&r.benchmark==='multiChallenge'),r=>[r.modelVariant,r.score]),[
   ['BF16 · reasoning',53.1],['Q4_K_M · reasoning',55.6]
@@ -1046,7 +1050,7 @@ assert.equal(rows.find(r=>r.modelId==='gpt-6-2-sol'&&r.cohort===review.intellige
 get('state.benchmarkViewMode="registered";state.metric="aa3DElo";state.benchmarkCohort="aa-3d-20261117";state.benchmarkPage=1');
 assert(get('benchmarkView().includes("1318 Elo")&&benchmarkView().includes("1259 Elo")'));
 get('state.benchmarkViewMode="artificial-analysis"');
-assert(get('benchmarkView().includes("Intelligence Index <small>v5.0.1</small>")'));
+assert(get('benchmarkView().includes("Intelligence Index <small>v5.0.2</small>")'));
 assert(get('benchmarkView().includes("AA-3D · GPT-6.2")'));
 assert(get('overview().includes("GPT-6.2 Astra")'));
 const november18Before=JSON.stringify({models,rows,snapshots:get('BENCHMARK_SNAPSHOTS')});
@@ -1061,9 +1065,15 @@ assert.deepEqual(Array.from(neon.apiPricing.rates, rate=>rate.amount),[3,15,0.15
 const neonResults=rows.filter(row=>row.modelId===neon.id);
 assert.deepEqual(Array.from(neonResults.filter(row=>row.benchmark==='aaIntelligenceV5'),row=>row.score).sort((a,b)=>b-a),[61,60,55,44]);
 assert.equal(neonResults.find(row=>row.benchmark==='aaCodingAgent21').harness,'Antigravity CLI');
-assert.equal(get('AA_CURRENT.models[2][0]'),'gemini-4-neon');
+assert.equal(get('AA_CURRENT.models[2][0]'),'gpt-6-2-astra');
 assert.equal(get('AA_CURRENT.models.length'),20);
+assert.equal(get('AA_CURRENT.version'),'v5.0.2');
+assert.equal(get('AA_CURRENT.models[1][0]'),'gpt-6-3-astra');
 const currentIndex=get('aaLatestModelReview()');
+assert(currentIndex.includes('v5.0.2'));
+assert(currentIndex.includes('GPT-6.3 Astra')&&currentIndex.includes('64'));
+assert(currentIndex.indexOf('Claude Fable 5.2')<currentIndex.indexOf('GPT-6.3 Astra'));
+assert(currentIndex.indexOf('GPT-6.3 Astra')<currentIndex.indexOf('GPT-6.2 Astra'));
 assert(currentIndex.includes('<colgroup><col class="intelligence-model"><col class="intelligence-effort"><col class="intelligence-score"></colgroup>'));
 assert(!currentIndex.includes('aa-current-table'),'current table must not use archive column widths');
 assert(currentIndex.indexOf('GPT-6.2 Astra')<currentIndex.indexOf('Gemini 4 Neon'));
@@ -1083,7 +1093,8 @@ assert(get('benchmarkCurrentLinks().includes("code-arena-index-20261118")'));
 assert(get('benchmarkCurrentLinks().includes("vals-science-20261118")'));
 get('state.benchmarkViewMode="registered";state.metric="terminal41";state.benchmarkCohort="";state.benchmarkPage=1');
 const terminalView=get('benchmarkView()');
-assert(terminalView.includes('71.72%')&&terminalView.includes('Mini-SWE-agent'));
+assert(terminalView.includes('68.2%')&&terminalView.includes('Codex'));
+assert(terminalView.includes('Terminal-Bench 4.1.1'));
 assert.equal(rows.find(row=>row.cohort==='terminal41-aa-neon-20261118').rankMode,'reference');
 get('state.metric="imageArena";state.benchmarkCohort=""');
 assert(get('benchmarkView().includes("1410 Elo")'));
@@ -1141,7 +1152,7 @@ assert(!get('catalogList().some(m=>m.id==="glm-5-4")'));
 get('state.route="catalog";state.catalogRegion="Korea";state.catalogAccess="all"');
 for(const id of ['raon-1-mini','solar-mini-4-5-preview','solar-pro-4-contributor'])assert(get('catalogList().some(m=>m.id==='+JSON.stringify(id)+')'));
 get('state.route="benchmarks";state.benchmarkViewMode="registered";state.metric="terminal41";state.benchmarkCohort="";state.benchmarkPage=1');
-assert(get('benchmarkView().includes("71.72%")&&benchmarkView().includes("Mini-SWE-agent")'));
+assert(get('benchmarkView().includes("68.2%")&&benchmarkView().includes("Codex")'));
 const weekly3011Before=JSON.stringify({models,rows,snapshots:get('BENCHMARK_SNAPSHOTS')});
 get('applyWeekly20261130(MODELS,METRICS,BENCHMARK_ROWS,BENCHMARK_SNAPSHOTS)');
 assert.equal(JSON.stringify({models,rows,snapshots:get('BENCHMARK_SNAPSHOTS')}),weekly3011Before);
@@ -1168,7 +1179,7 @@ assert.equal(rows.filter(row=>row.cohort==='arena-text-pareto-checked-20261207')
 assert.equal(rows.find(row=>row.modelId==='qwen4-35b-a3b'&&row.cohort==='qwen4-provider-20261204'&&row.benchmark==='gpqa').score,86.9);
 assert.equal(rows.find(row=>row.modelId==='step-5'&&row.cohort==='step5-provider-20261201'&&row.benchmark==='terminal41').score,44.4);
 assert.equal(get('BENCHMARK_SNAPSHOTS.filter(s=>s.id&&s.id.startsWith("review-2026-12-07-")).length'),8);
-assert.equal(get('CURRENT_BENCHMARKS_ACTIVE[0].cohort'),'terminal41-official-20261212');
+assert.equal(get('CURRENT_BENCHMARKS_ACTIVE[0].cohort'),'terminal41-official-20261214');
 assert(rows.filter(row=>row.checkedAt==='2026-12-07').every(row=>row.harness&&row.tools&&row.reasoningBudget&&row.benchmarkVersion));
 get('state.route="opensource";state.catalogCategory="all";state.catalogRegion="China";state.catalogAccess="all";state.catalogQuery=""');
 for(const id of ['qwen4-35b-a3b','motubrain2-base','motubrain2-nano-base'])assert(get('catalogList().some(m=>m.id==='+JSON.stringify(id)+')'));
@@ -1177,11 +1188,74 @@ get('state.route="catalog";state.catalogRegion="Korea";state.catalogAccess="all"
 assert(get('catalogList().some(m=>m.id==="solar-mini-4-5")'));
 get('state.route="benchmarks";state.benchmarkViewMode="registered";state.metric="terminal41";state.benchmarkCohort="";state.benchmarkPage=1');
 const decemberTerminalHtml=get('benchmarkView()')+(get('state.benchmarkPage=2'),get('benchmarkView()'));
-assert(decemberTerminalHtml.includes('71.72%')&&decemberTerminalHtml.includes('GPT-6.3 Astra'));
+assert(decemberTerminalHtml.includes('68.2%')&&decemberTerminalHtml.includes('GPT-6.3 Astra'));
 const weekly0712Before=JSON.stringify({models,rows,snapshots:get('BENCHMARK_SNAPSHOTS')});
 get('applyWeekly20261207(MODELS,METRICS,BENCHMARK_ROWS,BENCHMARK_SNAPSHOTS)');
 assert.equal(JSON.stringify({models,rows,snapshots:get('BENCHMARK_SNAPSHOTS')}),weekly0712Before);
 console.log('December 7 releases, milestone dates, regional/open filters, current boards and idempotence: pass');
+
+// December 15: Astra 6.3 detail fields, December 14 releases, refreshed official boards and AI history.
+for(const id of ['gpt-6-3-astra','deepseek-v4-1-flash-1214','fish-audio-realtime1-mini-thinker','fish-audio-realtime1-mini-atd','minimax-m4-highspeed','suno-v6-1','suno-v6-1-wild','kling-4-5-preview','seed3d-3-0','sensenova-6-9-flash','inkling-2-mini-base','mai-code-2-1','nanbeige4-3-3b','dexter-1-0-8b','agnes-video-3-0-preview'])assert(get('modelById('+JSON.stringify(id)+')'),'missing December 15 entry '+id);
+assert.equal(get('modelById("gpt-6-3-astra").context'),'1,050,000 · 최대 입력 922,000 · 최대 출력 128,000 · 지식 컷오프 2026-05-18');
+assert.deepEqual(Array.from(get('modelById("gpt-6-3-astra").apiPricing.rates'),rate=>rate.amount),[8,0.4,10,40,16,0.8,60]);
+assert.equal(get('modelById("gpt-6-3-astra").apiPricing.status'),'verified');
+assert(get('modelById("gpt-6-3-astra").sources.length>=5'));
+assert.equal(get('modelById("gpt-6-3-astra").benchmarkReview.aaStatus'),'verified');
+assert.equal(get('modelById("deepseek-v4-1-flash-1214").license'),'MIT');
+assert.equal(get('modelById("deepseek-v4-1-flash-1214").weightsDate'),'2026-12-14');
+assert.equal(get('modelById("deepseek-v4-1-flash-1214").accessType'),'open-source-license');
+assert.equal(get('modelById("fish-audio-realtime1-mini-thinker").accessType'),'custom-license');
+assert.equal(get('modelById("fish-audio-realtime1-mini-thinker").params'),'35B total · 3B active (Qwen3.5-35B-A3B 기반)');
+assert.equal(get('modelById("minimax-m4-highspeed").apiPricing.rates[0].amount'),1.6);
+assert.equal(get('modelById("kling-4-5-preview").releaseDate'),null);
+assert.equal(get('modelById("kling-4-5-preview").previewDate'),'2026-12-14');
+assert.equal(get('modelById("mai-code-2-1").releaseDate'),null);
+assert.equal(get('modelById("inkling-2-mini-base").license'),'Apache-2.0');
+assert.equal(get('modelById("sensenova-6-9-flash").accessType'),'api-only');
+assert.equal(get('modelById("suno-v6-1-wild").category'),'music');
+assert.equal(get('modelById("seed3d-3-0").category'),'3d');
+assert.equal(get('modelById("nanbeige4-3-3b").regionTags[0]'),'China open weights');
+assert.equal(rows.filter(row=>row.cohort==='openai-gpt63-launch-20261211').length,35);
+assert.equal(rows.find(row=>row.modelId==='claude-fable-5-2'&&row.cohort==='openai-gpt63-launch-20261211'&&row.benchmark==='valsCodeMigration11').score,85.8);
+assert.equal(rows.find(row=>row.modelId==='gpt-6-3-astra'&&row.cohort==='openai-gpt63-launch-20261211'&&row.benchmark==='harveyLegalAa11').score,17.5);
+assert.equal(rows.find(row=>row.modelId==='gemini-4-neon'&&row.cohort==='openai-gpt63-launch-20261211'&&row.benchmark==='juliusDeepFinance'),undefined);
+assert.equal(rows.filter(row=>row.cohort==='terminal41-official-20261214').length,25);
+assert.equal(rows.find(row=>row.cohort==='terminal41-official-20261214'&&row.modelId==='gpt-6-3-astra').officialRank,2);
+assert.equal(rows.find(row=>row.cohort==='terminal41-official-20261214'&&row.modelId==='gpt-6-3-astra').score,68.2);
+assert.equal(rows.find(row=>row.cohort==='terminal41-official-20261214'&&row.modelId==='copilot-fusion').officialRank,1);
+assert.equal(rows.filter(row=>row.cohort==='code-arena-webdev-20261214').length,15);
+assert.equal(rows.find(row=>row.cohort==='code-arena-webdev-20261214'&&row.modelId==='gpt-6-3-astra').uncertainty,22);
+assert.equal(rows.find(row=>row.cohort==='code-arena-webdev-20261214'&&row.modelId==='mai-code-2-1').score,1726);
+assert.equal(rows.filter(row=>row.cohort==='aa-v502-checked-20261215').length,20);
+assert.equal(rows.find(row=>row.cohort==='aa-v502-checked-20261215'&&row.modelId==='gpt-6-3-astra').score,64);
+assert.equal(rows.filter(row=>row.cohort==='aa-v502-astra-20261215').length,6);
+assert.equal(rows.find(row=>row.cohort==='aa-v502-astra-20261215'&&row.modelVariant==='Persistent').score,63);
+assert.equal(rows.filter(row=>row.cohort==='deepseek-v4-1-flash-1214-20261214').length,30);
+assert.equal(rows.find(row=>row.cohort==='deepseek-v4-1-flash-1214-20261214'&&row.modelId==='deepseek-v4-1-flash-1214'&&row.benchmark==='terminal41').score,61.1);
+assert.equal(rows.find(row=>row.cohort==='deepseek-v4-1-flash-1214-20261214'&&row.modelId==='deepseek-v4-1-flash-1214'&&row.benchmark==='osworld21').score,83.3);
+assert.equal(rows.find(row=>row.benchmark==='aaS2Sv21'&&row.modelId==='fish-audio-realtime1-mini-thinker').officialRank,5);
+assert.equal(get('BENCHMARK_SNAPSHOTS.filter(s=>s.id&&s.id.startsWith("review-2026-12-15-")).length'),7);
+assert.equal(rows.find(row=>row.cohort==='terminal41-official-20261212'&&row.modelId==='gpt-6-3-astra').score,71.72);
+const codingRows=get('finderEvidence(FINDER_TASKS.find(t=>t.id==="coding")).rows');
+assert(codingRows.some(x=>x.m.id==='gpt-6-3-astra'&&x.r&&x.r.cohort==='terminal41-official-20261214'));
+assert(codingRows.some(x=>x.m.id==='gpt-6-3-astra'&&x.r&&Math.abs(x.r.score-68.2)<0.001));
+assert(codingRows.some(x=>x.m.id==='deepseek-v4-1-flash-1214'&&!x.r));
+get('state.route="benchmarks";state.benchmarkViewMode="registered";state.metric="terminal41";state.benchmarkCohort="";state.benchmarkPage=1');
+assert(get('benchmarkView()').includes('68.2%'));
+assert(get('benchmarkView()').includes('Terminal-Bench 4.1.1'));
+get('state.benchmarkViewMode="artificial-analysis"');
+const homeAfter=get('benchmarkView()');
+assert(homeAfter.includes('Intelligence Index v5.0.2'));
+assert(homeAfter.indexOf('Claude Fable 5.2')<homeAfter.indexOf('GPT-6.3 Astra'));
+assert(homeAfter.includes('AA Intelligence Index v5.0.2'));
+assert(get('JSON.stringify(HISTORY.filter(h=>h.date&&h.date.startsWith("2026.")).map(h=>h.date))').includes('2026.12.11'));
+assert(get('HISTORY.some(h=>h.title.includes("GPT-6.3 Astra"))'));
+assert(get('HISTORY.some(h=>h.title.includes("DeepSeek"))'));
+const december15Before=JSON.stringify({models,rows,snapshots:get('BENCHMARK_SNAPSHOTS'),aa:get('AA_CURRENT.models')});
+get('applyWeekly20261215(MODELS,METRICS,BENCHMARK_ROWS,BENCHMARK_SNAPSHOTS)');
+get('applyAaCurrent20261215(MODELS,METRICS,BENCHMARK_ROWS,BENCHMARK_SNAPSHOTS)');
+assert.equal(JSON.stringify({models,rows,snapshots:get('BENCHMARK_SNAPSHOTS'),aa:get('AA_CURRENT.models')}),december15Before);
+console.log('December 15 Astra details, December 14 releases, refreshed boards and AI history: pass');
 
 // Live search keeps the focused input mounted and filters only after typing or composition settles.
 const searchHandlers = new Map();

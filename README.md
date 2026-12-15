@@ -31,6 +31,26 @@ Open index.html directly in a browser. No npm, build step, server, or environmen
 
 ## Selected model sources
 
+- [OpenAI GPT-6.3 Astra announcement](https://openai.com/index/introducing-gpt-6-3-astra/)
+- [OpenAI GPT-6.3 Astra model and pricing page](https://developers.openai.com/api/docs/models/gpt-6.3-astra)
+- [OpenAI GPT-6.3 Astra system card](https://deploymentsafety.openai.com/gpt-6-3-astra)
+- [Artificial Analysis Intelligence Index v5.0.2](https://artificialanalysis.ai/evaluations/artificial-analysis-intelligence-index)
+- [Artificial Analysis GPT-6.3 Astra analysis](https://artificialanalysis.ai/articles/gpt-6-3-astra-new-number-two-intelligence)
+- [Code Arena WebDev leaderboard](https://arena.ai/leaderboard/code/webdev)
+- [Vals Code Migration v1.1](https://www.vals.ai/benchmarks/code-migration-v1-1)
+- [DeepSeek-V4.1-Flash-1214 model card](https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash-1214)
+- [DeepSeek official change log](https://api-docs.deepseek.com/updates/)
+- [Fish Audio Realtime1-Mini](https://fish.audio/blog/fish-audio-realtime1-mini/)
+- [MiniMax pricing overview](https://platform.minimax.io/docs/pricing/overview)
+- [Kling 4.5 Preview](https://kling.ai/blog/kling45preview-is-now-live-subscribers-get-early-access)
+- [Suno v6.1 and v6.1-wild](https://suno.com/blog/v6-1-and-v6-1-wild-crisper-vocals-more-control-and-bigger-exploration)
+- [ByteDance Seed3D 3.0](https://seed.bytedance.com/zh/blog/%E7%BB%86%E8%8A%82%E6%9B%B4%E6%B8%85%E6%99%B0-%E7%94%9F%E6%88%90%E6%9B%B4%E5%8F%AF%E6%8E%A7-seed3d-3-0-%E6%AD%A3%E5%BC%8F%E5%8F%91%E5%B8%83)
+- [SenseTime SenseNova 6.9 Flash](https://x.com/SenseTime_AI/status/2132476772667343016)
+- [Thinking Machines Inkling 2 Mini Base](https://thinkingmachines.ai/news/inkling-2-mini-base/)
+- [Nanbeige4.3-3B model card](https://huggingface.co/Nanbeige/Nanbeige4.3-3B)
+- [Steelman Labs Dexter-1 0.8B](https://huggingface.co/SteelmanLabs/Dexter-1-0.8B)
+- [Agnes Video 3.0 Preview](https://x.com/agnesai_sapiens/status/2130592658112340330)
+- [Microsoft AI MAI Code 2.1 preview](https://x.com/MicrosoftAI/status/2131059553689280603)
 - [Qwen3.8 official repository](https://github.com/QwenLM/Qwen3.8)
 - [DeepSeek V4 model card](https://huggingface.co/deepseek-ai/DeepSeek-V4-Pro)
 - [DeepSeek official change log](https://api-docs.deepseek.com/updates/)
@@ -105,7 +125,7 @@ Open index.html directly in a browser. No npm, build step, server, or environmen
 - [Liquid AI d1.2 announcement](https://www.liquid.ai/blog/d1-2)
 - [Tencent WeMM-Video paper and weights](https://huggingface.co/papers/2611.26409)
 - [EmbeddingGemma 2 technical report](https://blog.google/innovation-and-ai/technology/developers-tools/embeddinggemma-2-technical-report/)
-- [Terminal-Bench 4.1 official leaderboard, November 23](https://www.tbench.ai/)
+- [Terminal-Bench 4.1 official Harbor leaderboard](https://hub.harborframework.com/orgs/terminal-bench/datasets/terminal-bench?tab=leaderboard)
 - [Text Arena official November 22 snapshot](https://arena.ai/leaderboard/chat/text)
 
 Benchmark scores are condition-specific snapshots. Check the linked source for evaluation details.
@@ -114,17 +134,17 @@ Benchmark scores are condition-specific snapshots. Check the linked source for e
 
 Run `node tests/registry.test.cjs` for syntax, data integrity, filter regression, and benchmark-view checks.
 
-Latest source review: [2026-11-23](reviews/2026-11-23.md). Idempotent weekly data updates are applied before UI initialization; source/evaluation dates are never replaced by the review date. Latest-evaluation shortcuts preserve score ordering and condition-specific cohorts. World models remain distinct from mesh-producing 3D models and are available in the media filter.
+Latest source review: [2026-12-15](reviews/2026-12-15.md). Idempotent weekly data updates are applied before UI initialization; source/evaluation dates are never replaced by the review date. Latest-evaluation shortcuts preserve score ordering and condition-specific cohorts. World models remain distinct from mesh-producing 3D models and are available in the media filter.
 
 Image-design review: [2026-09-27](reviews/2026-09-27-image-design.md). The benchmark home also embeds the provider-published UI/UX Design open-weight snapshot using an external `<img>` and links to its registered scores. These are separate from Artificial Analysis's current overall text-to-image leaderboard and from the September 22 Intelligence chart.
 
 ## Default benchmark view
 
-The benchmark overview now puts the November 23 Terminal-Bench 4.1 snapshot, November 22 Text Arena snapshot, Decision Index v2.1, Inkling 2 Mini, MAI Code 2 and MAI Image 2.7 cohorts before the November 19 Artificial Analysis Intelligence Index v5.0.1 snapshot. Earlier configuration-level and v4.3.2 tables remain in the archive. The evaluation selector defaults to the latest checked condition-specific cohort. See the [November 23 weekly review](reviews/2026-11-23.md) and [November 19 benchmark review](reviews/2026-11-19-benchmarks.md) for source dates and settings.
+The benchmark overview now leads with the December 14 Terminal-Bench 4.1.1 board (66 tasks, revision 6), the December 14 Code Arena WebDev board, the December 15 Artificial Analysis Intelligence Index v5.0.2 snapshot and the December 11 Vals Index v2.3 launch table from OpenAI, followed by the Kanana, ZAYA, Code Arena agent, AA Coding Agent, Text Arena and Vals cohorts from November. The Intelligence Index panel is the current v5.0.2 list, so GPT-6.3 Astra (64, #2) appears on the home page and in the overview. Earlier 4.1 / 4.1.1 archives, 12-13 WebDev votes and v4.3.2 tables remain in the archive. The evaluation selector defaults to the latest checked condition-specific cohort. See the [December 15 review](reviews/2026-12-15.md) and [December 14 weekly review](reviews/2026-12-14.md) for source dates and settings.
 
-The Artificial Analysis GPT-6.2 release article's assessment breakdown is embedded as a publication snapshot. The score table works independently of remote image availability.
+The Artificial Analysis GPT-6.3 Astra release article's Intelligence Index v5.0.2 chart (score and cost-per-task Pareto) is embedded as a publication snapshot. The score table works independently of remote image availability.
 
-Source: https://artificialanalysis.ai/articles/openai-has-the-2-model-in-the-intelligence-index-with-the-release-of-gpt-6-2-astra-and-gpt-6-2-sol/
+Source: https://artificialanalysis.ai/articles/gpt-6-3-astra-new-number-two-intelligence
 
 On future benchmark reviews, update the chart source, image, edition, publication date and verification date together. Retain the complete publisher chart, its error fallback, and a link to the article.
 
