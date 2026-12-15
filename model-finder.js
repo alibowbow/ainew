@@ -24,7 +24,7 @@ const FINDER_DECISION_JUMPS = [
 ];
 const FINDER_BENCHMARKS = {
   writing:{metric:'arena',cohort:'arena-text-pareto-checked-20261207',name:'Text Arena · 비용 Pareto',note:'사람이 선호한 텍스트 응답과 비용을 본 표본이에요. 한국어 글쓰기만 따로 측정한 순위는 아닙니다.'},
-  coding:{metric:'terminal41',cohort:'terminal41-official-20261205',name:'Terminal-Bench 4.1',note:'모델과 실행 환경을 함께 평가합니다. 점수 옆 설정에 다른 하니스가 쓰일 수 있습니다.'},
+  coding:{metric:'terminal41',cohort:'terminal41-official-20261214',name:'Terminal-Bench 4.1.1',note:'모델과 실행 환경(하니스)을 함께 평가합니다. 점수 옆 설정의 하니스가 다르면 직접 비교하지 않습니다.'},
   reasoning:{metric:'valsScienceIndex',cohort:'vals-science-20261118',name:'Vals Science Index',note:'과학 문제 정확도 기준입니다. 분야별로 성능이 달라질 수 있습니다.'},
   vision:{metric:'mmmu',cohort:'qwen4-provider-20261204',name:'멀티모달 모델 카탈로그',note:'텍스트만 생성하는 모델과 구분해, 이미지·영상 등 입력 사양을 확인할 후보를 제시합니다.',unranked:true}
 };
