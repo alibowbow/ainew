@@ -235,8 +235,9 @@ function applyWeekly20261215(models, metrics, rows, snapshots) {
     source:src.deepseekCard,sourceLabel:'DeepSeek V4.1 Flash 1214 공식 모델 카드',
     sources:[src.deepseekCard,src.deepseek,src.deepseekPricing],
     apiPricing:pricing(src.deepseekPricing,[
-      ['캐시 적중 · 오프피크',0.003],['캐시 적중 · 피크',0.006],
-      ['입력 · 오프피크',0.15],['입력 · 피크',0.3],['출력 · 오프피크',0.6],['출력 · 피크',1.2]
+      ['입력 · 오프피크',0.15],['출력 · 오프피크',0.6],
+      ['입력 · 피크',0.3],['출력 · 피크',1.2],
+      ['캐시 적중 · 오프피크',0.003],['캐시 적중 · 피크',0.006]
     ],'가격 변동 없이 `deepseek-flash` 별칭이 최신 버전을 가리킵니다. 피크는 월–금 01:00–04:00·06:00–10:00 UTC.','DeepSeek 피크/오프피크'),
     benchmarkReview:{checkedAt,scope:'benchmark-only',source:src.deepseekCard,aaStatus:'unconfirmed',
       note:'DeepSeek 카드의 Claude Code 하니스 점수와 인용 비교 열을 별도 코호트로 등록했습니다. 공식 Terminal-Bench 보드에는 아직 1214 행이 없습니다.'},
