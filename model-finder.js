@@ -6,7 +6,8 @@ const FINDER_TASKS = [
   {id:'coding',name:'코딩',icon:'layers',desc:'코드 수정 · 터미널 작업',category:'reasoning'},
   {id:'reasoning',name:'전문 추론',icon:'sparkle',desc:'과학 · 기술 · 복합 사고',category:'reasoning'},
   {id:'vision',name:'이미지 이해',icon:'image',desc:'문서 · 차트 · 화면 해석',category:'multimodal'},
-  {id:'media',name:'미디어·생성',icon:'play',desc:'이미지 · 영상 · 음성 외',category:'image'}
+  {id:'media',name:'미디어·생성',icon:'play',desc:'이미지 · 영상 · 음성 외',category:'image'},
+  {id:'robotics',name:'로보틱스',icon:'robot',desc:'로봇 조작 정책 · VLA',category:'robotics'}
 ];
 const FINDER_MEDIA = [
   ['all','모든 유형'],['image','이미지'],['video','영상'],['voice','음성·전사'],['music','음악'],['3d','3D'],['world','시뮬레이션']
@@ -23,10 +24,11 @@ const FINDER_DECISION_JUMPS = [
   ['microsoft-decision-1-1','빠른 분류·점수화','Microsoft Decision 1.1']
 ];
 const FINDER_BENCHMARKS = {
-  writing:{metric:'arena',cohort:'arena-text-pareto-checked-20261207',name:'Text Arena · 비용 Pareto',note:'사람이 선호한 텍스트 응답과 비용을 본 표본이에요. 한국어 글쓰기만 따로 측정한 순위는 아닙니다.'},
+  writing:{metric:'arena',cohort:'lmarenatext-20261215',name:'Text Arena · 2026.12.15',note:'사람이 블라인드로 고른 대화 응답 선호도(스타일 보정)예요. 한국어만 본 순위는 벤치마크의 ‘Text Arena · 한국어’에서 볼 수 있어요.'},
   coding:{metric:'terminal41',cohort:'terminal41-official-20261214',name:'Terminal-Bench 4.1.1',note:'모델과 실행 환경(하니스)을 함께 평가합니다. 점수 옆 설정의 하니스가 다르면 직접 비교하지 않습니다.'},
-  reasoning:{metric:'valsScienceIndex',cohort:'vals-science-20261118',name:'Vals Science Index',note:'과학 문제 정확도 기준입니다. 분야별로 성능이 달라질 수 있습니다.'},
-  vision:{metric:'mmmu',cohort:'qwen4-provider-20261204',name:'멀티모달 모델 카탈로그',note:'텍스트만 생성하는 모델과 구분해, 이미지·영상 등 입력 사양을 확인할 후보를 제시합니다.',unranked:true}
+  reasoning:{metric:'gpqa',cohort:'aa-gpqa-20261217',name:'GPQA Diamond · Artificial Analysis',note:'AA가 같은 조건으로 돌린 대학원 수준 과학 문제 정확도예요. 분야별로 성능이 달라질 수 있습니다.'},
+  vision:{metric:'mmmu',cohort:'qwen4-provider-20261204',name:'멀티모달 모델 카탈로그',note:'텍스트만 생성하는 모델과 구분해, 이미지·영상 등 입력 사양을 확인할 후보를 제시합니다.',unranked:true},
+  robotics:{metric:'roboLab120',cohort:'robolab120-20261217',name:'NVIDIA RoboLab-120',note:'Isaac Sim 시뮬레이션의 120개 언어 지시 조작 과제 성공률이에요. 실제 로봇 성능과는 다를 수 있습니다.'}
 };
 function finderHash(){
   const [,q='']=location.hash.split('?');
@@ -137,6 +139,7 @@ function finderModelMatches(m,task,measured){
   if(task==='all')return true;
   if(task==='decision')return m.category==='decision'&&Boolean(m.decision);
   if(task==='media')return FINDER_GENERATIVE.has(m.category);
+  if(task==='robotics')return m.category==='robotics';
   if(measured?.has(m.id))return true;
   if(!FINDER_LANGUAGE.has(m.category))return false;
   const mode=m.modality||'';
@@ -204,7 +207,7 @@ function finderEvidence(task,settings=finderGeneralSettings(task)){
     return date(b.m).localeCompare(date(a.m))||a.m.name.localeCompare(b.m.name);
   });
   return {rows,providers,total:base.length,category:task.id==='media'?settings.media:task.category,
-    note: ranked?spec.note+' 이 평가에 없는 모델도 포함합니다.':task.id==='vision'?'이미지나 영상 입력을 지원하는 이해 모델을 모았어요. 이미지 생성과 디시전 모델은 별도 탭에 있습니다.':task.id==='media'?'이미지·영상·음성·음악·3D·시뮬레이션을 유형별로 찾아보세요. 서로 다른 요금 단위는 비교하지 않습니다.':'전체 카탈로그를 바로 검색하고, 작업 탭에서 후보를 좁힐 수 있어요.',
+    note: ranked?spec.note+' 이 평가에 없는 모델도 포함합니다.':task.id==='vision'?'이미지나 영상 입력을 지원하는 이해 모델을 모았어요. 이미지 생성과 디시전 모델은 별도 탭에 있습니다.':task.id==='media'?'이미지·영상·음성·음악·3D·시뮬레이션을 유형별로 찾아보세요. 서로 다른 요금 단위는 비교하지 않습니다.':task.id==='robotics'?'로봇 조작 정책(VLA)과 로봇 행동을 내는 월드 모델을 모았어요. 실제 로봇과 시뮬레이션 점수는 조건이 달라 벤치마크 탭에서 따로 봅니다.':'전체 카탈로그를 바로 검색하고, 작업 탭에서 후보를 좁힐 수 있어요.',
     metric:ranked?spec.metric:null, title:ranked?spec.name:null, cohort:ranked?spec.cohort:null};
 }
 function finderGeneralResults(task,d,f){
