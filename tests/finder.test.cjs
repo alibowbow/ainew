@@ -15,7 +15,7 @@ const run=code=>vm.runInContext(code,cx);
 test('decision registry: versions, reported data, API vs benchmark provenance',()=>{
   assert.equal(run('DECISION_RAW.length'),31);
   assert.equal(run('finderDecisions().length'),31);
-  assert.equal(run('BENCHMARK_ROWS.filter(r=>r.benchmark==="aaDecisionV21").length'),16);
+  assert.equal(run('BENCHMARK_ROWS.filter(r=>r.benchmark==="aaDecisionV21").length'),17);
   assert.equal(run('modelById("gpt-6-luna-decisions").decision.endpoint'),'openai/gpt-6-luna-decisions');
   assert.equal(run('modelById("d1-3-ultra").decision.score'),76);
   assert.equal(run('modelById("microsoft-decision-1-1").decision.latency'),123);
