@@ -17,6 +17,12 @@ const BENCH_DOMAINS=[
   {id:'other',name:'3D · 디시전 · 기타',icon:'cube',desc:'3D 생성 · 판정 모델 · 특수 도메인'}
 ];
 
+// Shared by the reasoning picker, the benchmark hub and the detailed evaluation.
+const REASONING_BOARDS=[
+  {metric:'hleDiamondReasoning',title:'HLE-Diamond · 추론',what:'추론 500문항 · 도구 없음 · AA 공개 설정 발췌',source:'https://artificialanalysis.ai/evaluations/hle-diamond'},
+  {metric:'hleDiamond',title:'HLE-Diamond · 전체',what:'추론 500문항과 지식 500문항을 합친 AA 전체 평가',source:'https://artificialanalysis.ai/evaluations/hle-diamond'},
+  {metric:'gpqa',title:'GPQA Diamond',what:'대학원 과학 198문항 · 이 평가에 빠진 최신 모델은 HLE-Diamond에서 확인하세요.',source:'https://artificialanalysis.ai/evaluations/gpqa-diamond'}
+];
 /* Curated cards. `cohort` pins a snapshot; without it the newest official cohort with
  * at least three models is chosen. Later dated scripts may push more entries. */
 const MAIN_BENCHMARKS=[
@@ -35,7 +41,7 @@ const MAIN_BENCHMARKS=[
   {domain:'agent',metric:'tauBankingKnowledge',title:'τ-bench · 은행 상담',what:'정책 문서를 찾아 고객 요청을 처리하는 통과율(Sierra)'},
   {domain:'agent',metric:'agentArena',title:'Agent Arena',what:'에이전트 작업 결과의 사람 블라인드 선호(IPS 점수)'},
   {domain:'agent',metric:'gaia',title:'GAIA',what:'웹 검색·파일·도구로 푸는 범용 비서 과제 · 제출 에이전트 시스템 순위'},
-  {domain:'reasoning',metric:'gpqa',title:'GPQA Diamond',what:'대학원 수준 과학 객관식 · AA가 같은 조건으로 실행'},
+  ...REASONING_BOARDS.map(spec=>({domain:'reasoning',...spec})),
   {domain:'reasoning',metric:'hle',title:'Humanity’s Last Exam',what:'여러 분야 전문가가 낸 최고 난도 문제 · AA 실행'},
   {domain:'reasoning',metric:'aime2026',title:'AIME 2026',what:'MathArena가 공개한 30문항 경시 수학 결과(참고 수치)'},
   {domain:'reasoning',metric:'aaOmniscienceIndex',title:'AA-Omniscience',what:'지식 정확도에서 환각을 감점한 지수'},
@@ -124,7 +130,7 @@ function hubCohorts(metric){
 function hubBoard(spec){
   const metric=METRICS[spec.metric];
   if(!metric)return null;
-  const cohorts=hubCohorts(metric);
+  const cohorts=hubCohorts(metric).filter(c=>!spec.source||c.source===spec.source);
   if(!cohorts.length)return null;
   let group=spec.cohort?cohorts.find(c=>c.id===spec.cohort):null;
   if(!group){
