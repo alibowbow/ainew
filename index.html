@@ -9,7 +9,7 @@
 <meta name="theme-color" content="#181b1a" media="(prefers-color-scheme: dark)">
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
-<link rel="stylesheet" href="atlas.css?v=20261218.1">
+<link rel="stylesheet" href="atlas.css?v=20261218.2">
 </head>
 <body>
 <a class="skip" href="#content">본문으로 건너뛰기</a>
@@ -163,7 +163,7 @@ const icon=function(n){return '<svg class="i" viewBox="0 0 24 24" fill="none" st
 const ROUTE_SHORT={overview:"개요",finder:"모델 선택",history:"역사",catalog:"카탈로그",opensource:"오픈 모델",benchmarks:"벤치마크",media:"미디어",sources:"출처"};
 const CAT_ICONS={llm:"chat",decision:"bulb",reasoning:"bulb",multimodal:"layers",image:"image",video:"play",voice:"wave",music:"music",world:"globe","3d":"cube",robotics:"robot"};
 const canMorph=function(){return !!(typeof document!=="undefined"&&document.startViewTransition)&&!(window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches)};
-const type=function(c){return '<span class="type">'+icon(CAT_ICONS[c])+esc(CATEGORY_LABELS[c]||c)+'</span>'};
+const type=function(c){return '<span class="type" data-cat="'+esc(c)+'">'+icon(CAT_ICONS[c])+esc(CATEGORY_LABELS[c]||c)+'</span>'};
 const save=function(){storage.set("atlas.pins",state.pins);storage.set("atlas.theme",state.theme)};
 const toast=function(msg){var n=$("#toast");n.textContent=msg;n.classList.add("show");clearTimeout(toast.t);toast.t=setTimeout(function(){n.classList.remove("show")},2700)};
 const routeNow=function(){var h=location.hash||"";if(h.indexOf("#/")===0)h=h.slice(2);else if(h.indexOf("#")===0)h=h.slice(1);h=h.split("?")[0];return ROUTES.some(function(x){return x[0]===h})?h:"overview"};
@@ -194,7 +194,7 @@ function apiPriceDetails(m){
 function providerMark(name){return '<span class="provider-mark" aria-hidden="true">'+esc(String(name||"").slice(0,2).toUpperCase())+'</span>'}
 function card(m){
  var pinned=state.pins.indexOf(m.id)>-1;
- return '<article class="model-card"><button type="button" class="model-main" data-model="'+esc(m.id)+'" aria-label="'+esc(m.name)+' 상세 보기"><span class="card-topline">'+providerMark(m.provider)+'<span><span class="model-provider">'+esc(m.provider)+'</span><span class="model-date">'+esc(formatDate(m.date))+'</span></span></span><span class="model-name">'+esc(m.name)+'</span><span class="model-desc">'+esc(m.highlight)+'</span>'+(m.apiPricing&&m.apiPricing.status==="verified"?'<span class="model-price"><b>API 요금</b> '+esc(apiPriceSummary(m))+'</span>':'')+'<span class="card-tags">'+type(m.category)+accessKindBadge(m)+'</span></button><button type="button" class="pin '+(pinned?"active":"")+'" data-pin="'+esc(m.id)+'" aria-pressed="'+pinned+'" aria-label="'+esc(m.name)+' 비교 '+(pinned?"제거":"고정")+'">'+icon(pinned?"check":"plus")+'</button></article>';
+ return '<article class="model-card" data-cat="'+esc(m.category)+'"><button type="button" class="model-main" data-model="'+esc(m.id)+'" aria-label="'+esc(m.name)+' 상세 보기"><span class="card-topline">'+providerMark(m.provider)+'<span><span class="model-provider">'+esc(m.provider)+'</span><span class="model-date">'+esc(formatDate(m.date))+'</span></span></span><span class="model-name">'+esc(m.name)+'</span><span class="model-desc">'+esc(m.highlight)+'</span>'+(m.apiPricing&&m.apiPricing.status==="verified"?'<span class="model-price"><b>API 요금</b> '+esc(apiPriceSummary(m))+'</span>':'')+'<span class="card-tags">'+type(m.category)+accessKindBadge(m)+'</span></button><button type="button" class="pin '+(pinned?"active":"")+'" data-pin="'+esc(m.id)+'" aria-pressed="'+pinned+'" aria-label="'+esc(m.name)+' 비교 '+(pinned?"제거":"고정")+'">'+icon(pinned?"check":"plus")+'</button></article>';
 }
 function pager(page,pages,scope){return pages<=1?"":'<nav class="pager" aria-label="페이지 이동"><button type="button" data-page="'+scope+':'+(page-1)+'" '+(page<=1?"disabled":"")+'>이전</button><span>'+page+' / '+pages+'</span><button type="button" data-page="'+scope+':'+(page+1)+'" '+(page>=pages?"disabled":"")+'>다음</button></nav>'}
 function take(list,page,size,scope){var pages=Math.max(1,Math.ceil(list.length/size));page=Math.min(Math.max(1,page),pages);return{items:list.slice((page-1)*size,page*size),pager:pager(page,pages,scope)}}

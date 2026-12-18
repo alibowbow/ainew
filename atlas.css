@@ -9,12 +9,12 @@
 /* ---------- Tokens ---------- */
 :root{
   color-scheme:light;
-  --canvas:#f7f6f2;--surface:#fff;--surface-2:#f2f2ee;--surface-3:#e3e6e1;
-  --ink:#1b201e;--ink-2:#343d37;--muted:#58635d;--line:rgba(0,0,0,.08);--line-strong:rgba(0,0,0,.14);
-  --accent:#197c70;--accent-ink:#11655a;--accent-soft:#e9f4ef;--button:#116b60;
-  --green:#248a3d;--green-bg:rgba(52,199,89,.14);--orange:#b25000;--orange-bg:rgba(255,149,0,.16);
-  --field:#f2f2f5;--hover:rgba(0,0,0,.05);
-  --chip:#fff;--chip-active:#1d1d1f;--chip-active-ink:#fff;
+  --canvas:#f5f7fa;--surface:#fff;--surface-2:#f1f4f8;--surface-3:#e2e8f0;
+  --ink:#0f172a;--ink-2:#334155;--muted:#5b6678;--line:rgba(15,23,42,.08);--line-strong:rgba(15,23,42,.14);
+  --accent:#0d9488;--accent-ink:#0f766e;--accent-soft:#e3f6f2;--button:#0f766e;--accent-2:#0ea5e9;
+  --green:#15803d;--green-bg:rgba(34,197,94,.14);--orange:#c2410c;--orange-bg:rgba(249,115,22,.14);
+  --field:#f1f4f8;--hover:rgba(0,0,0,.05);
+  --chip:#fff;--chip-active:#0f172a;--chip-active-ink:#fff;
   --shadow-1:0 1px 2px rgba(0,0,0,.04),0 6px 20px -6px rgba(0,0,0,.08);
   --shadow-2:0 4px 12px -2px rgba(0,0,0,.06),0 28px 60px -18px rgba(0,0,0,.22);
   --scrim:rgba(18,18,22,.26);--sheet-head:rgba(255,255,255,.76);
@@ -37,12 +37,12 @@
 }
 html[data-theme=dark]{
   color-scheme:dark;
-  --canvas:#181b1a;--surface:#202623;--surface-2:#29312d;--surface-3:#343f39;
-  --ink:#eff5f1;--ink-2:#d7e0da;--muted:#b0bdb5;--line:rgba(255,255,255,.09);--line-strong:rgba(255,255,255,.17);
-  --accent:#6bc6b5;--accent-ink:#89d8c8;--accent-soft:#293c36;--button:#187266;
-  --green:#30d158;--green-bg:rgba(48,209,88,.16);--orange:#ff9f0a;--orange-bg:rgba(255,159,10,.16);
-  --field:#1f1f22;--hover:rgba(255,255,255,.07);
-  --chip:#1c1c1f;--chip-active:#f5f5f7;--chip-active-ink:#000;
+  --canvas:#0f1115;--surface:#171a20;--surface-2:#1f232b;--surface-3:#2a303a;
+  --ink:#f3f5f8;--ink-2:#d5dae2;--muted:#a3acb9;--line:rgba(255,255,255,.08);--line-strong:rgba(255,255,255,.15);
+  --accent:#2dd4bf;--accent-ink:#5eead4;--accent-soft:#163430;--button:#0f766e;--accent-2:#38bdf8;
+  --green:#4ade80;--green-bg:rgba(74,222,128,.15);--orange:#fb923c;--orange-bg:rgba(251,146,60,.15);
+  --field:#1f232b;--hover:rgba(255,255,255,.07);
+  --chip:#1b1f26;--chip-active:#f5f5f7;--chip-active-ink:#000;
   --shadow-1:0 0 0 1px rgba(255,255,255,.06);
   --shadow-2:0 0 0 1px rgba(255,255,255,.11),0 28px 60px -18px rgba(0,0,0,.85);
   --scrim:rgba(0,0,0,.56);--sheet-head:rgba(22,22,24,.78);
@@ -775,3 +775,57 @@ html.vt-theme .route-tabs button.active{view-transition-name:none}
   .bench-domain{margin-bottom:14px}
   .bench-domain-head{align-items:flex-start}
 }
+
+/* 2026-12-18 colour pass: cool neutrals, a clearer teal, and one hue per
+ * category / benchmark domain so lists and cards can be told apart at a glance.
+ * Hues are text-safe (≥4.5:1) on their surface in each theme. */
+:root{
+  --c-llm:#2563eb;--c-multimodal:#7c3aed;--c-reasoning:#b45309;--c-decision:#0e7490;
+  --c-image:#db2777;--c-video:#dc2626;--c-music:#c2410c;--c-voice:#0f766e;
+  --c-world:#15803d;--c-3d:#4f46e5;--c-robotics:#4d7c0f;--c-slate:#64748b;
+  --bar:linear-gradient(90deg,var(--accent),var(--accent-2));
+  --shadow-1:0 1px 2px rgba(15,23,42,.04),0 8px 24px -10px rgba(15,23,42,.10);
+}
+html[data-theme=dark]{
+  --c-llm:#60a5fa;--c-multimodal:#a78bfa;--c-reasoning:#fbbf24;--c-decision:#22d3ee;
+  --c-image:#f472b6;--c-video:#f87171;--c-music:#fb923c;--c-voice:#2dd4bf;
+  --c-world:#4ade80;--c-3d:#818cf8;--c-robotics:#a3e635;--c-slate:#94a3b8;
+}
+[data-cat=llm],[data-category=llm],[data-catalog-category=llm],[data-finder-task=writing],[data-bench-domain=coding],#bench-domain-coding{--c:var(--c-llm)}
+[data-cat=multimodal],[data-category=multimodal],[data-catalog-category=multimodal],[data-finder-task=vision],[data-bench-domain=vision],#bench-domain-vision{--c:var(--c-multimodal)}
+[data-cat=reasoning],[data-category=reasoning],[data-catalog-category=reasoning],[data-finder-task=reasoning],[data-bench-domain=agent],#bench-domain-agent{--c:var(--c-reasoning)}
+[data-cat=decision],[data-category=decision],[data-catalog-category=decision],[data-finder-task=decision],[data-bench-domain=speech],#bench-domain-speech{--c:var(--c-decision)}
+[data-cat=image],[data-category=image],[data-catalog-category=image],[data-media-category=image],[data-finder-task=media],[data-bench-domain=generation],#bench-domain-generation{--c:var(--c-image)}
+[data-cat=video],[data-category=video],[data-catalog-category=video],[data-media-category=video]{--c:var(--c-video)}
+[data-cat=music],[data-category=music],[data-catalog-category=music],[data-media-category=music],[data-bench-domain=efficiency],#bench-domain-efficiency{--c:var(--c-music)}
+[data-cat=voice],[data-category=voice],[data-catalog-category=voice],[data-media-category=voice]{--c:var(--c-voice)}
+[data-bench-domain=general],#bench-domain-general{--c:var(--accent)}
+[data-cat=world],[data-category=world],[data-catalog-category=world],[data-media-category=world],[data-bench-domain=safety],#bench-domain-safety{--c:var(--c-world)}
+[data-cat="3d"],[data-category="3d"],[data-catalog-category="3d"],[data-media-category="3d"],[data-finder-task=coding],[data-bench-domain=reasoning],#bench-domain-reasoning{--c:var(--c-3d)}
+[data-cat=robotics],[data-category=robotics],[data-catalog-category=robotics],[data-finder-task=robotics],[data-bench-domain=robotics],#bench-domain-robotics{--c:var(--c-robotics)}
+[data-bench-domain=other],#bench-domain-other{--c:var(--c-slate)}
+
+/* Brand mark and primary bars pick up the teal→sky gradient. */
+.brand-logo{border:0;background:conic-gradient(from 210deg,var(--accent),var(--accent-2),#6366f1,var(--accent));box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 16%,transparent)}
+.cadence-month i{background:color-mix(in srgb,var(--accent) 34%,var(--surface-3))}
+.cadence-month.current i{background:linear-gradient(180deg,var(--accent-2),var(--accent))}
+
+/* Category chips, icons and avatars. */
+.type[data-cat]{background:color-mix(in srgb,var(--c) 11%,var(--surface));color:color-mix(in srgb,var(--c) 78%,var(--ink))}
+.type[data-cat] .i{color:var(--c)}
+.model-card[data-cat] .provider-mark{border-color:color-mix(in srgb,var(--c) 22%,transparent);background:color-mix(in srgb,var(--c) 12%,var(--surface));color:var(--c)}
+.overview-categories button{grid-template-columns:26px minmax(0,1fr) auto;gap:9px}
+.overview-categories button>.i{box-sizing:content-box;width:14px;height:14px;padding:6px;border-radius:7px;background:color-mix(in srgb,var(--c,var(--accent)) 12%,var(--surface));color:var(--c,var(--accent-ink))}
+.overview-categories button:hover{color:var(--c,var(--accent-ink))}
+.finder-tiles a[data-finder-task]>.i{color:var(--c,var(--accent-ink))}
+.finder-tiles a[data-finder-task]:hover,.finder-tiles a[data-finder-task][aria-current=page]{border-color:color-mix(in srgb,var(--c,var(--accent)) 55%,transparent);background:color-mix(in srgb,var(--c,var(--accent)) 8%,var(--surface))}
+.filter[data-catalog-category]:not([data-catalog-category=all])::before,.filter[data-media-category]:not([data-media-category=all])::before{content:"";flex:none;width:7px;height:7px;border-radius:50%;background:var(--c,var(--accent))}
+.filter.active[data-catalog-category]:not([data-catalog-category=all])::before{box-shadow:0 0 0 2px color-mix(in srgb,var(--c) 35%,transparent)}
+.overview-links>a>.i:first-child{box-sizing:content-box;width:16px;height:16px;padding:7px;border-radius:8px;background:var(--accent-soft)}
+
+/* Benchmark hub: each domain carries its hue into icons and score bars. */
+.bench-leaders button .bench-leader-domain,.bench-domain-nav .filter[data-bench-domain] .i,.bench-domain-head h2 .i{color:var(--c,var(--accent-ink))}
+.bench-leaders button{border-top:3px solid var(--c,var(--accent))}
+.bench-domain{--bar:var(--c,var(--accent))}
+.bench-domain .bench-card{border-top:3px solid color-mix(in srgb,var(--c,var(--accent)) 70%,transparent)}
+.bench-domain-nav .filter.active[data-bench-domain]:not([data-bench-domain=all]){background:color-mix(in srgb,var(--c) 12%,var(--surface));border-color:color-mix(in srgb,var(--c) 55%,transparent);color:color-mix(in srgb,var(--c) 80%,var(--ink))}
