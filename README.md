@@ -8,7 +8,7 @@ Model Atlas is a zero-build static catalog for AI history, models, modalities, a
 - Source-linked model releases, previews, and research announcements, with separate availability milestones
 - 3D asset/model generation across text-to-3D, image-to-3D, reconstruction, PBR, and controllable 3D workflows
 - Search, year/family filters, release sorting, model detail modal, and pinned comparison
-- A main-benchmark hub (51 curated boards in 11 domains) over 11,000+ condition-specific scores: full Artificial Analysis LLM and media boards, LMArena, SWE-bench, τ-bench, MathArena, LiveBench, GAIA, Vectara and 21 robotics leaderboards
+- A main-benchmark hub (51 curated boards in 11 domains) over 12,000+ condition-specific scores: full Artificial Analysis LLM and media boards, LMArena, SWE-bench, τ-bench, MathArena, LiveBench, GAIA, Vectara and 21 robotics leaderboards
 - Robotics foundation models (VLA, world-action and robot foundation models) as a catalog category, a model-picker task and a benchmark domain
 - Region filters for global, China, Korea, US, and Europe
 - Explicit distinction between open-source licenses, open weights, custom licenses, and entries requiring model-card verification
@@ -151,7 +151,7 @@ Benchmark scores are condition-specific snapshots. Check the linked source for e
 
 Run `node --test tests/*.test.cjs` for syntax, data integrity, filter regression, and benchmark-view checks.
 
-Latest source review: [2026-12-17](reviews/2026-12-17.md). Idempotent weekly data updates are applied before UI initialization; source/evaluation dates are never replaced by the review date. Latest-evaluation shortcuts preserve score ordering and condition-specific cohorts. World models remain distinct from mesh-producing 3D models and are available in the media filter.
+Latest source review: [2026-12-18](reviews/2026-12-18.md) (full survey: [2026-12-17](reviews/2026-12-17.md)). Idempotent weekly data updates are applied before UI initialization; source/evaluation dates are never replaced by the review date. Latest-evaluation shortcuts preserve score ordering and condition-specific cohorts. World models remain distinct from mesh-producing 3D models and are available in the media filter.
 
 Image-design review: [2026-09-27](reviews/2026-09-27-image-design.md). The benchmark home also embeds the provider-published UI/UX Design open-weight snapshot using an external `<img>` and links to its registered scores. These are separate from Artificial Analysis's current overall text-to-image leaderboard and from the September 22 Intelligence chart.
 
@@ -170,7 +170,7 @@ Dated packs (`aa-evals-*.js`, `aa-media-*.js`, `leaderboards-*.js`, `robotics-*.
 
 ## Default benchmark view
 
-The latest-evaluation shortcuts and each metric's default board point at the newest dated boards: the full Artificial Analysis Intelligence Index v5.0.2 board (2026-12-17), LMArena text/Korean/coding/WebDev/agent (12-15) and image/video (12-16), the AA GPQA Diamond, HLE and MMMU-Pro runs, MathArena AIME 2026, RoboArena and RoboChallenge Table30 V2. The December 14 Terminal-Bench 4.1.1 board, the December 11 OpenAI launch table and the November Vals, Code Arena and AA Coding Agent cohorts follow. The Intelligence Index panel lists the top 20 catalog models from the full December 17 board, one best configuration each. See the [December 17 review](reviews/2026-12-17.md) for every board's source, date and conditions.
+The latest-evaluation shortcuts and each metric's default board point at the newest dated boards: the full Artificial Analysis Intelligence Index v5.0.2 board (2026-12-17), the full AA Decision Index v2.1 board and the AA Speech-to-Speech Index v2.1 board (2026-12-18), LMArena text/Korean/coding/WebDev/agent (12-15) and image/video (12-16), the AA GPQA Diamond, HLE and MMMU-Pro runs, MathArena AIME 2026, RoboArena and RoboChallenge Table30 V2. The December 14 Terminal-Bench 4.1.1 board, the December 11 OpenAI launch table and the November Vals, Code Arena and AA Coding Agent cohorts follow. The Intelligence Index panel lists the top 20 catalog models from the full December 17 board, one best configuration each. See the [December 17 review](reviews/2026-12-17.md) for every board's source, date and conditions, and the [December 18 review](reviews/2026-12-18.md) for the boards refreshed since.
 
 The Artificial Analysis GPT-6.3 Astra release article's Intelligence Index v5.0.2 chart (score and cost-per-task Pareto) is embedded as a publication snapshot. The score table works independently of remote image availability.
 
