@@ -9,7 +9,7 @@
 <meta name="theme-color" content="#181b1a" media="(prefers-color-scheme: dark)">
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
-<link rel="stylesheet" href="atlas.css?v=20261217.1">
+<link rel="stylesheet" href="atlas.css?v=20261218.1">
 </head>
 <body>
 <a class="skip" href="#content">본문으로 건너뛰기</a>
@@ -177,6 +177,7 @@ function pageHeader(title,count,unit,action=""){
 function nav(){
  $("#routeTabs").innerHTML=ROUTES.map(function(x){var on=x[0]===state.route;return '<button type="button" class="'+(on?"active":"")+'" data-route="'+x[0]+'" aria-label="'+esc(x[1])+'" aria-current="'+(on?"page":"false")+'"><span>'+esc(ROUTE_SHORT[x[0]]||x[1])+'</span></button>'}).join("");
  var b=$("[data-action=theme]");b.innerHTML=icon(state.theme==="dark"?"sun":"moon");b.setAttribute("aria-label",state.theme==="dark"?"라이트 모드로 전환":"다크 모드로 전환");
+ var tabs=$("#routeTabs"),on=$("#routeTabs .active");if(on&&tabs.scrollWidth>tabs.clientWidth+1)tabs.scrollLeft=on.offsetLeft-(tabs.clientWidth-on.offsetWidth)/2;
 }
 function priceAmount(p,n){return p.currency==="CREDITS"?String(n)+" 크레딧":(p.currency==="CNY"?"¥":"$")+String(n)}
 function apiPriceSummary(m){
@@ -193,7 +194,7 @@ function apiPriceDetails(m){
 function providerMark(name){return '<span class="provider-mark" aria-hidden="true">'+esc(String(name||"").slice(0,2).toUpperCase())+'</span>'}
 function card(m){
  var pinned=state.pins.indexOf(m.id)>-1;
- return '<article class="model-card"><button type="button" class="model-main" data-model="'+esc(m.id)+'" aria-label="'+esc(m.name)+' 상세 보기"><span class="card-topline">'+providerMark(m.provider)+'<span><span class="model-provider">'+esc(m.provider)+'</span><span class="model-date">'+esc(formatDate(m.date))+'</span></span></span><span class="model-name">'+esc(m.name)+'</span><span class="model-desc">'+esc(m.highlight)+'</span><span class="model-price"><b>API 요금</b> '+esc(apiPriceSummary(m))+'</span><span class="card-tags">'+type(m.category)+accessKindBadge(m)+'</span></button><button type="button" class="pin '+(pinned?"active":"")+'" data-pin="'+esc(m.id)+'" aria-pressed="'+pinned+'" aria-label="'+esc(m.name)+' 비교 '+(pinned?"제거":"고정")+'">'+icon(pinned?"check":"plus")+'</button></article>';
+ return '<article class="model-card"><button type="button" class="model-main" data-model="'+esc(m.id)+'" aria-label="'+esc(m.name)+' 상세 보기"><span class="card-topline">'+providerMark(m.provider)+'<span><span class="model-provider">'+esc(m.provider)+'</span><span class="model-date">'+esc(formatDate(m.date))+'</span></span></span><span class="model-name">'+esc(m.name)+'</span><span class="model-desc">'+esc(m.highlight)+'</span>'+(m.apiPricing&&m.apiPricing.status==="verified"?'<span class="model-price"><b>API 요금</b> '+esc(apiPriceSummary(m))+'</span>':'')+'<span class="card-tags">'+type(m.category)+accessKindBadge(m)+'</span></button><button type="button" class="pin '+(pinned?"active":"")+'" data-pin="'+esc(m.id)+'" aria-pressed="'+pinned+'" aria-label="'+esc(m.name)+' 비교 '+(pinned?"제거":"고정")+'">'+icon(pinned?"check":"plus")+'</button></article>';
 }
 function pager(page,pages,scope){return pages<=1?"":'<nav class="pager" aria-label="페이지 이동"><button type="button" data-page="'+scope+':'+(page-1)+'" '+(page<=1?"disabled":"")+'>이전</button><span>'+page+' / '+pages+'</span><button type="button" data-page="'+scope+':'+(page+1)+'" '+(page>=pages?"disabled":"")+'>다음</button></nav>'}
 function take(list,page,size,scope){var pages=Math.max(1,Math.ceil(list.length/size));page=Math.min(Math.max(1,page),pages);return{items:list.slice((page-1)*size,page*size),pager:pager(page,pages,scope)}}
@@ -316,7 +317,7 @@ function catalogData(){
  return {counts, list, allModelsLink};
 }
 function catalogResults(list){
- const p = take(list, state.catalogPage, 12, "catalog");
+ const p = take(list, state.catalogPage, 24, "catalog");
  return p.items.length?'<div class="model-grid">'+p.items.map(card).join("")+'</div>'+p.pager:'<div class="empty"><b>조건에 맞는 모델이 없습니다.</b><br>검색어 또는 공개 방식 필터를 넓혀 보세요.</div>';
 }
 function catalogView(){
@@ -435,7 +436,7 @@ function registeredBenchmarkView(){
 }
 
 function mediaView(){
- var keys=["all","image","video","voice","music","3d","world"],list=MODELS.filter(function(m){return["image","video","voice","music","3d","world"].indexOf(m.category)>-1&&(state.mediaCategory==="all"||m.category===state.mediaCategory)}).sort(function(a,b){return b.date.localeCompare(a.date)}),p=take(list,state.mediaPage,12,"media");
+ var keys=["all","image","video","voice","music","3d","world"],list=MODELS.filter(function(m){return["image","video","voice","music","3d","world"].indexOf(m.category)>-1&&(state.mediaCategory==="all"||m.category===state.mediaCategory)}).sort(function(a,b){return b.date.localeCompare(a.date)}),p=take(list,state.mediaPage,24,"media");
  return pageHeader("생성 미디어",list.length,"모델")+'<section class="panel"><div class="filter-row">'+keys.map(function(k){return '<button type="button" class="filter '+(state.mediaCategory===k?"active":"")+'" data-media-category="'+k+'">'+(k==="all"?"전체":CATEGORY_LABELS[k])+'<span class="number">'+(k==="all"?MODELS.filter(function(m){return["image","video","voice","music","3d","world"].indexOf(m.category)>-1}).length:cCount(k))+'</span></button>'}).join("")+'</div></section><section class="panel">'+(p.items.length?'<div class="model-grid">'+p.items.map(card).join("")+'</div>'+p.pager:'<div class="empty">해당 미디어 카테고리에 등록된 모델이 없습니다.</div>')+'</section>';
 }
 function sourcesView(){

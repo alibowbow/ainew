@@ -169,7 +169,7 @@ function verifyCatalogCounts(route, region, access, query) {
     get(`state.catalogCategory=${JSON.stringify(category)}`);
     const rendered = get('catalogView()');
     assert(rendered.includes(`<div class="banner-count"><b>${badge}</b>결과`), `${route} / ${region} / ${category}: category badge differs from results`);
-    assert.equal([...rendered.matchAll(/class="model-card"/g)].length, Math.min(Number(badge), 12));
+    assert.equal([...rendered.matchAll(/class="model-card"/g)].length, Math.min(Number(badge), 24));
   }
 }
 
@@ -324,7 +324,7 @@ assert.equal(rows.filter(r=>r.cohort.startsWith('matharena-')).length,24);
 assert(rows.filter(r=>r.checkedAt==='2026-09-21').every(r=>r.evaluationDate===null && r.rankMode==='reference'));
 get('state.mediaCategory="world";state.mediaPage=1');
 let worldMediaHtml='';
-for(let page=1;page<=Math.ceil(models.filter(m=>m.category==='world').length/12);page++){
+for(let page=1;page<=Math.ceil(models.filter(m=>m.category==='world').length/24);page++){
   get('state.mediaPage='+page);worldMediaHtml+=get('mediaView()');
 }
 assert(worldMediaHtml.includes('HappyOyster'));
@@ -485,6 +485,8 @@ assert(get('apiPriceSummary(modelById("meshy-7-1")).includes("20 크레딧")'));
 assert(get('apiPriceDetails(modelById("gpt-6-sol")).includes("공식 요금표")'));
 assert(get('card(modelById("gpt-6-sol")).includes("API 요금")'));
 assert(get('catalogView().includes("API 요금")'));
+assert(!get('card(modelById("minimax-music-2-6"))').includes("API 요금"),'cards show a price box only for verified official rates');
+assert(get('apiPriceDetails(modelById("minimax-music-2-6"))').length>0);
 assert(css.includes('.model-price{') && css.includes('.pricing-rates{'));
 const pricingBefore=JSON.stringify(models.map(m=>m.apiPricing));
 get('applyApiPricing20260924(MODELS)');
@@ -609,7 +611,7 @@ assert(launchPanel.includes('low <b>42</b>'));
 assert(launchPanel.includes('max <b>52</b>'));
 assert(launchPanel.includes('aa-current-score\">53</td>'));
 assert(css.includes('.modal-head{position:sticky;top:0;'));
-assert(html.includes('atlas.css?v=20261217.1'),'stylesheet URL must invalidate old cached CSS');
+assert(html.includes('atlas.css?v=20261218.1'),'stylesheet URL must invalidate old cached CSS');
 assert(html.includes('aa-index-2026-10-01.js?v=1'),'score data URL must invalidate old cached JS');
 assert(html.includes('launches-2026-10-01.js?v=2'),'launch data URL must invalidate old cached JS');
 assert.equal((html.match(/aria-label="(?:상세|비교) 창 닫기">닫기/g)||[]).length,2);
