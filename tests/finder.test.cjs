@@ -64,7 +64,7 @@ test('finder reaches the full catalog and exposes unbenchmarked models on every 
   assert(run('finderEvidence(FINDER_TASKS.find(t=>t.id==="writing")).rows.every(x=>x.m.id!=="embeddinggemma-2")'));
   assert(run('finderEvidence(FINDER_TASKS.find(t=>t.id==="vision")).rows.every(x=>x.m.category!=="image")'));
 });
-test('reasoning opens newest first, including models evaluated outside the selected GPQA cohort',()=>{
+test('reasoning opens newest first, including models outside the selected cohort',()=>{
   run('location.hash="#/finder?task=reasoning"');
   const d=run('finderEvidence(finderHash())');
   const html=run('modelFinderView()');
@@ -82,6 +82,38 @@ test('reasoning opens newest first, including models evaluated outside the selec
   const open=run('finderEvidence(finderHash(),{...finderGeneralSettings(finderHash()),access:"open"}).rows');
   assert(open.length>0);
   assert.deepEqual(Array.from(open,x=>x.m.id),Array.from(run('finderEvidence(finderHash()).rows.filter(x=>isOpenModel(x.m))'),x=>x.m.id));
+});
+test('reasoning separates the AA partition, full test and GPQA and follows the active filters',()=>{
+  run('location.hash="#/finder?task=reasoning"');
+  const html=run('modelFinderView()');
+  const highlights=html.split('aria-label="선택한 평가의 상위 모델"')[1].split('</div>')[0];
+  for(const name of ['GPT-6.3 Astra','Claude Fable 5.2','Gemini 4 Neon'])assert(highlights.includes(name));
+  assert(!highlights.includes('지원 종료'));
+  const pane=metric=>run(`finderEvidence(finderHash(),{...finderGeneralSettings(finderHash()),reasoningMetric:"${metric}",sort:"evidence"})`);
+  const reasoning=pane('hleDiamondReasoning'),full=pane('hleDiamond'),science=pane('gpqa');
+  for(const d of [reasoning,full,science]){
+    assert(d.rows.every(x=>!x.r||(x.r.cohort===d.cohort&&x.r.benchmark===d.metric&&!x.r.modelVariant.includes('지원 종료'))));
+    assert.equal(d.total,reasoning.total);
+  }
+  assert.equal(reasoning.metric,run('finderEvidence(finderHash()).metric'));
+  assert.equal(reasoning.metric,run('hubBoards().find(b=>b.spec.domain==="reasoning").metric.key'));
+  assert(!science.rows.find(x=>x.m.id==='gpt-6-astra').r);
+  const filtered=run('finderReasoningHighlights(finderEvidence(finderHash(),{...finderGeneralSettings(finderHash()),query:"gemini"}))');
+  assert(filtered.includes('Gemini 4 Neon')&&!filtered.includes('Claude Fable'));
+});
+test('AA reasoning snapshot preserves settings, source and verification date across replays',()=>{
+  const snapshot=()=>run('BENCHMARK_ROWS.filter(r=>r.cohort==="aa-hlediamond-reasoning-20261219")');
+  const before=snapshot();
+  run('applyAaReasoning20261219(MODELS,METRICS,BENCHMARK_ROWS,BENCHMARK_SNAPSHOTS)');
+  assert.deepEqual(snapshot(),before);
+  assert.equal(before.length,32);
+  assert(before.every(r=>r.tools==='도구 없음'&&r.evaluationDate===null&&r.checkedAt==='2026-12-19'&&r.source==='https://artificialanalysis.ai/evaluations/hle-diamond'));
+  for(const [id,variant,score] of [['gpt-6-3-astra','Persistent',88],['gpt-6-3-astra','Max',86.6],['claude-fable-5-2','Max, Default Fallback',85.6],['gemini-4-neon','Xhigh',82.2]]){
+    assert.equal(before.find(x=>x.modelId===id&&x.modelVariant===variant).score,score);
+  }
+  const page=run('state.metric="hleDiamondReasoning";state.benchmarkCohort="";state.benchmarkPage=1;registeredBenchmarkView()');
+  assert(page.includes('aa-hlediamond-reasoning-20261219')&&page.includes('88.0%')&&page.includes('82.2%'));
+  assert(page.includes('GPQA Diamond')&&!page.includes('96.26%'));
 });
 test('a new reasoning preview with no benchmark is immediately visible on page one',()=>{
   const html=run(`(()=>{
