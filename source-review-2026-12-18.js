@@ -6,6 +6,8 @@
  *   and the launch table numbers that the evaluation page only showed as images.
  * - NVIDIA Nemotron 3.5 Decision 8B (2026-12-15) joins the catalog from its model card; the AA
  *   Decision board rows registered for the "Nemotron 3.5 Decision" entrant move onto it.
+ * - Meta's Muse Realtime Voice post (research.meta.ai, 2026-12-17) adds the speech-to-speech model;
+ *   the AA speech-to-speech board rows of the "Muse Realtime Voice" entrant move onto it.
  * - Leaderboard entrants that duplicate a catalog model are folded into that model.
  * Dates stay separate milestones; provider charts are compared only inside the same chart.
  */
@@ -13,6 +15,7 @@ const SOURCE_REVIEW_20261218={
   checkedAt:'2026-12-18',
   src:{
     meta:'https://about.fb.com/news/2026/12/introducing-muse-image-2-muse-video-2-new-ai-features/',
+    museVoice:'https://research.meta.ai/blog/muse-realtime-voice',
     titaniumBlog:'https://blog.google/innovation-and-ai/models-and-research/gemini-models/gemini-titanium-frontier-cyber-defense/',
     titaniumEvals:'https://deepmind.google/models/evals-methodology/gemini-titanium/',
     titaniumDeepmind:'https://deepmind.google/blog/advancing-frontier-cyber-defense-with-gemini-titanium/',
@@ -29,7 +32,8 @@ const SOURCE_REVIEW_20261218={
     ['e-openvla-oft','openvla-oft',null],
     ['e-muse-ember-1-1-max','muse-ember-1-1','Max'],
     ['e-gemini-3-flash-high','gemini-3-flash','High'],
-    ['e-ideogram-4-6-high','ideogram-4-6','High']
+    ['e-ideogram-4-6-high','ideogram-4-6','High'],
+    ['e-muse-realtime-voice','muse-realtime-voice',null]
   ]
 };
 
@@ -109,6 +113,18 @@ function applySourceReview20261218(models, metrics, rows, snapshots) {
     note:'NVIDIA 모델 카드 기준. 카드는 NVFP4 가중치·처리량 모드에서 AA Decision Index v2.1 66점(DeepInfra 호스팅 엔드포인트를 AA가 독립 평가)과 RTX PRO 6000 1장 기준 Decision Index 0.4.1 Full 56.53점을 공개했다. AA 점수는 AA 12월 18일 보드의 행(66.39점)으로 등록했고, 0.4.1 점수는 다른 모델의 같은 버전 결과가 없어 점수 행으로 넣지 않았다.',
     source:src.nemotron,sources:[src.nemotron,src.nemotronFp4,src.nemotronApi],sourceStatus:'official',sourceLabel:'NVIDIA 공식 모델 카드'});
 
+  // Meta Superintelligence Labs, 2026-12-17.
+  model({id:'muse-realtime-voice',name:'Muse Realtime Voice',family:'Muse Voice',provider:'Meta',region:'US',category:'voice',
+    announcementDate:'2026-12-17',releaseDate:'2026-12-17',previewDate:null,apiDate:'2026-12-17',weightsDate:null,
+    accessType:'api-only',access:'Meta Model API · LiveKit·Pipecat 연동 · Muse 앱 음성 기능',
+    license:'Meta 서비스 약관',params:'비공개 · 200개 이상 기본 목소리',context:'이전 세션 대화 기록 이어 받기',
+    modality:'음성 → 음성 (실시간 대화) · 깊은 작업은 텍스트 백엔드에 위임',
+    highlight:'말하기 전에 짧게 생각하고(Fast Thinking), 깊은 추론·에이전트 작업은 Muse 텍스트 모델이나 개발자 에이전트에 넘긴 채 대화를 이어 가는 Meta의 실시간 음성 대화 모델이다.',
+    note:'Meta 공식 블로그(2026-12-17) 기준. 70개 이상 언어로 학습했고 영어·스페인어·프랑스어·독일어·이탈리아어·포르투갈어·중국어(만다린)·일본어·한국어·힌디어·말레이어 11개를 집중 검증해, 첫 출시에서는 이 언어들로만 만들기를 권한다. 발화 끝 감지 설정을 여러 단계로 고를 수 있다. 공식 API 단가표는 없고, 발표에 인용된 Artificial Analysis 집계는 입력 음성 1시간에 1.41달러(음성 1.20달러 + Muse Ember 1.0 토큰 0.21달러)다. AA 음성 대 음성 점수는 Muse Ember 1.0 Max 백엔드 기준이다.',
+    source:src.museVoice,sources:[src.museVoice],sourceStatus:'official',sourceLabel:'Meta Muse Realtime Voice 공식 발표',
+    apiPricing:{status:'unverified',checkedAt,source:src.museVoice,note:'Meta 발표에 공식 단가표가 없습니다. Artificial Analysis 집계로는 입력 음성 1시간에 1.41달러입니다.'},
+    benchmarkReview:{checkedAt,scope:'benchmark-only',source:src.museVoice,aaStatus:'verified',note:'점수는 Artificial Analysis 음성 대 음성 보드에서 옮겨 온 독립 평가 행입니다.'}});
+
   // Fold leaderboard entrants into the catalog model they name.
   const entries=typeof BENCH_ENTRIES!=='undefined'?BENCH_ENTRIES:null;
   for(const [from,to,variant] of SOURCE_REVIEW_20261218.merges){
@@ -126,6 +142,7 @@ function applySourceReview20261218(models, metrics, rows, snapshots) {
   [['meta-muse-2',src.meta,'Meta Newsroom으로 Muse Image 2·Muse Video 2의 제공 경로를 확인했습니다.'],
    ['gemini-titanium',src.titaniumBlog,'blog.google 원문으로 제공 등급·확대 단가·발표 표 수치를 확인했습니다.'],
    ['nemotron-decision',src.nemotron,'NVIDIA 모델 카드로 사양·라이선스를 확인하고 AA Decision 참가 항목을 카탈로그 모델로 옮겼습니다.'],
-   ['entry-merge',null,'카탈로그 모델과 이름이 같은 리더보드 참가 항목 8개를 카탈로그 모델로 합쳤습니다.']
+   ['muse-realtime-voice',src.museVoice,'Meta 공식 블로그로 Muse Realtime Voice의 제공 경로·언어·목소리를 확인하고 AA 음성 대 음성 참가 항목을 카탈로그 모델로 옮겼습니다.'],
+   ['entry-merge',null,'카탈로그 모델과 이름이 같은 리더보드 참가 항목 9개를 카탈로그 모델로 합쳤습니다.']
   ].forEach(([key,source,note])=>upsert(snapshots,{id:'source-review-20261218-'+key,key,name:key,checkedAt,snapshotDate:checkedAt,source,sourceLabel:'공식 출처',version:'2026-12-18 점검',note},x=>x.id));
 }

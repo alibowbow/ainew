@@ -303,7 +303,7 @@ assert(get('comparisonBenchmarks([modelById('+JSON.stringify(unscored.id)+')]).i
 console.log('All-source coverage, pagination, empty states and benchmark comparison: pass');
 
 // Weekly additions: no guessed dates, no open-world/open-source confusion.
-assert.equal(models.length,531); // 2026-12-18: +6 Hugging Face releases, +2 AA-listed records; follow-up review: Muse Image 2, Nemotron 3.5 Decision 8B
+assert.equal(models.length,532); // 2026-12-18: +6 Hugging Face releases, +2 AA-listed records; follow-up review: Muse Image 2, Nemotron 3.5 Decision 8B, Muse Realtime Voice
 assert.equal(models.filter(m=>m.category==='robotics').length,69);
 for (const id of ["mai-transcribe-2-5","medgemma-2-e4b","medgemma-2-26b-a4b","amazon-ergo-1-0","molmo-3-4b","molmo-3-8b","gemini-4-live","gemini-4-live-translate","cellgemma-e4b"]) assert(modelByIdTest(id), `Missing ${id}`);
 function modelByIdTest(id) { return models.find(m => m.id === id); }
@@ -1472,7 +1472,7 @@ console.log('December 18 packs, decision board and new records: pass');
   assert.equal(nemotron.accessType,'open-weights');
   assert.equal(liveRows.find(r=>r.modelId===nemotron.id&&r.benchmark==='aaDecisionV21').score,66.39);
   for(const id of ['muse-image-2','muse-video-2'])assert.equal(models.find(m=>m.id===id).sourceStatus,'official',id);
-  const merged=['e-muse-video-2','e-muse-image-2','e-nemotron-3-5-decision','e-rdt-1b','e-openvla-oft','e-muse-ember-1-1-max','e-gemini-3-flash-high','e-ideogram-4-6-high'];
+  const merged=['e-muse-video-2','e-muse-image-2','e-nemotron-3-5-decision','e-rdt-1b','e-openvla-oft','e-muse-ember-1-1-max','e-gemini-3-flash-high','e-ideogram-4-6-high','e-muse-realtime-voice'];
   const entryIds=new Set(get('BENCH_ENTRIES').map(e=>e.id));
   for(const id of merged){
     assert(!entryIds.has(id),'entry still listed: '+id);
@@ -1480,6 +1480,11 @@ console.log('December 18 packs, decision board and new records: pass');
   }
   assert.equal(liveRows.find(r=>r.modelId==='muse-video-2'&&r.benchmark==='videoTextArena').score,1594.8);
   assert.equal(liveRows.find(r=>r.modelId==='muse-ember-1-1'&&r.benchmark==='aa3DElo').modelVariant,'Max');
+  const museVoice=models.find(m=>m.id==='muse-realtime-voice');
+  assert.equal(museVoice.category,'voice');
+  assert.equal(museVoice.releaseDate,'2026-12-17');
+  assert.equal(museVoice.sourceStatus,'official');
+  assert.equal(liveRows.find(r=>r.modelId==='muse-realtime-voice'&&r.cohort==='aa-aaspeechtospeechindex-20261218').score,86.62);
   const keys=liveRows.map(r=>[r.modelId,r.benchmark,r.cohort,r.modelVariant||''].join('|'));
   assert.equal(new Set(keys).size,keys.length,'duplicate row keys');
   console.log('2026-12-18 follow-up review and entrant merge: pass');
