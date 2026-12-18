@@ -64,6 +64,38 @@ test('finder reaches the full catalog and exposes unbenchmarked models on every 
   assert(run('finderEvidence(FINDER_TASKS.find(t=>t.id==="writing")).rows.every(x=>x.m.id!=="embeddinggemma-2")'));
   assert(run('finderEvidence(FINDER_TASKS.find(t=>t.id==="vision")).rows.every(x=>x.m.category!=="image")'));
 });
+test('reasoning opens newest first, including models evaluated outside the selected GPQA cohort',()=>{
+  run('location.hash="#/finder?task=reasoning"');
+  const d=run('finderEvidence(finderHash())');
+  const html=run('modelFinderView()');
+  assert.match(html, /value="latest" selected>최근 공개 순/);
+  assert.equal(d.total,run('finderTaskCount(finderHash())'));
+  assert.equal(new Set(d.rows.map(x=>x.m.id)).size,d.total);
+  assert(d.rows.every(({m},i)=>!i||(d.rows[i-1].m.date||'')>=(m.date||'')));
+  for(const id of ['mistral-5-flash-preview','deepseek-v4-1-flash-1214','gpt-6-3-astra','qwen4-35b-a3b']){
+    assert(d.rows.some(x=>x.m.id===id),id);
+  }
+  assert(d.rows.every(({r})=>!r||(r.benchmark===d.metric&&r.cohort===d.cohort)));
+  const ranked=run('finderEvidence(finderHash(),{...finderGeneralSettings(finderHash()),sort:"evidence"}).rows');
+  assert(ranked[0].r);
+  assert(ranked.every(({r},i)=>!i||!r||ranked[i-1].r?.score>=r.score));
+  const open=run('finderEvidence(finderHash(),{...finderGeneralSettings(finderHash()),access:"open"}).rows');
+  assert(open.length>0);
+  assert.deepEqual(Array.from(open,x=>x.m.id),Array.from(run('finderEvidence(finderHash()).rows.filter(x=>isOpenModel(x.m))'),x=>x.m.id));
+});
+test('a new reasoning preview with no benchmark is immediately visible on page one',()=>{
+  const html=run(`(()=>{
+    const model={...modelById('gpt-6-3-astra'),id:'test-new-preview',category:'reasoning',
+      name:'Test preview',date:'2099-01-01',previewDate:'2099-01-01',releaseDate:null};
+    MODELS.push(model);
+    try{return finderGeneralView(FINDER_TASKS.find(t=>t.id==='reasoning'))}
+    finally{MODELS.pop()}
+  })()`);
+  const first=html.split('<tbody>')[1].split('</tr>')[0];
+  assert.match(first,/data-model="test-new-preview"/);
+  assert.match(first,/2099.01.01<\/time> · 프리뷰/);
+  assert.match(first,/data-label="평가">—<\/td>/);
+});
 test('general finder: uncapped media types, search, provider and access filters remain independent',()=>{
   const media='FINDER_TASKS.find(t=>t.id==="media")';
   assert.equal(run('finderEvidence('+media+',{...finderGeneralSettings('+media+'),media:"music"}).rows.length'),run('cCount("music")'));

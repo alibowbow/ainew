@@ -26,7 +26,7 @@ const FINDER_DECISION_JUMPS = [
 const FINDER_BENCHMARKS = {
   writing:{metric:'arena',cohort:'lmarenatext-20261215',name:'Text Arena · 2026.12.15',note:'사람이 블라인드로 고른 대화 응답 선호도(스타일 보정)예요. 한국어만 본 순위는 벤치마크의 ‘Text Arena · 한국어’에서 볼 수 있어요.'},
   coding:{metric:'terminal41',cohort:'terminal41-official-20261214',name:'Terminal-Bench 4.1.1',note:'모델과 실행 환경(하니스)을 함께 평가합니다. 점수 옆 설정의 하니스가 다르면 직접 비교하지 않습니다.'},
-  reasoning:{metric:'gpqa',cohort:'aa-gpqa-20261217',name:'GPQA Diamond · Artificial Analysis',note:'AA가 같은 조건으로 돌린 대학원 수준 과학 문제 정확도예요. 분야별로 성능이 달라질 수 있습니다.'},
+  reasoning:{metric:'gpqa',cohort:'aa-gpqa-20261217',defaultSort:'latest',name:'GPQA Diamond · Artificial Analysis',note:'추론 평가 이력과 모델 설명으로 후보를 찾습니다. 기본은 최근 공개 순이며, 점수는 AA의 GPQA Diamond 정확도입니다.'},
   vision:{metric:'mmmu',cohort:'qwen4-provider-20261204',name:'멀티모달 모델 카탈로그',note:'텍스트만 생성하는 모델과 구분해, 이미지·영상 등 입력 사양을 확인할 후보를 제시합니다.',unranked:true},
   robotics:{metric:'roboLab120',cohort:'robolab120-20261217',name:'NVIDIA RoboLab-120',note:'Isaac Sim 시뮬레이션의 120개 언어 지시 조작 과제 성공률이에요. 실제 로봇 성능과는 다를 수 있습니다.'}
 };
@@ -152,9 +152,18 @@ function finderModelMatches(m,task,measured){
   if(task==='coding')return /코드|코딩|프로그래밍|개발 에이전트|소프트웨어|터미널|coding|coder|swe[- ]bench|code\b|programming|terminal/i.test(info);
   return task==='reasoning'&&(m.category==='reasoning'||/추론|reasoning|thinking|수학|math\b|과학|science/i.test(info));
 }
+function finderCandidates(task,scores){
+  // Other reasoning evaluations establish eligibility only. Never substitute their scores for GPQA.
+  let measured=scores;
+  if(task.id==='reasoning'){
+    measured=new Set(scores.keys());
+    const metrics=new Set(Object.keys(METRICS).filter(key=>metricDomain(key)==='reasoning'));
+    for(const row of BENCHMARK_ROWS)if(metrics.has(row.benchmark))measured.add(row.modelId);
+  }
+  return MODELS.filter(m=>finderModelMatches(m,task.id,measured));
+}
 function finderTaskCount(task){
-  const evidence=finderEvidenceMap(task);
-  return MODELS.filter(m=>finderModelMatches(m,task.id,evidence)).length;
+  return finderCandidates(task,finderEvidenceMap(task)).length;
 }
 function finderEvidenceMap(task){
   const spec=FINDER_BENCHMARKS[task.id];
@@ -168,7 +177,9 @@ function finderEvidenceMap(task){
 }
 function finderGeneralSettings(task){
   const panes=state.finder.panes||(state.finder.panes=Object.create(null));
-  return panes[task.id]||(panes[task.id]={query:'',provider:'all',access:'all',media:'all',sort:FINDER_BENCHMARKS[task.id]&&!FINDER_BENCHMARKS[task.id].unranked?'evidence':'latest',limit:FINDER_PAGE_SIZE});
+  const spec=FINDER_BENCHMARKS[task.id];
+  const sort=spec?.defaultSort||(spec&&!spec.unranked?'evidence':'latest');
+  return panes[task.id]||(panes[task.id]={query:'',provider:'all',access:'all',media:'all',sort,limit:FINDER_PAGE_SIZE});
 }
 function finderTokenPrice(m){
   const p=m.apiPricing;
@@ -180,8 +191,7 @@ function finderEvidence(task,settings=finderGeneralSettings(task)){
   const spec=FINDER_BENCHMARKS[task.id];
   const ranked=Boolean(spec&&!spec.unranked);
   const scores=finderEvidenceMap(task);
-  const base=MODELS.filter(m=>finderModelMatches(m,task.id,scores)&&
-    (task.id!=='media'||settings.media==='all'||m.category===settings.media));
+  const base=finderCandidates(task,scores).filter(m=>task.id!=='media'||settings.media==='all'||m.category===settings.media);
   const providers=[...new Set(base.map(m=>m.provider).filter(Boolean))].sort((a,b)=>a.localeCompare(b));
   const query=finderSearchKey(settings.query).trim().split(/\s+/).filter(Boolean);
   const date=m=>m.date||'';
@@ -210,13 +220,18 @@ function finderEvidence(task,settings=finderGeneralSettings(task)){
     note: ranked?spec.note+' 이 평가에 없는 모델도 포함합니다.':task.id==='vision'?'이미지나 영상 입력을 지원하는 이해 모델을 모았어요. 이미지 생성과 디시전 모델은 별도 탭에 있습니다.':task.id==='media'?'이미지·영상·음성·음악·3D·시뮬레이션을 유형별로 찾아보세요. 서로 다른 요금 단위는 비교하지 않습니다.':task.id==='robotics'?'로봇 조작 정책(VLA)과 로봇 행동을 내는 월드 모델을 모았어요. 실제 로봇과 시뮬레이션 점수는 조건이 달라 벤치마크 탭에서 따로 봅니다.':'전체 카탈로그를 바로 검색하고, 작업 탭에서 후보를 좁힐 수 있어요.',
     metric:ranked?spec.metric:null, title:ranked?spec.name:null, cohort:ranked?spec.cohort:null};
 }
+function finderPublication(m){
+  if(!m.date)return '';
+  const label=m.date===m.previewDate?'프리뷰':m.date===m.releaseDate?'출시':m.date===m.apiDate?'API':m.date===m.weightsDate?'가중치 공개':m.date===m.announcementDate?'발표':'공개';
+  return `<small><time datetime="${esc(m.date)}">${esc(formatDate(m.date))}</time> · ${label}</small>`;
+}
 function finderGeneralResults(task,d,f){
   const shown=d.rows.slice(0,f.limit);
   return `<p class="finder-result-summary" role="status">${d.rows.length}개 결과 · ${shown.length}개 표시 <small>(이 목록 ${d.total}개)</small></p>
     ${shown.length?`<div class="finder-table-wrap" role="region" aria-label="${esc(task.name)} 모델 비교" tabindex="0"><table class="finder-table finder-general">
      <thead><tr><th scope="col">모델</th><th scope="col">강점 · 입출력</th><th scope="col">${d.metric?'평가 점수':'공개 날짜'}</th><th scope="col">API 요금</th><th scope="col">비교·원문</th></tr></thead>
      <tbody>${shown.map(({m,r})=>`<tr>
-       <th scope="row" data-label="모델"><button class="finder-name" type="button" data-model="${esc(m.id)}">${esc(m.name)}</button><small>${esc(m.provider)} · ${esc(CATEGORY_LABELS[m.category]||m.category)} · ${esc(accessKindLabel(m))}</small></th>
+       <th scope="row" data-label="모델"><button class="finder-name" type="button" data-model="${esc(m.id)}">${esc(m.name)}</button>${task.id==='reasoning'?finderPublication(m):''}<small>${esc(m.provider)} · ${esc(CATEGORY_LABELS[m.category]||m.category)} · ${esc(accessKindLabel(m))}</small></th>
        <td class="finder-fit" data-label="강점">${esc(m.highlight)}<small>${esc(m.modality)}</small></td>
        <td class="finder-numeric" data-label="${d.metric?'평가':'공개 날짜'}">${d.metric?(r?esc(rowScore({r,s:r.score})):'—'):(m.date?esc(formatDate(m.date)):'—')}${r?.modelVariant?`<small>${esc(r.modelVariant)}</small>`:''}</td>
        <td data-label="API 요금">${esc(apiPriceSummary(m))}</td><td class="finder-commands">${finderPin(m)} ${finderPortal(m)}</td></tr>`).join('')}</tbody></table></div>`:
