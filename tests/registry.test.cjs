@@ -17,7 +17,7 @@ for (const [, attributes, content] of scripts) {
 // 2026-12-17: weekly review, dated leaderboard packs and the rebuilt AA overview list.
 // 2026-12-18: weekly review, AA boards that changed since 12-17 and the full Decision Index.
 const CURRENT_PACKS=['applyWeekly20261217','applyAaEvals20261217','applyAaMedia20261217','applyLeaderboards20261217','applyRoboticsBench20261217','applyAaCurrent20261217',
-  'applyWeekly20261218','applyAaUpdate20261218','applyCurrent20261218']
+  'applyWeekly20261218','applyAaUpdate20261218','applyCurrent20261218','applySourceReview20261218']
   .map(name=>name+'(MODELS,METRICS,BENCHMARK_ROWS,BENCHMARK_SNAPSHOTS)');
 // Dated packs hold ~10k rows. Historical replays below scan BENCHMARK_ROWS linearly, so the
 // 2026-12-17/18 rows are lifted out before a replay and written back by CURRENT_PACKS afterwards.
@@ -303,7 +303,7 @@ assert(get('comparisonBenchmarks([modelById('+JSON.stringify(unscored.id)+')]).i
 console.log('All-source coverage, pagination, empty states and benchmark comparison: pass');
 
 // Weekly additions: no guessed dates, no open-world/open-source confusion.
-assert.equal(models.length,529); // 2026-12-18: +6 Hugging Face releases, +2 AA-listed records
+assert.equal(models.length,531); // 2026-12-18: +6 Hugging Face releases, +2 AA-listed records; follow-up review: Muse Image 2, Nemotron 3.5 Decision 8B
 assert.equal(models.filter(m=>m.category==='robotics').length,69);
 for (const id of ["mai-transcribe-2-5","medgemma-2-e4b","medgemma-2-26b-a4b","amazon-ergo-1-0","molmo-3-4b","molmo-3-8b","gemini-4-live","gemini-4-live-translate","cellgemma-e4b"]) assert(modelByIdTest(id), `Missing ${id}`);
 function modelByIdTest(id) { return models.find(m => m.id === id); }
@@ -406,7 +406,7 @@ for(const [id,apiId,languages] of [
   assert(m.highlight.includes(languages));
   assert(!get('isOpenModel(modelById('+JSON.stringify(id)+'))'));
 }
-assert.equal(openCount,223); // 2026-12-17: +24 OSI-licensed and +12 open-weight records (weekly review); 2026-12-18: +6 OSI-licensed.
+assert.equal(openCount,224); // 2026-12-17: +24 OSI-licensed and +12 open-weight records (weekly review); 2026-12-18: +6 OSI-licensed, +1 open-weight (Nemotron 3.5 Decision 8B).
 get('state.route="catalog";state.catalogCategory="voice";state.catalogRegion="all";state.catalogAccess="all";state.catalogQuery=""');
 assert(get('catalogList().some(m=>m.id==="gemini-3-8-flash-tts")'));
 assert(get('catalogList().some(m=>m.id==="gemini-3-8-flash-lite-tts")'));
@@ -1459,3 +1459,28 @@ get('state.route="benchmarks";state.benchmarkViewMode="registered";state.metric=
 assert(get('benchmarkView()').includes('Koa Decisions (Preview)'));
 get('state.benchmarkViewMode="hub";state.benchDomain="all"');
 console.log('December 18 packs, decision board and new records: pass');
+// 2026-12-18 follow-up: first-party sources for Titanium and Muse 2, Nemotron Decision 8B, entrant merge.
+{
+  const titanium=models.find(m=>m.id==='gemini-titanium');
+  assert.equal(titanium.accessType,'research-only');
+  assert.equal(titanium.apiPricing.rates.map(r=>r.amount).join(','),'6,30');
+  const liveRows=get('BENCHMARK_ROWS');
+  assert.equal(liveRows.filter(r=>r.modelId==='gemini-titanium').map(r=>r.benchmark+':'+r.score).sort().join(','),'exploitBenchPlus:63.5,graySwanIpi2:0.3,secBenchPro:92.2,sreBenchOne:99.2');
+  assert.equal(metrics.graySwanIpi2.direction,'lower');
+  const nemotron=models.find(m=>m.id==='nvidia-nemotron-3-5-decision-8b');
+  assert.equal(nemotron.category,'decision');
+  assert.equal(nemotron.accessType,'open-weights');
+  assert.equal(liveRows.find(r=>r.modelId===nemotron.id&&r.benchmark==='aaDecisionV21').score,66.39);
+  for(const id of ['muse-image-2','muse-video-2'])assert.equal(models.find(m=>m.id===id).sourceStatus,'official',id);
+  const merged=['e-muse-video-2','e-muse-image-2','e-nemotron-3-5-decision','e-rdt-1b','e-openvla-oft','e-muse-ember-1-1-max','e-gemini-3-flash-high','e-ideogram-4-6-high'];
+  const entryIds=new Set(get('BENCH_ENTRIES').map(e=>e.id));
+  for(const id of merged){
+    assert(!entryIds.has(id),'entry still listed: '+id);
+    assert(!liveRows.some(r=>r.modelId===id),'rows still on entry: '+id);
+  }
+  assert.equal(liveRows.find(r=>r.modelId==='muse-video-2'&&r.benchmark==='videoTextArena').score,1594.8);
+  assert.equal(liveRows.find(r=>r.modelId==='muse-ember-1-1'&&r.benchmark==='aa3DElo').modelVariant,'Max');
+  const keys=liveRows.map(r=>[r.modelId,r.benchmark,r.cohort,r.modelVariant||''].join('|'));
+  assert.equal(new Set(keys).size,keys.length,'duplicate row keys');
+  console.log('2026-12-18 follow-up review and entrant merge: pass');
+}
