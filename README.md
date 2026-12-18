@@ -8,7 +8,8 @@ Model Atlas is a zero-build static catalog for AI history, models, modalities, a
 - Source-linked model releases, previews, and research announcements, with separate availability milestones
 - 3D asset/model generation across text-to-3D, image-to-3D, reconstruction, PBR, and controllable 3D workflows
 - Search, year/family filters, release sorting, model detail modal, and pinned comparison
-- Benchmark snapshots for SWE-bench, GPQA, AIME/Math, MMLU, MMMU, and BrowseComp
+- A main-benchmark hub (51 curated boards in 11 domains) over 11,000+ condition-specific scores: full Artificial Analysis LLM and media boards, LMArena, SWE-bench, τ-bench, MathArena, LiveBench, GAIA, Vectara and 21 robotics leaderboards
+- Robotics foundation models (VLA, world-action and robot foundation models) as a catalog category, a model-picker task and a benchmark domain
 - Region filters for global, China, Korea, US, and Europe
 - Explicit distinction between open-source licenses, open weights, custom licenses, and entries requiring model-card verification
 - Responsive sticky top navigation, touch-sized controls, focus-visible styles, keyboard shortcuts, modal focus trapping, and light/dark theme persistence
@@ -31,6 +32,22 @@ Open index.html directly in a browser. No npm, build step, server, or environmen
 
 ## Selected model sources
 
+- [Artificial Analysis models leaderboard](https://artificialanalysis.ai/leaderboards/models)
+- [LMArena leaderboard dataset](https://huggingface.co/datasets/lmarena-ai/leaderboard-dataset)
+- [SWE-bench leaderboard data](https://github.com/SWE-bench/swe-bench.github.io)
+- [RoboChallenge leaderboard](https://robochallenge.ai/leaderboard)
+- [NVIDIA RoboLab-120 leaderboard](https://research.nvidia.com/labs/srl/projects/robolab/leaderboard.html)
+- [RoboDojo leaderboard](https://robodojo-benchmark.com/leaderboard)
+- [Ai2 MolmoSpaces leaderboard](https://molmospaces.allen.ai/leaderboard)
+- [BEHAVIOR Challenge 2026 leaderboard](https://huggingface.co/spaces/behavior-1k/2026-challenge-leaderboard)
+- [Ai2 vla-evaluation-harness](https://github.com/allenai/vla-evaluation-harness)
+- [Mistral 5 Flash Preview model card](https://huggingface.co/mistralai/NemoChonk-Flash-422B-A24B-Preview)
+- [Google DeepMind Lyria 4 model card](https://deepmind.google/models/model-cards/lyria-4/)
+- [Google DeepMind Gemini Live 1 model card](https://deepmind.google/models/model-cards/gemini-live-1/)
+- [Perplexity Hydra 1 Flash model card](https://huggingface.co/perplexity-ai/hydra-1-flash)
+- [IBM Granite Switch 4.2 Preview](https://huggingface.co/ibm-granite/granite-switch-4.2-preview)
+- [General Reasoning Relic](https://gr.inc/releases/relic)
+- [Physical Intelligence openpi](https://github.com/Physical-Intelligence/openpi)
 - [OpenAI GPT-6.3 Astra announcement](https://openai.com/index/introducing-gpt-6-3-astra/)
 - [OpenAI GPT-6.3 Astra model and pricing page](https://developers.openai.com/api/docs/models/gpt-6.3-astra)
 - [OpenAI GPT-6.3 Astra system card](https://deploymentsafety.openai.com/gpt-6-3-astra)
@@ -132,15 +149,28 @@ Benchmark scores are condition-specific snapshots. Check the linked source for e
 
 ## Data verification
 
-Run `node tests/registry.test.cjs` for syntax, data integrity, filter regression, and benchmark-view checks.
+Run `node --test tests/*.test.cjs` for syntax, data integrity, filter regression, and benchmark-view checks.
 
-Latest source review: [2026-12-15](reviews/2026-12-15.md). Idempotent weekly data updates are applied before UI initialization; source/evaluation dates are never replaced by the review date. Latest-evaluation shortcuts preserve score ordering and condition-specific cohorts. World models remain distinct from mesh-producing 3D models and are available in the media filter.
+Latest source review: [2026-12-17](reviews/2026-12-17.md). Idempotent weekly data updates are applied before UI initialization; source/evaluation dates are never replaced by the review date. Latest-evaluation shortcuts preserve score ordering and condition-specific cohorts. World models remain distinct from mesh-producing 3D models and are available in the media filter.
 
 Image-design review: [2026-09-27](reviews/2026-09-27-image-design.md). The benchmark home also embeds the provider-published UI/UX Design open-weight snapshot using an external `<img>` and links to its registered scores. These are separate from Artificial Analysis's current overall text-to-image leaderboard and from the September 22 Intelligence chart.
 
+## Main benchmarks
+
+The benchmark tab opens on **주요 벤치마크**, a hub of 51 curated boards grouped into 11 domains. The domains are general intelligence, coding, agents and work, math, science and knowledge, multimodal understanding, image/video/music generation, speech, robotics, safety and security, speed and cost, and 3D/decision/other. A strip at the top shows each domain's leader, and the domain chips jump to one area.
+
+- Each card ranks inside a single cohort: one source, one version and one harness. Card scores are not compared across cards.
+- A card shows each model's best configuration only. Configurations the source marks as deprecated are kept off the card but stay in the full ranking. Official ranks keep the source's own numbers, so gaps can appear.
+- Cards label their ranking kind: 공식 순위 (the board's own order), 독립 평가 (an independent run ordered by score), 발표 표 (a provider table), 논문 집계 (paper-reported values aggregated by a third party) and 참고 수치 (unranked).
+- 전체 순위 on a card opens the registered view for that metric and cohort. The registered view's evaluation picker is grouped by the same domains, with main boards starred.
+
+Leaderboard entrants that are not catalog models live in `BENCH_ENTRIES` (`bench-packs.js`). They appear in rankings and open a short leaderboard-sourced detail, but are not counted as catalog or open models.
+
+Dated packs (`aa-evals-*.js`, `aa-media-*.js`, `leaderboards-*.js`, `robotics-*.js`) use the compact layout documented in `bench-packs.js` and are idempotent. Re-applying a pack replaces its rows by `(modelId, benchmark, cohort, variant)`.
+
 ## Default benchmark view
 
-The benchmark overview now leads with the December 14 Terminal-Bench 4.1.1 board (66 tasks, revision 6), the December 14 Code Arena WebDev board, the December 15 Artificial Analysis Intelligence Index v5.0.2 snapshot and the December 11 Vals Index v2.3 launch table from OpenAI, followed by the Kanana, ZAYA, Code Arena agent, AA Coding Agent, Text Arena and Vals cohorts from November. The Intelligence Index panel is the current v5.0.2 list, so GPT-6.3 Astra (64, #2) appears on the home page and in the overview. Earlier 4.1 / 4.1.1 archives, 12-13 WebDev votes and v4.3.2 tables remain in the archive. The evaluation selector defaults to the latest checked condition-specific cohort. See the [December 15 review](reviews/2026-12-15.md) and [December 14 weekly review](reviews/2026-12-14.md) for source dates and settings.
+The latest-evaluation shortcuts and each metric's default board point at the newest dated boards: the full Artificial Analysis Intelligence Index v5.0.2 board (2026-12-17), LMArena text/Korean/coding/WebDev/agent (12-15) and image/video (12-16), the AA GPQA Diamond, HLE and MMMU-Pro runs, MathArena AIME 2026, RoboArena and RoboChallenge Table30 V2. The December 14 Terminal-Bench 4.1.1 board, the December 11 OpenAI launch table and the November Vals, Code Arena and AA Coding Agent cohorts follow. The Intelligence Index panel lists the top 20 catalog models from the full December 17 board, one best configuration each. See the [December 17 review](reviews/2026-12-17.md) for every board's source, date and conditions.
 
 The Artificial Analysis GPT-6.3 Astra release article's Intelligence Index v5.0.2 chart (score and cost-per-task Pareto) is embedded as a publication snapshot. The score table works independently of remote image availability.
 
@@ -152,7 +182,7 @@ Responsive verification: `tests/weekly-responsive.html` renders the overview, ca
 
 ## Model picker
 
-Open [작업에 맞는 AI 모델](https://alibowbow.github.io/ainew/#/finder). It groups candidates by work: structured decisions, text, coding, scientific reasoning, visual understanding, and media generation. The default All Models tab exposes the entire registry; each task tab derives its full candidate list from catalog data. Search, filter by provider or access, and load 24 entries at a time. Media offers image, video, voice/transcription, music, 3D, and simulation filters. A task uses a single clearly labeled benchmark snapshot when one is registered; candidates missing that evaluation are still visible without a score. Price sorting uses comparable USD input-token rates only.
+Open [작업에 맞는 AI 모델](https://alibowbow.github.io/ainew/#/finder). It groups candidates by work: structured decisions, text, coding, scientific reasoning, visual understanding, media generation, and robotics. Evidence boards are Text Arena (2026-12-15), Terminal-Bench 4.1.1, Artificial Analysis GPQA Diamond and NVIDIA RoboLab-120. The default All Models tab exposes the entire registry; each task tab derives its full candidate list from catalog data. Search, filter by provider or access, and load 24 entries at a time. Media offers image, video, voice/transcription, music, 3D, and simulation filters. A task uses a single clearly labeled benchmark snapshot when one is registered; candidates missing that evaluation are still visible without a score. Price sorting uses comparable USD input-token rates only.
 
 The decision view's dated registry separates OpenRouter endpoint capabilities and price from independent Artificial Analysis Decision Index v2.1 performance and latency. Missing scores stay blank. The workload calculator estimates text input cost in USD using the displayed OpenRouter rate; it is not a quote for media or a guarantee of free capacity. Select a model for its sources or pin up to four to compare. The upstream model list is linked for the latest availability; the local comparison is a checked snapshot.
 
