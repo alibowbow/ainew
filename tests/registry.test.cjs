@@ -15,11 +15,13 @@ for (const [, attributes, content] of scripts) {
   vm.runInContext(code, context);
 }
 // 2026-12-17: weekly review, dated leaderboard packs and the rebuilt AA overview list.
-const CURRENT_PACKS=['applyWeekly20261217','applyAaEvals20261217','applyAaMedia20261217','applyLeaderboards20261217','applyRoboticsBench20261217','applyAaCurrent20261217','applyWeekly20261218']
+// 2026-12-18: weekly review, AA boards that changed since 12-17 and the full Decision Index.
+const CURRENT_PACKS=['applyWeekly20261217','applyAaEvals20261217','applyAaMedia20261217','applyLeaderboards20261217','applyRoboticsBench20261217','applyAaCurrent20261217',
+  'applyWeekly20261218','applyAaUpdate20261218','applyCurrent20261218','applySourceReview20261218']
   .map(name=>name+'(MODELS,METRICS,BENCHMARK_ROWS,BENCHMARK_SNAPSHOTS)');
 // Dated packs hold ~10k rows. Historical replays below scan BENCHMARK_ROWS linearly, so the
-// 2026-12-17 rows are lifted out before a replay and written back by CURRENT_PACKS afterwards.
-const liftCurrentRows=()=>vm.runInContext('(()=>{const keep=BENCHMARK_ROWS.filter(r=>r.checkedAt!=="2026-12-17");BENCHMARK_ROWS.length=0;for(const r of keep)BENCHMARK_ROWS.push(r)})()',context);
+// 2026-12-17/18 rows are lifted out before a replay and written back by CURRENT_PACKS afterwards.
+const liftCurrentRows=()=>vm.runInContext('(()=>{const keep=BENCHMARK_ROWS.filter(r=>!(r.checkedAt>="2026-12-17"));BENCHMARK_ROWS.length=0;for(const r of keep)BENCHMARK_ROWS.push(r)})()',context);
 const get = code => {
   if(code.startsWith('apply'))liftCurrentRows();
   const value=vm.runInContext(code, context);
@@ -78,7 +80,7 @@ const get = code => {
 const models = get('MODELS'), allRows = get('BENCHMARK_ROWS'), metrics = get('METRICS');
 // Historical assertions below count rows registered before 2026-12-17. The dated packs add
 // ~10k leaderboard rows to the same models; they are checked separately at the end.
-const legacyRows=()=>allRows.filter(r=>r.checkedAt!=='2026-12-17');
+const legacyRows=()=>allRows.filter(r=>!(r.checkedAt>='2026-12-17'));
 const rows=new Proxy(allRows,{get(target,prop){const list=legacyRows();const value=list[prop];return typeof value==='function'?value.bind(list):value}});
 assert.equal(new Set(models.map(m=>m.id)).size, models.length, 'duplicate model IDs');
 const keys=allRows.map(r=>[r.modelId,r.benchmark,r.cohort,r.modelVariant||''].join('|'));
@@ -92,7 +94,7 @@ for(const row of allRows){
   assert(row.cohort && row.source && row.benchmarkVersion && row.harness && row.reasoningBudget && row.tools);
 }
 const before = JSON.stringify({models,rows,snapshots:get('BENCHMARK_SNAPSHOTS')});
-const beforeCurrentRows = JSON.stringify(allRows.filter(r=>r.checkedAt==='2026-12-17'));
+const beforeCurrentRows = JSON.stringify(allRows.filter(r=>r.checkedAt>='2026-12-17'));
 get('applyWeekly20260907(MODELS,METRICS,BENCHMARK_ROWS,BENCHMARK_SNAPSHOTS)');
 get('applyBenchmarkAudit20261001(MODELS,METRICS,BENCHMARK_ROWS,BENCHMARK_SNAPSHOTS)');
 get('applyWeekly20261005(MODELS,METRICS,BENCHMARK_ROWS,BENCHMARK_SNAPSHOTS)');
@@ -151,7 +153,7 @@ get('applyBenchmarkAudit20261001(MODELS,METRICS,BENCHMARK_ROWS,BENCHMARK_SNAPSHO
 get('applyWeekly20261005(MODELS,METRICS,BENCHMARK_ROWS,BENCHMARK_SNAPSHOTS)');
 get('applyWeekly20261012(MODELS,METRICS,BENCHMARK_ROWS,BENCHMARK_SNAPSHOTS)');
 assert.equal(new Set(rows.map(row=>[row.modelId,row.benchmark,row.cohort,row.modelVariant||''].join('|'))).size,rows.length,'image-design replay duplicates scores');
-assert.equal(JSON.stringify(allRows.filter(r=>r.checkedAt==='2026-12-17')),beforeCurrentRows,'historical replays change the 2026-12-17 packs');
+assert.equal(JSON.stringify(allRows.filter(r=>r.checkedAt>='2026-12-17')),beforeCurrentRows,'historical replays change the 2026-12-17/18 packs');
 get('state.route="opensource"');
 const openCount=get('catalogList().length');
 assert(get('catalogList().every(isOpenModel)'));
@@ -184,7 +186,7 @@ assert.equal(get('catalogList().length'), musicCount);
 get('state.catalogCategory="all"');
 
 get('state.catalogRegion="Korea"');
-assert.equal(get('catalogList().length'),10);
+assert.equal(get('catalogList().length'),11); // 2026-12-18: + Konan-Embedding-21
 get('state.catalogRegion="China";state.catalogAccess="open"');
 assert(get('catalogList().every(m=>m.region==="China"&&isOpenModel(m))'));
 get('state.catalogRegion="all";state.catalogAccess="all";state.catalogQuery="Muse Spark 1.3"');
@@ -295,20 +297,20 @@ assert(comparison.includes('90.6%'));
 assert(comparison.includes('DeepSeek Harness Minimal'));
 assert(comparison.includes('수치 미등록'));
 assert(!comparison.includes('NaN'));
-const unscored=models.find(m=>!rows.some(r=>r.modelId===m.id));
+const unscored=models.find(m=>!allRows.some(r=>r.modelId===m.id));
 assert(unscored,'at least one catalog model has no registered score');
 assert(get('comparisonBenchmarks([modelById('+JSON.stringify(unscored.id)+')]).includes("아직 등록되지 않았습니다")'));
 console.log('All-source coverage, pagination, empty states and benchmark comparison: pass');
 
 // Weekly additions: no guessed dates, no open-world/open-source confusion.
-assert.equal(models.length,524);
+assert.equal(models.length,531); // 2026-12-18: +6 Hugging Face releases, +2 AA-listed records; follow-up review: Muse Image 2, Nemotron 3.5 Decision 8B
 assert.equal(models.filter(m=>m.category==='robotics').length,69);
 for (const id of ["mai-transcribe-2-5","medgemma-2-e4b","medgemma-2-26b-a4b","amazon-ergo-1-0","molmo-3-4b","molmo-3-8b","gemini-4-live","gemini-4-live-translate","cellgemma-e4b"]) assert(modelByIdTest(id), `Missing ${id}`);
 function modelByIdTest(id) { return models.find(m => m.id === id); }
 assert.equal(modelByIdTest("medgemma-2-e4b").weightsDate, "2026-12-03");
 assert.equal(modelByIdTest("gemini-4-live").apiDate, '2026-12-02');
 assert.equal(modelByIdTest("amazon-ergo-1-0").license, "Amazon Ergo Open-Weights License");
-assert.equal(rows.filter(r=>!['2026-12-17','2026-12-18'].includes(r.checkedAt)).length,1243);
+assert.equal(rows.filter(r=>r.checkedAt!=='2026-12-17').length,1243);
 assert.equal(get('modelById("gpt-6-astra-law").recordType'),'configuration');
 assert.equal(get('modelById("gpt-6-astra-law").releaseDate'),'2026-11-17');
 assert.equal(get('modelById("gpt-6-astra-law").apiDate'),'2026-11-17');
@@ -404,7 +406,7 @@ for(const [id,apiId,languages] of [
   assert(m.highlight.includes(languages));
   assert(!get('isOpenModel(modelById('+JSON.stringify(id)+'))'));
 }
-assert.equal(openCount,219); // 2026-12-17: +24 OSI-licensed and +12 open-weight records (weekly review); 2026-12-18: Nemotron 3.5 Decision 8B and Loyal 6GB.
+assert.equal(openCount,224); // 2026-12-17: +24 OSI-licensed and +12 open-weight records (weekly review); 2026-12-18: +6 OSI-licensed, +1 open-weight (Nemotron 3.5 Decision 8B).
 get('state.route="catalog";state.catalogCategory="voice";state.catalogRegion="all";state.catalogAccess="all";state.catalogQuery=""');
 assert(get('catalogList().some(m=>m.id==="gemini-3-8-flash-tts")'));
 assert(get('catalogList().some(m=>m.id==="gemini-3-8-flash-lite-tts")'));
@@ -945,7 +947,7 @@ get('state.catalogRegion="China";state.catalogAccess="open-weights"');
 assert(get('catalogList().some(m=>m.id==="sam3d-part")'));
 assert(get('catalogList().every(m=>m.region==="China"&&m.accessType==="open-weights")'));
 get('state.route="catalog";state.catalogRegion="Korea";state.catalogAccess="all"');
-assert.equal(get('catalogList().length'),10);
+assert.equal(get('catalogList().length'),11); // 2026-12-18: + Konan-Embedding-21
 get('state.route="benchmarks";state.benchmarkViewMode="artificial-analysis"');
 const november2DefaultBench=get('benchmarkView()');
 assert(november2DefaultBench.includes('Text Arena · 11월 11일'));
@@ -1404,22 +1406,74 @@ assert(robotHub.includes('RoboChallenge Table30 V2')&&!robotHub.includes('bench-
 get('state.benchDomain="all";state.benchmarkViewMode="registered";state.metric="roboArena";state.benchmarkCohort="";state.benchmarkPage=1');
 assert(get('benchmarkView()').includes('RoboArena'));
 console.log('December 17 packs, hub, robotics and order safety: pass');
-// 2026-12-18: first-party follow-ups and entrant/catalog de-duplication.
+
+// December 18: AA boards that changed since 12-17, the full Decision Index and eight new records.
+const dec18=allRows.filter(r=>r.checkedAt==='2026-12-18');
+assert(dec18.length>1200,'2026-12-18 packs register the changed boards');
+for(const r of dec18){
+  assert(r.cohort&&r.benchmarkVersion&&r.harness&&r.tools&&r.reasoningBudget,'incomplete 2026-12-18 row: '+r.modelId+' '+r.benchmark);
+  assert(/^https:\/\//.test(r.source)&&sourceTypes.has(r.sourceType)&&Number.isFinite(r.score),'2026-12-18 row: '+r.cohort);
+}
+// A refreshed board is a new cohort next to the 12-17 one, never an overwrite.
+for(const [key,old,fresh] of [['aaS2Sv21','aa-aaspeechtospeechindex-20261217','aa-aaspeechtospeechindex-20261218'],['aaBriefcase11','aa-aabriefcase-20261217','aa-aabriefcase-20261218'],['tauVoice20','aa-aas2stauvoice2-20261217','aa-aas2stauvoice2-20261218']]){
+  assert(allRows.some(r=>r.benchmark===key&&r.cohort===old),'12-17 board kept: '+key);
+  assert(allRows.some(r=>r.benchmark===key&&r.cohort===fresh),'12-18 board added: '+key);
+}
+// AA's own ranks on the official speech boards stay unique and follow the score.
+for(const cohort of ['aa-aaspeechtospeechindex-20261218','aa-aas2stauvoice2-20261218','aa-aaspeechagentarena-20261218']){
+  const b=dec18.filter(r=>r.cohort===cohort).sort((a,c)=>a.officialRank-c.officialRank);
+  assert.equal(new Set(b.map(r=>r.officialRank)).size,b.length,cohort);
+  assert(b.every((r,i)=>i===0||b[i-1].score>=r.score),'rank order: '+cohort);
+}
+// The full Decision Index: 39 contestants, Koa Decisions (Preview) on top, AA's rounded display.
+const decision=dec18.filter(r=>r.cohort==='aa-aadecisionv21-20261218').sort((a,b)=>b.score-a.score);
+assert.equal(decision.length,39);
+assert.equal(decision[0].modelId,'koa-decisions-preview');
+assert.equal(decision[0].scoreText,'81');
+assert.equal(metrics.aaDecisionTaskMs.direction,'lower');
+for(const k of ['aaPaperclip','evalsafeOnetAa','when2CallAa','aaOmniscienceDecision11','hleMultiChoice11','aaSymmetry11'])
+  assert.equal(dec18.filter(r=>r.benchmark===k).length,39,k);
+// New records: official card sources for the six releases, AA-listed records stay "source-check" without dates.
+for(const id of ['telegram-tinyasr','dots-scribe','konan-embedding-21','caramel-2','loyal-6gb','amphionlive-voicecontrol-9b']){
+  const m=get('modelById('+JSON.stringify(id)+')');
+  assert(m&&m.sourceStatus==='official'&&/^https:\/\/huggingface\.co\//.test(m.source)&&m.weightsDate,id);
+  assert(get('isOpenModel(modelById('+JSON.stringify(id)+'))'),id+' is open');
+}
+for(const id of ['inkling-interaction','koa-decisions-preview']){
+  const m=get('modelById('+JSON.stringify(id)+')');
+  assert(m.accessType==='source-check'&&m.sourceStatus==='independent'&&!m.releaseDate&&!m.announcementDate,id);
+}
+assert(allRows.some(r=>r.modelId==='inkling-interaction'&&r.cohort==='aa-aas2stauvoice2-20261218'&&r.officialRank===1&&r.modelVariant==='Inkling Interaction (Inkling 2)'));
+// Provider card scores are reference values in their own cohorts; WER and DER read lower-is-better.
+for(const r of dec18.filter(r=>r.sourceType==='provider-reported'))assert.equal(r.rankMode,'reference');
+for(const k of ['fleursEnglishWer','commonVoice17EnglishWer','notsofarDer','notsofarTcpWer'])assert.equal(metrics[k].direction,'lower',k);
+// Shortcuts and hub cards read the new boards.
+const shortcuts=get('CURRENT_BENCHMARKS_ACTIVE');
+assert.equal(shortcuts[0].cohort,'aa-v502-full-20261217');
+assert.equal(JSON.stringify(shortcuts.slice(1,3).map(b=>b.cohort)),JSON.stringify(['aa-aadecisionv21-20261218','aa-aaspeechtospeechindex-20261218']));
+const hub18=new Map(get('hubBoards()').map(b=>[b.spec.metric,b.group.id]));
+assert.equal(hub18.get('aaDecisionV21'),'aa-aadecisionv21-20261218');
+assert.equal(hub18.get('aaS2Sv21'),'aa-aaspeechtospeechindex-20261218');
+assert.equal(hub18.get('aaBriefcase11'),'aa-aabriefcase-20261218');
+get('state.route="benchmarks";state.benchmarkViewMode="registered";state.metric="aaDecisionV21";state.benchmarkCohort="";state.benchmarkPage=1');
+assert(get('benchmarkView()').includes('Koa Decisions (Preview)'));
+get('state.benchmarkViewMode="hub";state.benchDomain="all"');
+console.log('December 18 packs, decision board and new records: pass');
+// 2026-12-18 follow-up: first-party sources for Titanium and Muse 2, Nemotron Decision 8B, entrant merge.
 {
   const titanium=models.find(m=>m.id==='gemini-titanium');
   assert.equal(titanium.accessType,'research-only');
   assert.equal(titanium.apiPricing.rates.map(r=>r.amount).join(','),'6,30');
-  const tRows=get('BENCHMARK_ROWS').filter(r=>r.modelId==='gemini-titanium');
-  assert.equal(tRows.map(r=>r.benchmark+':'+r.score).sort().join(','),'exploitBenchPlus:63.5,graySwanIpi2:0.3,secBenchPro:92.2,sreBenchOne:99.2');
+  const liveRows=get('BENCHMARK_ROWS');
+  assert.equal(liveRows.filter(r=>r.modelId==='gemini-titanium').map(r=>r.benchmark+':'+r.score).sort().join(','),'exploitBenchPlus:63.5,graySwanIpi2:0.3,secBenchPro:92.2,sreBenchOne:99.2');
   assert.equal(metrics.graySwanIpi2.direction,'lower');
   const nemotron=models.find(m=>m.id==='nvidia-nemotron-3-5-decision-8b');
   assert.equal(nemotron.category,'decision');
   assert.equal(nemotron.accessType,'open-weights');
-  assert.equal(get('BENCHMARK_ROWS').find(r=>r.modelId===nemotron.id&&r.benchmark==='aaDecisionV21').score,66);
+  assert.equal(liveRows.find(r=>r.modelId===nemotron.id&&r.benchmark==='aaDecisionV21').score,66.39);
   for(const id of ['muse-image-2','muse-video-2'])assert.equal(models.find(m=>m.id===id).sourceStatus,'official',id);
-  assert.equal(models.find(m=>m.id==='loyal-6gb').license,'Apache-2.0');
-  const merged=['e-muse-video-2','e-muse-image-2','e-rdt-1b','e-openvla-oft','e-muse-ember-1-1-max','e-gemini-3-flash-high','e-ideogram-4-6-high'];
-  const entryIds=new Set(get('BENCH_ENTRIES').map(e=>e.id)),liveRows=get('BENCHMARK_ROWS');
+  const merged=['e-muse-video-2','e-muse-image-2','e-nemotron-3-5-decision','e-rdt-1b','e-openvla-oft','e-muse-ember-1-1-max','e-gemini-3-flash-high','e-ideogram-4-6-high'];
+  const entryIds=new Set(get('BENCH_ENTRIES').map(e=>e.id));
   for(const id of merged){
     assert(!entryIds.has(id),'entry still listed: '+id);
     assert(!liveRows.some(r=>r.modelId===id),'rows still on entry: '+id);
@@ -1428,5 +1482,5 @@ console.log('December 17 packs, hub, robotics and order safety: pass');
   assert.equal(liveRows.find(r=>r.modelId==='muse-ember-1-1'&&r.benchmark==='aa3DElo').modelVariant,'Max');
   const keys=liveRows.map(r=>[r.modelId,r.benchmark,r.cohort,r.modelVariant||''].join('|'));
   assert.equal(new Set(keys).size,keys.length,'duplicate row keys');
-  console.log('2026-12-18 first-party review and entrant merge: pass');
+  console.log('2026-12-18 follow-up review and entrant merge: pass');
 }
