@@ -17,7 +17,7 @@ for (const [, attributes, content] of scripts) {
 // 2026-12-17: weekly review, dated leaderboard packs and the rebuilt AA overview list.
 // 2026-12-18: weekly review, AA boards that changed since 12-17 and the full Decision Index.
 const CURRENT_PACKS=['applyWeekly20261217','applyAaEvals20261217','applyAaMedia20261217','applyLeaderboards20261217','applyRoboticsBench20261217','applyAaCurrent20261217',
-  'applyWeekly20261218','applyAaUpdate20261218','applyCurrent20261218','applyAaReasoning20261219','applySourceReview20261218']
+  'applyWeekly20261218','applyAaUpdate20261218','applyCurrent20261218','applyAaReasoning20261219','applyWeekly20261219','applySourceReview20261218']
   .map(name=>name+'(MODELS,METRICS,BENCHMARK_ROWS,BENCHMARK_SNAPSHOTS)');
 // Dated packs hold ~10k rows. Historical replays below scan BENCHMARK_ROWS linearly, so the
 // 2026-12-17/18 rows are lifted out before a replay and written back by CURRENT_PACKS afterwards.
@@ -303,7 +303,7 @@ assert(get('comparisonBenchmarks([modelById('+JSON.stringify(unscored.id)+')]).i
 console.log('All-source coverage, pagination, empty states and benchmark comparison: pass');
 
 // Weekly additions: no guessed dates, no open-world/open-source confusion.
-assert.equal(models.length,532); // 2026-12-18: +6 Hugging Face releases, +2 AA-listed records; follow-up review: Muse Image 2, Nemotron 3.5 Decision 8B, Muse Realtime Voice
+assert.equal(models.length,535); // 2026-12-18: 532; 2026-12-19: +3 (gemini-helium, gpt-live-1-2, muse-glimmer-1-5)
 assert.equal(models.filter(m=>m.category==='robotics').length,69);
 for (const id of ["mai-transcribe-2-5","medgemma-2-e4b","medgemma-2-26b-a4b","amazon-ergo-1-0","molmo-3-4b","molmo-3-8b","gemini-4-live","gemini-4-live-translate","cellgemma-e4b"]) assert(modelByIdTest(id), `Missing ${id}`);
 function modelByIdTest(id) { return models.find(m => m.id === id); }
@@ -406,7 +406,7 @@ for(const [id,apiId,languages] of [
   assert(m.highlight.includes(languages));
   assert(!get('isOpenModel(modelById('+JSON.stringify(id)+'))'));
 }
-assert.equal(openCount,224); // 2026-12-17: +24 OSI-licensed and +12 open-weight records (weekly review); 2026-12-18: +6 OSI-licensed, +1 open-weight (Nemotron 3.5 Decision 8B).
+assert.equal(openCount,225); // 2026-12-18: 224; 2026-12-19: +1 OSI-licensed (muse-glimmer-1-5).
 get('state.route="catalog";state.catalogCategory="voice";state.catalogRegion="all";state.catalogAccess="all";state.catalogQuery=""');
 assert(get('catalogList().some(m=>m.id==="gemini-3-8-flash-tts")'));
 assert(get('catalogList().some(m=>m.id==="gemini-3-8-flash-lite-tts")'));
@@ -463,7 +463,7 @@ const firstPartyHosts=new Set(['openai.com','developers.openai.com','developers.
 for(const m of models){
   const p=m.apiPricing;
   assert(p&&priceStatuses.has(p.status), 'missing price status: '+m.id);
-  assert(['2026-09-24','2026-09-27','2026-09-28','2026-09-29','2026-10-01','2026-10-05','2026-10-12','2026-10-19','2026-10-23','2026-10-26','2026-10-31','2026-11-02','2026-11-09','2026-11-13','2026-11-16','2026-11-18','2026-11-19','2026-11-23','2026-11-30','2026-12-04','2026-12-07','2026-12-09','2026-12-14','2026-12-15','2026-12-17','2026-12-18'].includes(p.checkedAt),'unexpected price check date: '+m.id);
+  assert(['2026-09-24','2026-09-27','2026-09-28','2026-09-29','2026-10-01','2026-10-05','2026-10-12','2026-10-19','2026-10-23','2026-10-26','2026-10-31','2026-11-02','2026-11-09','2026-11-13','2026-11-16','2026-11-18','2026-11-19','2026-11-23','2026-11-30','2026-12-04','2026-12-07','2026-12-09','2026-12-14','2026-12-15','2026-12-17','2026-12-18','2026-12-19'].includes(p.checkedAt),'unexpected price check date: '+m.id);
   if(p.status==='verified'){
     assert(firstPartyHosts.has(new URL(p.source).hostname),'unofficial price source: '+m.id);
     assert(['USD','CNY','CREDITS'].includes(p.currency) && p.unit && p.rates.length,'incomplete price: '+m.id);
@@ -671,7 +671,7 @@ assert.equal(effortScores('solar-mini-4')['provider default'],24);
 assert.equal(rows.find(r=>r.modelId==='solar-mini-4'&&r.benchmark==='aaIntelligenceQuoted432').score,24.1);
 assert.equal(models.find(m=>m.id==='mercury-voice').category,'reasoning','Mercury Voice is a text LLM in a voice pipeline');
 assert.equal(models.find(m=>m.id==='mercury-voice').releaseDate,'2026-09-29');
-assert(models.filter(m=>m.date>='2026-09-01').every(m=>m.benchmarkReview&&['2026-10-01','2026-10-05','2026-10-12','2026-10-19','2026-10-23','2026-10-26','2026-10-31','2026-11-02','2026-11-09','2026-11-13','2026-11-16','2026-11-18','2026-11-19','2026-11-23','2026-11-30','2026-12-04','2026-12-07','2026-12-14','2026-12-15','2026-12-17','2026-12-18'].includes(m.benchmarkReview.checkedAt)));
+assert(models.filter(m=>m.date>='2026-09-01').every(m=>m.benchmarkReview&&['2026-10-01','2026-10-05','2026-10-12','2026-10-19','2026-10-23','2026-10-26','2026-10-31','2026-11-02','2026-11-09','2026-11-13','2026-11-16','2026-11-18','2026-11-19','2026-11-23','2026-11-30','2026-12-04','2026-12-07','2026-12-14','2026-12-15','2026-12-17','2026-12-18','2026-12-19'].includes(m.benchmarkReview.checkedAt)));
 assert.equal(models.find(m=>m.id==='gemini-3-8-flash-lite-tts').benchmarkReview.aaStatus,'not-applicable');
 assert.equal(models.find(m=>m.id==='decision-model-preview').benchmarkReview.aaStatus,'unconfirmed');
 get('state.benchmarkViewMode="artificial-analysis"');
@@ -1490,4 +1490,39 @@ console.log('December 18 packs, decision board and new records: pass');
   const keys=liveRows.map(r=>[r.modelId,r.benchmark,r.cohort,r.modelVariant||''].join('|'));
   assert.equal(new Set(keys).size,keys.length,'duplicate row keys');
   console.log('2026-12-18 follow-up review and entrant merge: pass');
+}
+// 2026-12-19: Gemini Helium, GPT-Live-1.2, Meta Muse Glimmer 1.5, AA v5.1 and Mistral official pricing.
+{
+  const dec19=allRows.filter(r=>r.checkedAt==='2026-12-19');
+  assert(dec19.length>=25,'2026-12-19 pack registers AA v5.1 and model rows');
+  for(const r of dec19){
+    assert(r.cohort&&r.benchmarkVersion&&r.harness&&r.tools&&r.reasoningBudget,'incomplete 2026-12-19 row: '+r.modelId+' '+r.benchmark);
+    assert(/^https:\/\//.test(r.source)&&sourceTypes.has(r.sourceType)&&Number.isFinite(r.score),'2026-12-19 row: '+r.cohort);
+  }
+  const helium=models.find(m=>m.id==='gemini-helium');
+  assert.equal(helium.releaseDate,'2026-12-18');
+  assert.equal(helium.apiPricing.status,'verified');
+  assert.equal(helium.apiPricing.rates.map(r=>r.amount).join(','),'1.5,7.5');
+  assert.equal(dec19.find(r=>r.modelId==='gemini-helium'&&r.benchmark==='aaIntelligenceV51'&&r.modelVariant==='Xhigh').score,55);
+  const gptLive=models.find(m=>m.id==='gpt-live-1-2');
+  assert.equal(gptLive.releaseDate,'2026-12-18');
+  assert.equal(gptLive.apiPricing.rates.map(r=>r.amount).join(','),'0.05,0.07,0.02');
+  const glimmer=models.find(m=>m.id==='muse-glimmer-1-5');
+  assert.equal(glimmer.releaseDate,'2026-12-18');
+  assert.equal(glimmer.accessType,'open-source-license');
+  assert.equal(glimmer.license,'Apache-2.0');
+  assert(get('isOpenModel(modelById("muse-glimmer-1-5"))'),'Muse Glimmer 1.5 is open');
+  assert.equal(dec19.find(r=>r.modelId==='muse-glimmer-1-5'&&r.benchmark==='aaIntelligenceV51').score,31);
+  assert.equal(dec19.find(r=>r.modelId==='muse-glimmer-1-5'&&r.benchmark==='aaIntelligenceV502').score,34);
+  for(const [id,expected] of [['mistral-5-flash-preview','0.21,0.6,0.025'],['mistral-5-nano-preview','0.105,0.3,0.0125']]){
+    const m=models.find(x=>x.id===id);
+    assert.equal(m.apiPricing.status,'verified',id);
+    assert.equal(m.apiPricing.rates.map(r=>r.amount).join(','),expected,id);
+    assert.equal(new URL(m.apiPricing.source).hostname,'docs.mistral.ai',id);
+  }
+  assert(get('BENCHMARK_SNAPSHOTS.some(s=>s.id==="aa-coding-agent-perplexity-cli-20261217")'));
+  const liveRows=get('BENCHMARK_ROWS');
+  const keys=liveRows.map(r=>[r.modelId,r.benchmark,r.cohort,r.modelVariant||''].join('|'));
+  assert.equal(new Set(keys).size,keys.length,'duplicate row keys after 2026-12-19');
+  console.log('2026-12-19 pack (Helium, GPT-Live-1.2, Muse Glimmer 1.5, AA v5.1): pass');
 }
