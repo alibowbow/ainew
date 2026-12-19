@@ -130,7 +130,7 @@ const FINDER_PAGE_SIZE=24;
 const FINDER_LANGUAGE=new Set(['llm','reasoning','multimodal']);
 const FINDER_GENERATIVE=new Set(FINDER_MEDIA.map(([id])=>id).filter(id=>id!=='all'));
 const FINDER_ACCESS=[
-  ['all','전체'],['open','공개 모델'],['api-only','API·서비스'],['priced','공식 요금 확인']
+  ['all','전체'],['open','공개 모델'],['api-only','API 전용'],['custom-license','커스텀/제품 라이선스'],['priced','공식 요금 확인']
 ];
 const finderSearchKey=value=>String(value||'').normalize('NFKC').toLowerCase();
 const finderSearchCompact=value=>finderSearchKey(value).replace(/[^\p{L}\p{N}]+/gu,'');
