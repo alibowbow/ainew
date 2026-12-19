@@ -49,7 +49,14 @@ const WEEKLY_20261219 = {
     aaKoa:'https://artificialanalysis.ai/articles/salesforce-koa-decisions-preview',
     aaKoaModel:'https://artificialanalysis.ai/decision-models/koa-decisions',
     aaPerplexityCli:'https://artificialanalysis.ai/articles/perplexity-cli-ties-github-copilot-fusion-to-lead-the-coding-agent-index',
-    aaMistral5:'https://artificialanalysis.ai/articles/mistral-5-flash-and-nano'
+    aaMistral5:'https://artificialanalysis.ai/articles/mistral-5-flash-and-nano',
+    mistralDocs:'https://docs.mistral.ai/resources/release-notes/2026-12-17-mistral-5-nano-and-flash-public-preview',
+    museGlimmer15Blog:'https://research.meta.ai/blog/muse-glimmer-1-5',
+    museGlimmer15Card:'https://huggingface.co/meta-models/Muse-Glimmer-1.5-30B',
+    museGlimmer15Collection:'https://huggingface.co/collections/meta-models/muse-glimmer-15',
+    museGlimmer15Download:'https://dev.meta.ai/platform/models/download/muse-glimmer-1-5',
+    museGlimmer15Eval:'https://research.meta.ai/static/muse-glimmer-1-5-evaluation-methodology',
+    museGlimmer15Aa:'https://artificialanalysis.ai/articles/meta-muse-glimmer-1-5'
   }
 };
 
@@ -101,10 +108,10 @@ function applyWeekly20261219(models, metrics, rows, snapshots) {
     source:src.heliumBlog, sources:[src.heliumBlog, src.heliumDocs, src.heliumAa],
     sourceStatus:'official', sourceLabel:'Google 공식 발표',
     apiPricing:{
-      status:'verified', checkedAt, currency:'USD', unit:'100만 토큰', tier:'Gemini API (AA 기사 확인)',
-      rates:[{label:'입력', amount:1.5}, {label:'출력', amount:7.5}, {label:'캐시 입력', amount:0.075}],
-      source:src.heliumAa,
-      note:'Google 공식 블로그($1.50/$7.50)와 AA 기사(캐시 입력 $0.075, 95% 할인)로 확인했습니다. Google Cloud 요금표 페이지의 Helium 항목은 별도 확인이 필요합니다.'
+      status:'verified', checkedAt, currency:'USD', unit:'100만 토큰', tier:'Gemini API (Google 공식 블로그)',
+      rates:[{label:'입력', amount:1.5}, {label:'출력', amount:7.5}],
+      source:src.heliumBlog,
+      note:'Google 공식 블로그에서 입력 $1.50 / 출력 $7.50을 확인했습니다. AA 기사에는 캐시 입력 $0.075(95% 할인)가 표기되어 있으며 Google Cloud 요금표의 별도 확인이 필요합니다.'
     },
     benchmarkReview:{
       checkedAt, scope:'aa-article-and-official-blog', source:src.heliumAa, aaStatus:'verified',
@@ -135,36 +142,58 @@ function applyWeekly20261219(models, metrics, rows, snapshots) {
     }
   });
 
+  // 2b. Muse Glimmer 1.5 (Meta, 2026-12-18, Apache-2.0 open weights)
+  model({
+    id:'muse-glimmer-1-5', name:'Muse Glimmer 1.5', family:'Muse', provider:'Meta', region:'US', category:'reasoning',
+    announcementDate:'2026-12-18', releaseDate:'2026-12-18', previewDate:null, apiDate:null, weightsDate:'2026-12-18',
+    accessType:'open-source-license', access:'Open weights · Meta 개발자 사이트 · Hugging Face (BF16 / INT4 / NVFP4 / GGUF / ExecuTorch)',
+    license:'Apache-2.0', params:'약 29.6B (30B급 dense, 비전 인코더 포함)', context:'1M+ 토큰 (4비트 KV 캐시 양자화 시 32GB RAM)',
+    modality:'텍스트 · 이미지 · 영상 → 텍스트',
+    highlight:'32GB RAM 환경에서 100만 토큰 컨텍스트를 지원하는 Apache-2.0 30B급 멀티모달 오픈웨이트 추론 모델이다.',
+    note:'Meta 공식 발표·Hugging Face 모델 카드(2026-12-18): 저장소 meta-models/Muse-Glimmer-1.5-30B, Apache-2.0 라이선스. BF16 원본과 INT4·NVFP4 양자화, GGUF·ExecuTorch 및 보조 drafter 저장소가 함께 제공된다. AA v5.1은 31점(Terminal-Bench 4.1 34.8%)이며, Meta 카드의 xhigh 점수(v5.0.2 34점 등)와는 지수 버전이 다르므로 분리해 비교한다.',
+    source:src.museGlimmer15Blog,
+    sources:[src.museGlimmer15Blog, src.museGlimmer15Card, src.museGlimmer15Collection, src.museGlimmer15Download, src.museGlimmer15Eval, src.museGlimmer15Aa],
+    sourceStatus:'official', sourceLabel:'Meta 공식 발표',
+    apiPricing:{
+      status:'no-public-rate', checkedAt, source:src.museGlimmer15Blog,
+      note:'Apache-2.0 오픈웨이트 모델로 직접 다운로드·실행할 수 있으며, 공식 고정 API 단가는 발표에서 확인되지 않았습니다.'
+    },
+    benchmarkReview:{
+      checkedAt, scope:'aa-article-and-official-card', source:src.museGlimmer15Aa, aaStatus:'verified',
+      note:'AA v5.1(31점)·Terminal-Bench 4.1(34.8%)과 Meta 모델 카드 xhigh 수치(v5.0.2 34점 등)를 별도 코호트로 등록했습니다.'
+    }
+  });
+
   // 3. Patch Koa Decisions (Preview) with AA article details (keep dates empty & source-check until Salesforce primary source is verified)
   patch('koa-decisions-preview', {
     note:'Artificial Analysis 기사(2026-12-17): Salesforce Agentforce Labs API 무료 프리뷰(요청 한도 있음), 컨텍스트 128k 토큰. Decision Index v2.1 81점 1위(AA-Paperclip 87, EvalSafe-O*NET-AA 94, HLE-MultiChoice 51 공동 1위, AA-Omniscience-Decision 69). Salesforce 1차 원문 미접근으로 발표·출시일은 비워 두었습니다.',
     sources:[src.aaKoa, src.aaKoaModel]
   });
 
-  // 4. Patch Mistral 5 Flash/Nano AA article notes (pricing confirmed via AA 2026-12-17 article)
+  // 4. Patch Mistral 5 Flash/Nano official release-note pricing (docs.mistral.ai, 2026-12-17) and AA article reference
   patch('mistral-5-flash-preview', {
-    sources:[src.aaMistral5],
+    sources:[src.mistralDocs, src.aaMistral5],
     apiPricing:{
-      status:'verified', checkedAt, currency:'USD', unit:'100만 토큰', tier:'AA 기사 확인 단가',
+      status:'verified', checkedAt, currency:'USD', unit:'100만 토큰', tier:'Mistral 공식 릴리스 노트 (Public Preview)',
       rates:[{label:'입력', amount:0.21}, {label:'출력', amount:0.6}, {label:'캐시 입력', amount:0.025}],
-      source:src.aaMistral5,
-      note:'Artificial Analysis 2026-12-17 기사 표기 기준입니다.'
+      source:src.mistralDocs,
+      note:'Mistral 공식 릴리스 노트(2026-12-17 Public Preview) 확인 단가입니다.'
     }
   });
   patch('mistral-5-nano-preview', {
-    sources:[src.aaMistral5],
+    sources:[src.mistralDocs, src.aaMistral5],
     apiPricing:{
-      status:'verified', checkedAt, currency:'USD', unit:'100만 토큰', tier:'AA 기사 확인 단가',
+      status:'verified', checkedAt, currency:'USD', unit:'100만 토큰', tier:'Mistral 공식 릴리스 노트 (Public Preview)',
       rates:[{label:'입력', amount:0.105}, {label:'출력', amount:0.3}, {label:'캐시 입력', amount:0.0125}],
-      source:src.aaMistral5,
-      note:'Artificial Analysis 2026-12-17 기사 표기 기준입니다.'
+      source:src.mistralDocs,
+      note:'Mistral 공식 릴리스 노트(2026-12-17 Public Preview) 확인 단가입니다.'
     }
   });
 
   // 5. Metrics
   metric('aaIntelligenceV51', 'AA Intelligence Index v5.1',
     'CritPt v2를 FrontierPhysics(10%)로 교체하고 AutomationBench-AA 1.5(100개 비공개 과제×3회)와 GDP.pdf v1.1 에이전트 채점을 적용한 Artificial Analysis 9개 평가 가중 지수(2026-12-18 발표).',
-    'higher', 'overall');
+    'higher', 'general');
   metric('proactiveVideoQa', 'ProactiveVideoQA · WEB+EGO',
     '실시간 영상 입력을 받으며 시의적절하게 응답하는 능력을 재는 평가. 제공사 발표 수치는 참고용으로만 표시합니다.',
     'higher', 'multimodal');
@@ -215,11 +244,11 @@ function applyWeekly20261219(models, metrics, rows, snapshots) {
     cohort:'aa-helium-article-20261218', cohortLabel:'AA Gemini Helium 분석 기사 · 2026-12-18',
     benchmarkVersion:'Terminal-Bench-Science', source:src.heliumAa, sourceLabel:'Artificial Analysis 기사',
     publishedAt:'2026-12-18', harness:'Artificial Analysis 독립 실행'});
-  add({modelId:'gemini-helium', modelVariant:'Xhigh', benchmark:'aaBriefcase', score:1753, unit:'Elo',
+  add({modelId:'gemini-helium', modelVariant:'Xhigh', benchmark:'aaBriefcase11', score:1753, unit:' Elo',
     cohort:'aa-helium-article-20261218', cohortLabel:'AA Gemini Helium 분석 기사 · 2026-12-18',
     benchmarkVersion:'AA-Briefcase', source:src.heliumAa, sourceLabel:'Artificial Analysis 기사',
     publishedAt:'2026-12-18', harness:'Artificial Analysis 독립 실행', comparisonNote:'프레젠테이션 부문 1884 Elo.'});
-  add({modelId:'gemini-helium', modelVariant:'Xhigh', benchmark:'aaOmniscience', score:56, unit:'%',
+  add({modelId:'gemini-helium', modelVariant:'Xhigh', benchmark:'aaOmniscienceAccuracy', score:56, unit:'%',
     cohort:'aa-helium-article-20261218', cohortLabel:'AA Gemini Helium 분석 기사 · 2026-12-18',
     benchmarkVersion:'AA-Omniscience 정확도', source:src.heliumAa, sourceLabel:'Artificial Analysis 기사',
     publishedAt:'2026-12-18', harness:'Artificial Analysis 독립 실행', comparisonNote:'환각률 18%(비교: Opus 5.5 max 50%, Hydrogen xhigh 8%).'});
@@ -237,6 +266,39 @@ function applyWeekly20261219(models, metrics, rows, snapshots) {
     cohort:'aa-v51-article-20261218', cohortLabel:'AA v5.1 발표 기사 선두 기록',
     benchmarkVersion:'GDP.pdf v1.1 (all-pass)', source:src.aaV51, sourceLabel:'Artificial Analysis 기사',
     publishedAt:'2026-12-18', harness:'Artificial Analysis 독립 실행'});
+
+  // Muse Glimmer 1.5 AA independent evaluation (v5.1) and Meta model card (xhigh, v5.0.2 & sub-evals)
+  add(Object.assign({}, v51Base, {
+    modelId:'muse-glimmer-1-5', modelVariant:'Xhigh', score:31,
+    source:src.museGlimmer15Aa, sourceLabel:'Artificial Analysis 기사',
+    comparisonNote:'AA v5.1 독립 평가 수치입니다. Meta 모델 카드의 v5.0.2(34점)와 직접 비교하지 않습니다.'
+  }));
+  add({modelId:'muse-glimmer-1-5', modelVariant:'Xhigh', benchmark:'terminal41', score:34.8, unit:'%',
+    cohort:'aa-muse-glimmer-1-5-20261218', cohortLabel:'AA Muse Glimmer 1.5 분석 기사 · 2026-12-18',
+    benchmarkVersion:'Terminal-Bench 4.1', source:src.museGlimmer15Aa, sourceLabel:'Artificial Analysis 기사',
+    publishedAt:'2026-12-18', harness:'Artificial Analysis 독립 실행'});
+  const glimmerCard = {
+    modelId:'muse-glimmer-1-5', modelVariant:'Xhigh (모델 카드)',
+    cohort:'meta-muse-glimmer-1-5-card-20261218', cohortLabel:'Meta 모델 카드 · Muse Glimmer 1.5 (xhigh)',
+    source:src.museGlimmer15Card, sourceLabel:'Meta Hugging Face 모델 카드',
+    publishedAt:'2026-12-18', sourceType:'provider-reported', rankMode:'reference',
+    harness:'Meta 모델 카드 표기 (xhigh)', tools:'평가별 조건(모델 카드 참조)', reasoningBudget:'xhigh (모델 카드 기준)',
+    comparisonNote:'제공사 모델 카드 xhigh 수치입니다. AA v5.1 독립 평가와 분리해 비교합니다.'
+  };
+  for (const [benchmark, score, unit, benchmarkVersion] of [
+    ['aaIntelligenceV502', 34, '점', 'Artificial Analysis Intelligence Index v5.0.2'],
+    ['aaBriefcase11', 1547, ' Elo', 'AA-Briefcase v1.1'],
+    ['aaGdpPdf', 26.8, '%', 'GDP.pdf'],
+    ['aaAutomationBench', 65.0, '%', 'AutomationBench'],
+    ['terminalScience01', 18.1, '%', 'Terminal-Bench-Science 0.1'],
+    ['frontierCodeAa20', 26.2, '%', 'FrontierCode-AA 2.0'],
+    ['terminal41', 34.9, '%', 'Terminal-Bench 4.1'],
+    ['hleDiamond', 24.7, '%', 'HLE-Diamond'],
+    ['aaOmniscienceIndex', -5.9, '점', 'AA-Omniscience v1.1'],
+    ['mmmuPro', 80, '%', 'MMMU Pro']
+  ]) {
+    add(Object.assign({}, glimmerCard, {benchmark, score, unit, benchmarkVersion}));
+  }
 
   // GPT-Live-1.2 official blog score
   add({modelId:'gpt-live-1-2', modelVariant:'', benchmark:'proactiveVideoQa', score:50.7, unit:'%',
