@@ -303,7 +303,7 @@ assert(get('comparisonBenchmarks([modelById('+JSON.stringify(unscored.id)+')]).i
 console.log('All-source coverage, pagination, empty states and benchmark comparison: pass');
 
 // Weekly additions: no guessed dates, no open-world/open-source confusion.
-assert.equal(models.length,535); // 2026-12-18: 532; 2026-12-19: +3 (gemini-helium, gpt-live-1-2, muse-glimmer-1-5)
+assert.equal(models.length,536); // 2026-12-19: +3 models and the ChatGPT Skydive configuration
 assert.equal(models.filter(m=>m.category==='robotics').length,69);
 for (const id of ["mai-transcribe-2-5","medgemma-2-e4b","medgemma-2-26b-a4b","amazon-ergo-1-0","molmo-3-4b","molmo-3-8b","gemini-4-live","gemini-4-live-translate","cellgemma-e4b"]) assert(modelByIdTest(id), `Missing ${id}`);
 function modelByIdTest(id) { return models.find(m => m.id === id); }

@@ -44,6 +44,8 @@ const WEEKLY_20261219 = {
     gptLiveBlog:'https://openai.com/ko-KR/index/introducing-gpt-live-1-2/',
     gptLiveDocs:'https://developers.openai.com/ko-KR/api/docs/models/gpt-live-1.2',
     gptLiveGuide:'https://developers.openai.com/api/docs/guides/live',
+    skydive:'https://openai.com/index/meet-skydive/',
+    skydiveCard:'https://deploymentsafety.openai.com/gpt-6-1-terra/skydive',
     aaV51:'https://artificialanalysis.ai/articles/artificial-analysis-intelligence-index-v5-1',
     aaLeaderboard:'https://artificialanalysis.ai/leaderboards/models',
     aaKoa:'https://artificialanalysis.ai/articles/salesforce-koa-decisions-preview',
@@ -141,6 +143,33 @@ function applyWeekly20261219(models, metrics, rows, snapshots) {
       note:'공식 발표의 ProactiveVideoQA WEB+EGO 50.7%를 참고 수치로 등록했습니다.'
     }
   });
+
+  // Desktop computer-use configuration. Keep its measurements separate from the base model.
+  model({
+    id:'chatgpt-skydive', name:'ChatGPT Skydive', family:'GPT-6.1 Terra', provider:'OpenAI', region:'US',
+    category:'reasoning', recordType:'configuration', baseModelId:'gpt-6-1-terra',
+    announcementDate:'2026-12-14', releaseDate:'2026-12-14', previewDate:null, apiDate:null, weightsDate:null,
+    accessType:'custom-license', access:'ChatGPT 데스크톱 앱 · macOS / Windows',
+    license:'OpenAI 서비스 약관', params:'비공개', context:'실시간 데스크톱 화면과 음성',
+    modality:'컴퓨터 화면 · 음성 · 텍스트 → 마우스·키보드 행동 · 화면 주석',
+    highlight:'스카이다이브는 GPT-6.1 Terra로 화면을 보며 음성이나 글로 지시한 작업을 수행하는 컴퓨터 사용 에이전트입니다.',
+    note:'2026년 12월 14일 macOS에서 순차 출시했고 12월 18일 Windows 지원을 추가했습니다. ChatGPT와 Codex 사용량을 공유합니다. 별도 Skydive API 제공일은 확인되지 않았습니다.',
+    source:src.skydive, sources:[src.skydive,src.skydiveCard], sourceStatus:'official', sourceLabel:'OpenAI · Meet Skydive',
+    apiPricing:{status:'no-public-rate',checkedAt,source:src.skydive,note:'ChatGPT 요금제에 따른 사용 한도가 적용됩니다.'},
+    benchmarkReview:{checkedAt,scope:'official-blog',source:src.skydive,aaStatus:'not-applicable',
+      note:'OpenAI의 OSWorld 2.1 과제당 소요 시간은 Skydive 약 2분, 기존 GPT-6.1 Terra 방식 약 11분입니다. 성공률 수치는 확인되지 않아 제외했습니다. 아래 클릭 반응 속도는 별도 실험입니다.'}
+  });
+  metric('skydiveClickSpeed','Skydive · 클릭 반응 속도 배수','새 화면 정보를 보고 클릭하기까지의 상대 속도입니다. 기존 ChatGPT 컴퓨터 사용(GPT-6.1 Terra Fast)이 기준입니다.','higher','agent');
+  for(const [tier,score] of [['Default',17],['Fastest',26]]){
+    add({
+      modelId:'chatgpt-skydive',modelVariant:tier,benchmark:'skydiveClickSpeed',score,unit:'×',
+      cohort:'openai-skydive-click-20261214',cohortLabel:'OpenAI · Skydive 화면 인식 후 클릭 · 2026-12-14 발표',
+      publishedAt:'2026-12-14',source:src.skydive,sourceType:'provider-reported',sourceLabel:'OpenAI · Meet Skydive',
+      benchmarkVersion:'OpenAI 클릭 반응 실험 · 버전 미공개',harness:'Skydive '+tier+' / 기존 ChatGPT 컴퓨터 사용 GPT-6.1 Terra Fast',
+      tools:'실시간 화면 입력 · 마우스 클릭',reasoningBudget:'추론 예산 미공개 · '+tier+'는 속도 설정',
+      comparisonNote:'개발사 측정값입니다. OSWorld 2.1 과제 시간과 성공률은 별도 지표입니다.'
+    });
+  }
 
   // 2b. Muse Glimmer 1.5 (Meta, 2026-12-18, Apache-2.0 open weights)
   model({

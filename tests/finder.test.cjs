@@ -36,6 +36,36 @@ test('decision filter, sort, missing values and cost',()=>{
   assert(run('finderDecisionView().includes("OpenRouter 카탈로그")'));
   assert.match(run('finderDecisionRow(modelById("subq-snap-1-3"),1000,10000)'), /<span >—<\/span>/);
 });
+test('Skydive is discoverable as a ChatGPT configuration and keeps separate click measurements',()=>{
+  const result=run(`(()=>{
+    const saved={...state},hash=location.hash;
+    try {
+      const id='chatgpt-skydive',m=modelById(id);
+      const queries=['Skydive','스카이다이브'].map(q=>{
+        Object.assign(state,{route:'catalog',catalogCategory:'image',catalogRegion:'Korea',catalogAccess:'open',catalogPage:4});
+        location.hash='#/catalog?q='+encodeURIComponent(q);
+        readCatalogLink();
+        state.historyQuery=q;
+        return catalogPageHasModel()&&historyList().some(e=>e.source===m.source)&&['all','reasoning','vision'].every(key=>{
+          const task=FINDER_TASKS.find(t=>t.id===key);
+          return finderEvidence(task,{...finderGeneralSettings(task),query:q}).rows.some(x=>x.m.id===id&&!x.r);
+        });
+        function catalogPageHasModel(){return state.catalogPage===1&&catalogList().some(x=>x.id===id)}
+      });
+      state.route='opensource';
+      const hidden=!catalogList().some(x=>x.id===id);
+      Object.assign(state,{metric:'skydiveClickSpeed',benchmarkViewMode:'registered',benchmarkCohort:'',benchmarkPage:1});
+      const page=benchmarkView();
+      return {queries,hidden,base:modelById(m.baseModelId).name,rows:BENCHMARK_ROWS.filter(r=>r.modelId===id),
+        view:page.includes('17×')&&page.includes('26×')&&page.includes('순위 제외')};
+    }finally{Object.assign(state,saved);location.hash=hash}
+  })()`);
+  assert(result.queries.every(Boolean)&&result.hidden&&result.view);
+  assert.equal(result.base,'GPT-6.1 Terra');
+  assert.equal(result.rows.length,2);
+  assert(result.rows.every(r=>r.benchmark==='skydiveClickSpeed'&&r.rankMode==='reference'&&r.evaluationDate===null));
+  assert(run('modelById("chatgpt-skydive").apiDate===null&&modelById("chatgpt-skydive").recordType==="configuration"'));
+});
 test('task routes render without fabricating comparable scores',()=>{
   for(const id of ['decision','writing','coding','reasoning','vision','media']){
     run('location.hash="#/finder?task='+id+'"');
