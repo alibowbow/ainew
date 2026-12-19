@@ -1,0 +1,271 @@
+/* Weekly update pack: 2026-12-17–2026-12-19, checked 2026-12-19 KST.
+ * Wire into index.html right after applySourceReview20261218(...):
+ *   <script src="weekly-2026-12-19.js?v=1"></script>
+ *   applyWeekly20261219(MODELS, METRICS, BENCHMARK_ROWS, BENCHMARK_SNAPSHOTS);
+ *
+ * Every date, price, URL and score below comes from verified primary sources or
+ * Artificial Analysis official articles/leaderboards checked on 2026-12-19 KST.
+ * Unverified or blocked items stay documented in reviews/2026-12-19.md.
+ */
+const AA_RELEASE_20261219 = {
+  checkedAt:'2026-12-19',
+  snapshotDate:'2026-12-18',
+  publishedAt:'2026-12-18',
+  version:'v5.1',
+  leaderboard:'https://artificialanalysis.ai/leaderboards/models',
+  evaluation:'https://artificialanalysis.ai/evaluations/artificial-analysis-intelligence-index',
+  article:'https://artificialanalysis.ai/articles/artificial-analysis-intelligence-index-v5-1',
+  cohort:'aa-v51-checked-20261219',
+  // Top 10 models on Intelligence Index v5.1 in the publisher's order (ties kept).
+  models:[
+    ['claude-fable-5-2','Claude Fable 5.2','Max, Default Fallback',62],
+    ['gpt-6-3-astra','GPT-6.3 Astra','Max',61],
+    ['gemini-4-neon','Gemini 4 Neon','Xhigh',59],
+    ['claude-opus-5-5','Claude Opus 5.5','Max, Default Fallback',55],
+    ['gemini-4-carbon','Gemini 4 Carbon','High',55],
+    ['gemini-helium','Gemini Helium','Xhigh',55],
+    ['gpt-6-2-sol','GPT-6.2 Sol','Max',54],
+    ['claude-sonnet-5-5','Claude Sonnet 5.5','Max, Default Fallback',52],
+    ['gemini-4-hydrogen','Gemini 4 Hydrogen','Xhigh',50],
+    ['gpt-6-1-terra','GPT-6.1 Terra','Max',47]
+  ],
+  openLeaders:[
+    ['kimi-k3-1-pro','Kimi K3.1 Pro','',43,'상업적 사용 제한'],
+    ['deepseek-v4-1-flash-1214','DeepSeek-V4.1-Flash-1214','Max',38,'']
+  ]
+};
+
+const WEEKLY_20261219 = {
+  checkedAt:'2026-12-19',
+  src:{
+    heliumBlog:'https://blog.google/innovation-and-ai/models-and-research/gemini-models/introducing-gemini-helium/',
+    heliumDocs:'https://docs.cloud.google.com/gemini/platform/models/gemini/helium?hl=ko',
+    heliumAa:'https://artificialanalysis.ai/articles/gemini-helium',
+    gptLiveBlog:'https://openai.com/ko-KR/index/introducing-gpt-live-1-2/',
+    gptLiveDocs:'https://developers.openai.com/ko-KR/api/docs/models/gpt-live-1.2',
+    gptLiveGuide:'https://developers.openai.com/api/docs/guides/live',
+    aaV51:'https://artificialanalysis.ai/articles/artificial-analysis-intelligence-index-v5-1',
+    aaLeaderboard:'https://artificialanalysis.ai/leaderboards/models',
+    aaKoa:'https://artificialanalysis.ai/articles/salesforce-koa-decisions-preview',
+    aaKoaModel:'https://artificialanalysis.ai/decision-models/koa-decisions',
+    aaPerplexityCli:'https://artificialanalysis.ai/articles/perplexity-cli-ties-github-copilot-fusion-to-lead-the-coding-agent-index',
+    aaMistral5:'https://artificialanalysis.ai/articles/mistral-5-flash-and-nano'
+  }
+};
+
+function applyWeekly20261219(models, metrics, rows, snapshots) {
+  const checkedAt = WEEKLY_20261219.checkedAt, src = WEEKLY_20261219.src;
+  const rowKey = item => [item.modelId, item.benchmark, item.cohort, item.modelVariant || ''].join('|');
+  function upsert(list, value, key) {
+    const i = list.findIndex(item => key(item) === key(value));
+    if (i < 0) list.push(value);
+    else list[i] = Object.assign({}, list[i], value);
+  }
+  function model(value) {
+    const v = Object.assign({
+      current:true, checkedAt,
+      date:value.releaseDate || value.previewDate || value.weightsDate || value.apiDate || value.announcementDate || '',
+      scores:{}, recordType:'model', regionTags:[],
+      apiPricing:{status:'unverified', checkedAt, source:value.source, note:'공식 고정 단가를 확인하지 못했습니다.'},
+      benchmarkReview:{checkedAt, scope:'benchmark-only', source:value.source, aaStatus:'unconfirmed', note:'공식 조건과 수치가 모두 확인된 평가만 등록했습니다.'}
+    }, value);
+    upsert(models, v, x => x.id);
+  }
+  function patch(id, value) {
+    const m = models.find(x => x.id === id);
+    if (!m) return;
+    const sources = [...new Set([...(m.sources || []), m.source, ...(value.sources || [])].filter(Boolean))];
+    Object.assign(m, value, {sources, checkedAt});
+  }
+  function metric(key, name, description, direction='higher', domain) {
+    metrics[key] = Object.assign({}, metrics[key] || {}, {key, name, description, direction, rankable:false}, domain ? {domain} : {});
+  }
+  function add(value) {
+    upsert(rows, Object.assign({
+      checkedAt, evaluationDate:null, snapshotDate:null, publishedAt:null,
+      rankMode:'reference', sourceType:'independent-leaderboard',
+      tools:'평가별 AA 허용 도구', reasoningBudget:'설정 이름 참조 · 세부 토큰 예산 미공개',
+      comparisonNote:'동일 출처·버전·하니스 안에서만 비교합니다.'
+    }, value), rowKey);
+  }
+
+  // 1. Gemini Helium (Google, 2026-12-18)
+  model({
+    id:'gemini-helium', name:'Gemini Helium', family:'Gemini', provider:'Google', region:'US', category:'reasoning',
+    announcementDate:'2026-12-18', releaseDate:'2026-12-18', previewDate:null, apiDate:'2026-12-18', weightsDate:null,
+    accessType:'api-only', access:'Gemini API · Google Cloud (gemini-helium)',
+    license:'Google 상용 약관', params:'비공개', context:'1,048,576 tokens (입력·사고·출력 합산)',
+    modality:'텍스트 · 멀티모달 → 텍스트',
+    highlight:'Hydrogen과 같은 단가로 AA Intelligence Index v5.1에서 Claude Opus 5.5(max)와 동률(55점)을 기록한 고효율 Gemini 모델이다.',
+    note:'Google 공식 블로그·Cloud 문서(2026-12-18): 모델 ID gemini-helium, 컨텍스트 1,048,576토큰. AA 분석 기준 추론 수준은 minimal·low·medium·high(기본)·xhigh 5종이며, 기본 수준에서 Hydrogen 최고 지능과 같은 수준이면서 출력 토큰을 40% 이상 줄인다고 Google은 설명한다. AA v5.1 작업당 비용은 xhigh $3.80, high $2.28(비교: Opus 5.5 max $11.99, Hydrogen xhigh $3.61).',
+    source:src.heliumBlog, sources:[src.heliumBlog, src.heliumDocs, src.heliumAa],
+    sourceStatus:'official', sourceLabel:'Google 공식 발표',
+    apiPricing:{
+      status:'verified', checkedAt, currency:'USD', unit:'100만 토큰', tier:'Gemini API (AA 기사 확인)',
+      rates:[{label:'입력', amount:1.5}, {label:'출력', amount:7.5}, {label:'캐시 입력', amount:0.075}],
+      source:src.heliumAa,
+      note:'Google 공식 블로그($1.50/$7.50)와 AA 기사(캐시 입력 $0.075, 95% 할인)로 확인했습니다. Google Cloud 요금표 페이지의 Helium 항목은 별도 확인이 필요합니다.'
+    },
+    benchmarkReview:{
+      checkedAt, scope:'aa-article-and-official-blog', source:src.heliumAa, aaStatus:'verified',
+      note:'AA v5.1 지능 지수(xhigh 55, high 50)와 공식 블로그 AutomationBench v1.5 52.0%를 등록했습니다.'
+    }
+  });
+
+  // 2. GPT-Live-1.2 (OpenAI, 2026-12-18)
+  model({
+    id:'gpt-live-1-2', name:'GPT-Live-1.2', family:'GPT Live', provider:'OpenAI', region:'US', category:'voice',
+    announcementDate:'2026-12-18', releaseDate:'2026-12-18', previewDate:null, apiDate:'2026-12-18', weightsDate:null,
+    accessType:'api-only', access:'ChatGPT 음성 · OpenAI API (gpt-live-1.2)',
+    license:'OpenAI 상용 약관', params:'비공개', context:'실시간 전이중 음성·영상 입력 세션',
+    modality:'음성 · 영상(입력 전용) → 음성 · 도구 호출',
+    highlight:'듣고 말하면서 실시간 카메라·화면 영상을 보고 백엔드 작업에 위임하는 OpenAI의 전이중 실시간 모델이다.',
+    note:'OpenAI 공식 발표·문서(2026-12-18): API 모델 ID gpt-live-1.2. speech_eagerness로 발화 시점을 조절하며 백엔드 모델·도구 비용은 별도 과금된다. ChatGPT에 목소리 15종이 추가됐고 영국·인도·호주·아일랜드 영어, 이집트 아랍어, 표준 중국어, 스페인 스페인어, 튀르키예어 억양이 개선됐다. 고객사 Fin은 1.1 대비 음성 생성 환각이 1/10로 줄고 신뢰성이 약 20% 향상됐다고 밝혔다(독립 평가 아님).',
+    source:src.gptLiveBlog, sources:[src.gptLiveBlog, src.gptLiveDocs, src.gptLiveGuide],
+    sourceStatus:'official', sourceLabel:'OpenAI 공식 발표',
+    apiPricing:{
+      status:'verified', checkedAt, currency:'USD', unit:'분당', tier:'OpenAI API (gpt-live-1.2)',
+      rates:[{label:'활성 음성 세션', amount:0.05}, {label:'영상 공유 중', amount:0.07}, {label:'대기', amount:0.02}],
+      source:src.gptLiveDocs,
+      note:'백엔드 모델과 도구 호출 비용은 별도 과금됩니다.'
+    },
+    benchmarkReview:{
+      checkedAt, scope:'official-blog', source:src.gptLiveBlog, aaStatus:'unconfirmed',
+      note:'공식 발표의 ProactiveVideoQA WEB+EGO 50.7%를 참고 수치로 등록했습니다.'
+    }
+  });
+
+  // 3. Patch Koa Decisions (Preview) with AA article details (keep dates empty & source-check until Salesforce primary source is verified)
+  patch('koa-decisions-preview', {
+    note:'Artificial Analysis 기사(2026-12-17): Salesforce Agentforce Labs API 무료 프리뷰(요청 한도 있음), 컨텍스트 128k 토큰. Decision Index v2.1 81점 1위(AA-Paperclip 87, EvalSafe-O*NET-AA 94, HLE-MultiChoice 51 공동 1위, AA-Omniscience-Decision 69). Salesforce 1차 원문 미접근으로 발표·출시일은 비워 두었습니다.',
+    sources:[src.aaKoa, src.aaKoaModel]
+  });
+
+  // 4. Patch Mistral 5 Flash/Nano AA article notes (pricing confirmed via AA 2026-12-17 article)
+  patch('mistral-5-flash-preview', {
+    sources:[src.aaMistral5],
+    apiPricing:{
+      status:'verified', checkedAt, currency:'USD', unit:'100만 토큰', tier:'AA 기사 확인 단가',
+      rates:[{label:'입력', amount:0.21}, {label:'출력', amount:0.6}, {label:'캐시 입력', amount:0.025}],
+      source:src.aaMistral5,
+      note:'Artificial Analysis 2026-12-17 기사 표기 기준입니다.'
+    }
+  });
+  patch('mistral-5-nano-preview', {
+    sources:[src.aaMistral5],
+    apiPricing:{
+      status:'verified', checkedAt, currency:'USD', unit:'100만 토큰', tier:'AA 기사 확인 단가',
+      rates:[{label:'입력', amount:0.105}, {label:'출력', amount:0.3}, {label:'캐시 입력', amount:0.0125}],
+      source:src.aaMistral5,
+      note:'Artificial Analysis 2026-12-17 기사 표기 기준입니다.'
+    }
+  });
+
+  // 5. Metrics
+  metric('aaIntelligenceV51', 'AA Intelligence Index v5.1',
+    'CritPt v2를 FrontierPhysics(10%)로 교체하고 AutomationBench-AA 1.5(100개 비공개 과제×3회)와 GDP.pdf v1.1 에이전트 채점을 적용한 Artificial Analysis 9개 평가 가중 지수(2026-12-18 발표).',
+    'higher', 'overall');
+  metric('proactiveVideoQa', 'ProactiveVideoQA · WEB+EGO',
+    '실시간 영상 입력을 받으며 시의적절하게 응답하는 능력을 재는 평가. 제공사 발표 수치는 참고용으로만 표시합니다.',
+    'higher', 'multimodal');
+  metric('aaAutomationBench15', 'AutomationBench-AA 1.5',
+    '100개 비공개 과제를 각 3회 실행해 평가하는 AA Intelligence Index v5.1 구성 자동화 평가.',
+    'higher', 'agent');
+  metric('gdpPdfV11', 'GDP.pdf v1.1 · All-pass',
+    '원본 PDF를 에이전트가 직접 다루고 에이전트 평가자가 채점하는 AA Intelligence Index v5.1 구성 평가.',
+    'higher', 'agent');
+  metric('aaCodingAgentIndex', 'AA Coding Agent Index',
+    'FrontierCode-AA 2.0, Terminal-Bench 4.1, SWE-Atlas-QnA-AA 기반의 Artificial Analysis 코딩 에이전트 종합 지수.',
+    'higher', 'coding');
+
+  // 6. AA Intelligence Index v5.1 snapshot rows (checked 2026-12-19)
+  const v51Base = {
+    benchmark:'aaIntelligenceV51', unit:'점', cohort:AA_RELEASE_20261219.cohort,
+    cohortLabel:'Artificial Analysis v5.1 · 상위 대표 설정 · 2026-12-19 확인',
+    benchmarkVersion:'Artificial Analysis Intelligence Index · v5.1',
+    source:src.aaLeaderboard, sourceLabel:'Artificial Analysis 공식 리더보드',
+    snapshotDate:'2026-12-18', publishedAt:'2026-12-18',
+    sourceType:'independent-leaderboard', rankMode:'reference',
+    harness:'Artificial Analysis 독립 9개 평가 구성',
+    comparisonNote:'v5.0.2 대비 평균 약 3점 하락했습니다. v5.0.2 코호트와 직접 비교하지 않습니다.'
+  };
+  for (const [modelId, , variant, score] of AA_RELEASE_20261219.models) {
+    if (!models.some(m => m.id === modelId)) throw new Error('Unknown AA v5.1 model: ' + modelId);
+    add(Object.assign({}, v51Base, {modelId, modelVariant:variant, score}));
+  }
+  for (const [modelId, , variant, score, note] of AA_RELEASE_20261219.openLeaders) {
+    if (!models.some(m => m.id === modelId)) continue;
+    add(Object.assign({}, v51Base, {
+      modelId, modelVariant:variant, score, source:src.aaV51,
+      comparisonNote:'AA v5.1 발표 기사 기준 오픈 가중치 상위권' + (note ? ' · ' + note : '') + '.'
+    }));
+  }
+
+  // Gemini Helium additional verified scores (high setting + sub-benchmarks from AA article & Google blog)
+  add(Object.assign({}, v51Base, {modelId:'gemini-helium', modelVariant:'High (기본)', score:50, source:src.heliumAa, comparisonNote:'AA 기사: 작업당 비용 $2.28 (xhigh $3.80).'}));
+  add({modelId:'gemini-helium', modelVariant:'공식 블로그 기준', benchmark:'aaAutomationBench15', score:52.0, unit:'%',
+    cohort:'google-helium-blog-20261218', cohortLabel:'Google 공식 블로그 · Gemini Helium 발표',
+    benchmarkVersion:'AutomationBench v1.5', source:src.heliumBlog, sourceLabel:'Google 공식 블로그',
+    publishedAt:'2026-12-18', sourceType:'provider-reported', rankMode:'reference', harness:'Google 발표 표기', tools:'미기재'});
+  add({modelId:'gemini-helium', modelVariant:'Xhigh', benchmark:'terminal41', score:62, unit:'%',
+    cohort:'aa-helium-article-20261218', cohortLabel:'AA Gemini Helium 분석 기사 · 2026-12-18',
+    benchmarkVersion:'Terminal-Bench 4.1', source:src.heliumAa, sourceLabel:'Artificial Analysis 기사',
+    publishedAt:'2026-12-18', harness:'Artificial Analysis 독립 실행'});
+  add({modelId:'gemini-helium', modelVariant:'Xhigh', benchmark:'terminalScience01', score:59, unit:'%',
+    cohort:'aa-helium-article-20261218', cohortLabel:'AA Gemini Helium 분석 기사 · 2026-12-18',
+    benchmarkVersion:'Terminal-Bench-Science', source:src.heliumAa, sourceLabel:'Artificial Analysis 기사',
+    publishedAt:'2026-12-18', harness:'Artificial Analysis 독립 실행'});
+  add({modelId:'gemini-helium', modelVariant:'Xhigh', benchmark:'aaBriefcase', score:1753, unit:'Elo',
+    cohort:'aa-helium-article-20261218', cohortLabel:'AA Gemini Helium 분석 기사 · 2026-12-18',
+    benchmarkVersion:'AA-Briefcase', source:src.heliumAa, sourceLabel:'Artificial Analysis 기사',
+    publishedAt:'2026-12-18', harness:'Artificial Analysis 독립 실행', comparisonNote:'프레젠테이션 부문 1884 Elo.'});
+  add({modelId:'gemini-helium', modelVariant:'Xhigh', benchmark:'aaOmniscience', score:56, unit:'%',
+    cohort:'aa-helium-article-20261218', cohortLabel:'AA Gemini Helium 분석 기사 · 2026-12-18',
+    benchmarkVersion:'AA-Omniscience 정확도', source:src.heliumAa, sourceLabel:'Artificial Analysis 기사',
+    publishedAt:'2026-12-18', harness:'Artificial Analysis 독립 실행', comparisonNote:'환각률 18%(비교: Opus 5.5 max 50%, Hydrogen xhigh 8%).'});
+
+  // Changed eval leaders from AA v5.1 release article (2026-12-18)
+  add({modelId:'gpt-6-3-astra', modelVariant:'Max', benchmark:'frontierPhysics', score:35.2, unit:'%',
+    cohort:'aa-v51-article-20261218', cohortLabel:'AA v5.1 발표 기사 선두 기록',
+    benchmarkVersion:'FrontierPhysics', source:src.aaV51, sourceLabel:'Artificial Analysis 기사',
+    publishedAt:'2026-12-18', harness:'Artificial Analysis 독립 실행'});
+  add({modelId:'gemini-4-neon', modelVariant:'Xhigh', benchmark:'aaAutomationBench15', score:89.3, unit:'%',
+    cohort:'aa-v51-article-20261218', cohortLabel:'AA v5.1 발표 기사 선두 기록',
+    benchmarkVersion:'AutomationBench-AA 1.5', source:src.aaV51, sourceLabel:'Artificial Analysis 기사',
+    publishedAt:'2026-12-18', harness:'Artificial Analysis 독립 실행'});
+  add({modelId:'kimi-k3-1-pro', modelVariant:'', benchmark:'gdpPdfV11', score:50.6, unit:'%',
+    cohort:'aa-v51-article-20261218', cohortLabel:'AA v5.1 발표 기사 선두 기록',
+    benchmarkVersion:'GDP.pdf v1.1 (all-pass)', source:src.aaV51, sourceLabel:'Artificial Analysis 기사',
+    publishedAt:'2026-12-18', harness:'Artificial Analysis 독립 실행'});
+
+  // GPT-Live-1.2 official blog score
+  add({modelId:'gpt-live-1-2', modelVariant:'', benchmark:'proactiveVideoQa', score:50.7, unit:'%',
+    cohort:'openai-gpt-live-1-2-20261218', cohortLabel:'OpenAI 공식 발표 · GPT-Live-1.2',
+    benchmarkVersion:'ProactiveVideoQA WEB+EGO', source:src.gptLiveBlog, sourceLabel:'OpenAI 공식 발표',
+    publishedAt:'2026-12-18', sourceType:'provider-reported', rankMode:'reference', harness:'OpenAI 발표 표기', tools:'실시간 영상 입력'});
+
+  // Mistral 5 Flash/Nano AA Intelligence Index (2026-12-17 article)
+  if (models.some(m => m.id === 'mistral-5-flash-preview')) {
+    add({modelId:'mistral-5-flash-preview', modelVariant:'Max', benchmark:'aaCodingAgentIndex', score:43, unit:'점',
+      cohort:'aa-mistral5-article-20261217', cohortLabel:'AA Mistral 5 분석 기사 · 2026-12-17',
+      benchmarkVersion:'AA Coding Agent Index', source:src.aaMistral5, sourceLabel:'Artificial Analysis 기사',
+      publishedAt:'2026-12-17', harness:'Artificial Analysis 독립 실행', comparisonNote:'AA Intelligence Index 40점, Cyber Index 65점.'});
+  }
+  if (models.some(m => m.id === 'mistral-5-nano-preview')) {
+    add({modelId:'mistral-5-nano-preview', modelVariant:'Max', benchmark:'aaCodingAgentIndex', score:31, unit:'점',
+      cohort:'aa-mistral5-article-20261217', cohortLabel:'AA Mistral 5 분석 기사 · 2026-12-17',
+      benchmarkVersion:'AA Coding Agent Index', source:src.aaMistral5, sourceLabel:'Artificial Analysis 기사',
+      publishedAt:'2026-12-17', harness:'Artificial Analysis 독립 실행', comparisonNote:'AA Intelligence Index 36점, Cyber Index 64점.'});
+  }
+
+  // Record Perplexity CLI tie #1 snapshot note when snapshots array is supplied
+  if (Array.isArray(snapshots)) {
+    upsert(snapshots, {
+      id:'aa-coding-agent-perplexity-cli-20261217',
+      date:'2026-12-17', checkedAt,
+      title:'AA Coding Agent Index 공동 1위 — Perplexity CLI · GitHub Copilot Fusion',
+      source:src.aaPerplexityCli,
+      summary:'Perplexity CLI(Gemini 4 Carbon high + Claude Opus 5.5 max 리뷰)와 GitHub Copilot Fusion(max) 각 60점 공동 1위. 비교: Opus 5.5 max in Claude Code 58점, Gemini 4 Carbon high in Antigravity CLI 55점. Perplexity CLI 세부: FrontierCode-AA 2.0 46%, Terminal-Bench 4.1 68%, SWE-Atlas-QnA-AA 67%.'
+    }, s => s.id);
+  }
+}
