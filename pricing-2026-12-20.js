@@ -12,14 +12,15 @@
  *    become 'no-public-rate'. No rates are invented for any of them.
  * Skipped on purpose (sources disagree or describe another snapshot): Ling 3.1/3.2
  * Flash, o1-preview, Solar Mini 4.5 Preview, MiniMax M3.1 Flash Preview,
- * Claude Mythos 5.1 (listed without a live endpoint), Lyria 4 (listed at $0).
+ * Claude Mythos 5.1 (listed without a live endpoint).
  * Wire into index.html after applySourceReview20261218(...):
  *   <script src="pricing-2026-12-20.js?v=1"></script>
  *   applyPricing20261220(MODELS);
  */
 const PRICING_20261220={
   checkedAt:'2026-12-20',
-  // Official price pages reachable from 2026-12-20 (cloud.google.com Vertex AI, bfl.ai).
+  // Official price pages reachable from 2026-12-20 (cloud.google.com Vertex AI, bfl.ai,
+  // ai.google.dev Gemini API, developers.openai.com).
   // model id: [source, tier, unit, [[label, USD], ...], note]
   official:{
     "gemini-3-8-flash-cyber":["https://cloud.google.com/vertex-ai/generative-ai/pricing","Vertex AI 표준 · Global","100만 토큰",[["입력",1.5],["출력",7.5],["캐시 입력",0.15]],"Vertex AI 표준 요금(Global)입니다. Non-global 리전은 10% 높습니다."],
@@ -32,6 +33,21 @@ const PRICING_20261220={
     "flux-3":["https://bfl.ai/pricing","BFL API","이미지 1장",[["1K",0.048],["2K",0.1],["4K",0.607]],"768×768은 $0.041, 1.5K는 $0.07입니다."],
     "flux-3-video":["https://bfl.ai/pricing","BFL API","생성 1초",[["HD",0.15],["FHD",0.24],["4K",0.41]],"Text/Image→Video 기준입니다. Video→Video는 HD 초당 $0.21부터입니다."],
     "flux-3-1-video":["https://bfl.ai/pricing","BFL API · Quality","생성 1초",[["HD",0.12],["FHD",0.22],["4K",0.41]],"정가 기준입니다(12월 23일까지 50% 할인 중). Fast는 HD 초당 $0.10, Reference→Video는 HD 초당 $0.13입니다."],
+    // Gemini API pricing (ai.google.dev → aistudio.google.com/docs/pricing), paid tier.
+    "gemini-live-1":["https://ai.google.dev/gemini-api/docs/pricing","Gemini API 유료 등급","100만 토큰",[["텍스트 입력",0.75],["오디오 입력",3],["이미지·영상 입력",1],["텍스트 출력",4.5],["오디오 출력",12]],"오디오 입력은 분당 약 $0.005로도 표기됩니다. 무료 등급도 있습니다."],
+    "gemini-live-duplex-1":["https://ai.google.dev/gemini-api/docs/pricing","Gemini API 유료 등급","세션 1분",[["오디오 세션",0.09],["오디오+영상 세션",0.105]],"초 단위로 과금합니다. 사고(thinking) 토큰은 100만 토큰당 입력 $1.50, 출력 $7.50이 따로 붙습니다."],
+    "gemini-4-live":["https://ai.google.dev/gemini-api/docs/pricing","Gemini API 유료 등급","100만 토큰",[["텍스트 입력",0.75],["오디오 입력",3],["이미지·영상 입력",1],["텍스트 출력",4.5],["오디오 출력",12]],"출력에는 사고 토큰이 포함됩니다. 오디오 입력은 분당 약 $0.005입니다."],
+    "gemini-4-live-translate":["https://ai.google.dev/gemini-api/docs/pricing","Gemini API 유료 등급","100만 토큰",[["오디오 입력",3.5],["오디오 출력",21]],"실시간 음성 번역 기준입니다."],
+    "gemini-3-8-live-extended-thinking":["https://ai.google.dev/gemini-api/docs/pricing","Gemini API 유료 등급","100만 토큰",[["텍스트 입력",0.75],["오디오 입력",3],["이미지·영상 입력",1],["텍스트 출력",4.5],["오디오 출력",12]],"Gemini 3.8 Live와 같은 요금표를 씁니다."],
+    "gemini-3-flash":["https://ai.google.dev/gemini-api/docs/pricing","Gemini API 유료 등급 · Preview","100만 토큰",[["입력",0.5],["오디오 입력",1],["출력",3],["캐시 입력",0.05]],"공식 표에는 gemini-3-flash-preview(레거시 Flash)로 올라 있습니다. 출력에는 사고 토큰이 포함됩니다."],
+    "lyria-4":["https://ai.google.dev/gemini-api/docs/pricing","Gemini API 유료 등급","곡 1개",[["전체 곡 생성",0.1]],"요청 단위 과금이며 편집 턴마다 따로 청구합니다. 무료 등급은 없습니다."],
+    // OpenAI API pricing (platform.openai.com → developers.openai.com/api/docs/pricing), Standard.
+    "gpt-image-2-6-sunburst":["https://developers.openai.com/api/docs/pricing","OpenAI API Standard","100만 토큰",[["이미지 입력",8],["이미지 출력",30],["캐시 이미지 입력",2],["텍스트 입력",5],["캐시 텍스트 입력",1.25]],"Batch는 절반 가격입니다."],
+    "gpt-image-2-6-flare":["https://developers.openai.com/api/docs/pricing","OpenAI API Standard","100만 토큰",[["이미지 입력",8],["이미지 출력",30],["캐시 이미지 입력",2],["텍스트 입력",5],["캐시 텍스트 입력",1.25]],"Batch는 절반 가격입니다."],
+    "gpt-live":["https://developers.openai.com/api/docs/pricing","OpenAI API · gpt-live-1.2","세션 1분",[["오디오",0.05],["오디오+영상",0.07],["대기",0.02]],"현재 스냅샷 gpt-live-1.2 기준이며 초 단위로 과금합니다. 백엔드 모델·도구 비용은 따로입니다."],
+    "gpt-6-cyber":["https://developers.openai.com/api/docs/pricing","OpenAI API Standard · 짧은 컨텍스트","100만 토큰",[["입력",20],["출력",100],["캐시 입력",2]],"Daybreak Trusted Access 전용입니다. 긴 컨텍스트는 입력 $40, 출력 $150입니다."],
+    "gpt-6-rosalind-research":["https://developers.openai.com/api/docs/pricing","OpenAI API Standard · 짧은 컨텍스트","100만 토큰",[["입력",10],["출력",50],["캐시 입력",1]],"API 모델 gpt-6-rosalind 기준입니다. 긴 컨텍스트는 입력 $20, 출력 $75이며 12월 31일까지 프로모션 가격입니다."],
+    "openai-healthcare-config":["https://developers.openai.com/api/docs/pricing","OpenAI API Standard · 짧은 컨텍스트","100만 토큰",[["입력",8],["출력",40],["캐시 입력",0.4]],"gpt-6.3·gpt-6.2-astra-healthcare 공통 요금입니다. 긴 컨텍스트는 입력 $16, 출력 $60이며 12월 31일까지 프로모션 가격입니다."],
   },
   // model id: [OpenRouter id, developer endpoint, [[label, USD per 1M tokens], ...]]
   firstParty:{
