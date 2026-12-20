@@ -487,6 +487,14 @@ assert.equal(get('modelById("gpt-5").apiPricing.basis'),'artificial-analysis');
 assert.equal(get('modelById("veo-3").apiPricing.status'),'verified');
 assert.equal(new URL(get('modelById("veo-3").apiPricing.source')).hostname,'cloud.google.com');
 assert.equal(get('modelById("flux-3-1-video").apiPricing.rates[0].amount'),0.12);
+// Gemini API and OpenAI API price pages (reachable from 2026-12-20).
+for(const [id,host] of [['gemini-live-1','ai.google.dev'],['lyria-4','ai.google.dev'],['gemini-4-live-translate','ai.google.dev'],['gpt-image-2-6-flare','developers.openai.com'],['openai-healthcare-config','developers.openai.com']]){
+  assert.equal(get(`modelById("${id}").apiPricing.status`),'verified',id);
+  assert.equal(new URL(get(`modelById("${id}").apiPricing.source`)).hostname,host,id);
+}
+assert.equal(get('modelById("lyria-4").apiPricing.rates[0].amount'),0.1);
+assert.equal(get('modelById("gpt-live").apiPricing.rates[0].amount'),0.05);
+assert.equal(get('modelById("gpt-6-cyber").apiPricing.rates[1].amount'),100);
 assert.equal(get('modelById("gemma-4-31b").apiPricing.hostedFrom.rates[0].amount'),0.1);
 assert(get('apiPriceSummary(modelById("gemma-4-31b"))').startsWith('호스팅 최저 입력 $0.1'));
 assert(get('card(modelById("muse-spark-1-3"))').includes('참고 요금 · OpenRouter'));
