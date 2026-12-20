@@ -865,3 +865,7 @@ html[data-theme=dark]{
 
 /* 2026-12-20 pricing: reference and hosting prices read as secondary to official ones. */
 .model-price-ref{background:transparent;border:1px dashed var(--line-strong)}
+
+/* 2026-12-20 history: long English tags wrap inside the date column instead of spilling left. */
+.history-meta>:not(.history-date){max-width:100%;white-space:normal;overflow-wrap:anywhere;text-align:right;line-height:1.25}
+@media (max-width:760px){.history-meta>:not(.history-date){text-align:left}}
