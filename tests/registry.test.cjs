@@ -628,7 +628,7 @@ assert(launchPanel.includes('low <b>42</b>'));
 assert(launchPanel.includes('max <b>52</b>'));
 assert(launchPanel.includes('aa-current-score\">53</td>'));
 assert(css.includes('.modal-head{position:sticky;top:0;'));
-assert(html.includes('atlas.css?v=20261220.2'),'stylesheet URL must invalidate old cached CSS');
+assert(html.includes('atlas.css?v=20261220.3'),'stylesheet URL must invalidate old cached CSS');
 assert(html.includes('aa-index-2026-10-01.js?v=1'),'score data URL must invalidate old cached JS');
 assert(html.includes('launches-2026-10-01.js?v=2'),'launch data URL must invalidate old cached JS');
 assert.equal((html.match(/aria-label="(?:상세|비교) 창 닫기">닫기/g)||[]).length,2);
@@ -1313,6 +1313,14 @@ assert(homeAfter.includes('AA Intelligence Index v5.0.2'));
 assert(get('JSON.stringify(HISTORY.filter(h=>h.date&&h.date.startsWith("2026.")).map(h=>h.date))').includes('2026.12.11'));
 assert(get('HISTORY.some(h=>h.title.includes("GPT-6.3 Astra"))'));
 assert(get('HISTORY.some(h=>h.title.includes("DeepSeek"))'));
+// 2025 milestones: at least 20 events, each with an official https source, kept in date order.
+{
+  const y25=get('HISTORY.filter(h=>String(h.date).startsWith("2025."))');
+  assert(y25.length>=20,'2025 history is too thin: '+y25.length);
+  assert(y25.every(h=>h.source.startsWith('https://')&&h.title&&h.text&&h.impact&&h.era&&h.tag));
+  assert(y25.every((h,i,a)=>!i||a[i-1].date<=h.date),'2025 history must stay in date order');
+  assert.equal(get('applyHistory2025(HISTORY),HISTORY.filter(h=>String(h.date).startsWith("2025.")).length'),y25.length,'applyHistory2025 must be idempotent');
+}
 const december15Before=JSON.stringify({models,rows,snapshots:get('BENCHMARK_SNAPSHOTS'),aa:get('AA_CURRENT.models')});
 get('applyWeekly20261215(MODELS,METRICS,BENCHMARK_ROWS,BENCHMARK_SNAPSHOTS)');
 get('applyAaCurrent20261215(MODELS,METRICS,BENCHMARK_ROWS,BENCHMARK_SNAPSHOTS)');
