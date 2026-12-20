@@ -862,3 +862,6 @@ html[data-theme=dark]{
   .release-cards li{flex:0 0 min(78%,280px);scroll-snap-align:start}
 }
 @media (prefers-reduced-motion:reduce){.release-card{transition:none}.release-card:hover{transform:none}}
+
+/* 2026-12-20 pricing: reference and hosting prices read as secondary to official ones. */
+.model-price-ref{background:transparent;border:1px dashed var(--line-strong)}
