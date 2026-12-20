@@ -1,5 +1,6 @@
 /* Pricing pack: 2026-12-20 KST.
  * Fills prices that the catalogue was missing, without changing what "verified" means:
+ *  - status 'verified' only from official price pages (Vertex AI pricing, bfl.ai/pricing).
  *  - status 'reference' (참고 요금): the developer's own endpoint on OpenRouter
  *    (openrouter.ai/api/v1/models/<id>/endpoints, the endpoint whose provider is
  *    the developer), or the Artificial Analysis model page "In / Out" list price
@@ -18,6 +19,20 @@
  */
 const PRICING_20261220={
   checkedAt:'2026-12-20',
+  // Official price pages reachable from 2026-12-20 (cloud.google.com Vertex AI, bfl.ai).
+  // model id: [source, tier, unit, [[label, USD], ...], note]
+  official:{
+    "gemini-3-8-flash-cyber":["https://cloud.google.com/vertex-ai/generative-ai/pricing","Vertex AI 표준 · Global","100만 토큰",[["입력",1.5],["출력",7.5],["캐시 입력",0.15]],"Vertex AI 표준 요금(Global)입니다. Non-global 리전은 10% 높습니다."],
+    "gemini-transcribe-1":["https://cloud.google.com/vertex-ai/generative-ai/pricing","Vertex AI 표준","100만 토큰",[["오디오 입력",1.25],["텍스트 출력",7.5]],"오디오 1초는 25토큰으로 계산합니다. 공식 표기 혼합 단가는 1초당 약 $0.0032입니다."],
+    "gemini-transcribe-live-1":["https://cloud.google.com/vertex-ai/generative-ai/pricing","Vertex AI 표준 · Live API","100만 토큰",[["오디오 입력",2.5],["텍스트 출력",15]],"확정된 토큰만 과금합니다. 오디오 1초는 25토큰이며 공식 표기 혼합 단가는 1초당 약 $0.0064입니다."],
+    "gemini-decision-2":["https://cloud.google.com/vertex-ai/generative-ai/pricing","Vertex AI 표준 · Global (Preview)","100만 토큰",[["입력",0.1]],"입력 토큰(내용과 질문)만 과금하며 256K 토큰까지 단가가 같습니다."],
+    "imagen-4":["https://cloud.google.com/vertex-ai/generative-ai/pricing","Vertex AI","이미지 1장",[["Imagen 4",0.04],["Ultra",0.06],["Fast",0.02]],"생성 이미지 1장 기준입니다."],
+    "veo-3":["https://cloud.google.com/vertex-ai/generative-ai/pricing","Vertex AI","생성 1초",[["영상+오디오",0.4],["영상만",0.2]],"720p·1080p 기준입니다. Veo 3 Fast는 초당 $0.10부터입니다."],
+    "lyria-2":["https://cloud.google.com/vertex-ai/generative-ai/pricing","Vertex AI","생성 1회",[["음악 생성",0.06]],"텍스트 프롬프트로 음악 클립 1개를 생성하는 요청 기준입니다."],
+    "flux-3":["https://bfl.ai/pricing","BFL API","이미지 1장",[["1K",0.048],["2K",0.1],["4K",0.607]],"768×768은 $0.041, 1.5K는 $0.07입니다."],
+    "flux-3-video":["https://bfl.ai/pricing","BFL API","생성 1초",[["HD",0.15],["FHD",0.24],["4K",0.41]],"Text/Image→Video 기준입니다. Video→Video는 HD 초당 $0.21부터입니다."],
+    "flux-3-1-video":["https://bfl.ai/pricing","BFL API · Quality","생성 1초",[["HD",0.12],["FHD",0.22],["4K",0.41]],"정가 기준입니다(12월 23일까지 50% 할인 중). Fast는 HD 초당 $0.10, Reference→Video는 HD 초당 $0.13입니다."],
+  },
   // model id: [OpenRouter id, developer endpoint, [[label, USD per 1M tokens], ...]]
   firstParty:{
     "ernie-5-5-flash-preview":["baidu/ernie-5.5-flash-preview","Baidu",[["입력",0.28],["출력",1.13],["캐시 입력",0.028]]],
@@ -83,8 +98,10 @@ function applyPricing20261220(models){
   for(const m of models){
     const p=m.apiPricing||{};
     if(p.status==='verified')continue;
-    const fp=P.firstParty[m.id], aa=P.aa[m.id], h=P.hosted[m.id];
-    if(fp){
+    const off=P.official[m.id], fp=P.firstParty[m.id], aa=P.aa[m.id], h=P.hosted[m.id];
+    if(off){
+      m.apiPricing={status:'verified',currency:'USD',unit:off[2],tier:off[1],rates:rates(off[3]),checkedAt:at,source:off[0],note:off[4]};
+    } else if(fp){
       m.apiPricing={status:'reference',basis:'openrouter-first-party',currency:'USD',unit:'100만 토큰',
         tier:fp[1]+' 자체 API · OpenRouter 등재가',rates:rates(fp[2]),checkedAt:at,
         source:'https://openrouter.ai/'+fp[0],
