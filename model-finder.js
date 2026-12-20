@@ -1,11 +1,11 @@
 /* Workload-first browsing. Recommendations are evidence snapshots, not a universal rank. */
 const FINDER_TASKS = [
-  {id:'all',name:'전체 모델',icon:'layers',desc:'등록된 모델 모두',category:'all'},
-  {id:'decision',name:'판정·라우팅',icon:'bulb',desc:'의도 분류 · 도구 선택',category:'decision'},
+  // Use-case picks only. Browsing every model is the catalog's job, so there is no "all" task.
   {id:'writing',name:'글·대화',icon:'chat',desc:'작성 · 분석 · 응답',category:'llm'},
   {id:'coding',name:'코딩',icon:'layers',desc:'코드 수정 · 터미널 작업',category:'reasoning'},
   {id:'reasoning',name:'전문 추론',icon:'sparkle',desc:'과학 · 기술 · 복합 사고',category:'reasoning'},
   {id:'vision',name:'이미지 이해',icon:'image',desc:'문서 · 차트 · 화면 해석',category:'multimodal'},
+  {id:'decision',name:'판정·라우팅',icon:'bulb',desc:'의도 분류 · 도구 선택',category:'decision'},
   {id:'media',name:'미디어·생성',icon:'play',desc:'이미지 · 영상 · 음성 외',category:'image'},
   {id:'robotics',name:'로보틱스',icon:'robot',desc:'로봇 조작 정책 · VLA',category:'robotics'}
 ];
@@ -39,7 +39,7 @@ function finderOpen(task){
   if(location.hash===hash)render();else location.hash=hash;
 }
 function finderTaskTiles(compact=false){
-  return `<nav class="finder-tiles${compact?'':' finder-tiles-expanded'}" aria-label="작업별 AI 모델 찾기">${FINDER_TASKS.filter(t=>!compact||t.id!=='all').map(t=>
+  return `<nav class="finder-tiles${compact?'':' finder-tiles-expanded'}" aria-label="작업별 AI 모델 찾기">${FINDER_TASKS.map(t=>
     `<a href="#/finder?task=${t.id}" data-finder-task="${t.id}"${!compact&&finderHash().id===t.id?' aria-current="page"':''}>
      ${icon(t.icon)}<span><strong>${esc(t.name)}${compact?'':` <span class="finder-count">${finderTaskCount(t)}</span>`}</strong><small>${esc(t.desc)}</small></span></a>`).join('')}</nav>`;
 }
@@ -97,7 +97,7 @@ function finderDecisionView(){
   const n=result.length;
   const shown=f.all?result:result.slice(0,8);
   return `<section class="overview-panel finder-workspace">
-    <header class="finder-section-head"><div><h2>디시전 모델</h2>
+    <header class="finder-section-head"><div><h2>판정·라우팅 모델</h2>
     <p>정해진 선택지나 점수를 반환해요. 계획 수립·실행은 별도 엔진의 역할입니다.</p></div>
     <a class="source-link" href="#/catalog" data-route="catalog" data-category="decision">카탈로그 ↗</a></header>
     <details class="finder-pick-details"><summary>용도별 대표 모델 5개 보기</summary><div class="finder-picks" aria-label="용도별 대표 모델">
@@ -114,7 +114,7 @@ function finderDecisionView(){
       <label>1회 입력 토큰<input id="finderTokens" type="number" inputmode="numeric" min="1" max="1000000" step="1" value="${f.tokens}"></label>
       <label>호출 횟수<input id="finderCalls" type="number" inputmode="numeric" min="1" max="10000000" step="1" value="${f.calls}"></label>
     </div>
-    <div class="finder-table-wrap" role="region" aria-label="디시전 모델 비교" tabindex="0">
+    <div class="finder-table-wrap" role="region" aria-label="판정·라우팅 모델 비교" tabindex="0">
       <table class="finder-table"><caption>${n}개 중 ${shown.length}개 표시 · ${formatDate(DECISION_CHECKED)} 확인</caption>
         <thead><tr><th scope="col">모델</th><th scope="col">주로 쓸 곳 · 입력</th><th scope="col">AA 점수</th><th scope="col">AA 지연</th><th scope="col">입력 / 100만</th><th scope="col">내 작업 비용</th><th scope="col">비교·원문</th></tr></thead>
         <tbody>${shown.map(m=>finderDecisionRow(m,f.tokens,f.calls)).join('')}</tbody>
@@ -224,7 +224,7 @@ function finderEvidence(task,settings=finderGeneralSettings(task)){
     return date(b.m).localeCompare(date(a.m))||a.m.name.localeCompare(b.m.name);
   });
   return {rows,providers,total:base.length,category:task.id==='media'?settings.media:task.category,
-    note: ranked?spec.note+' 이 평가에 없는 모델도 포함합니다.':task.id==='vision'?'이미지나 영상 입력을 지원하는 이해 모델을 모았어요. 이미지 생성과 디시전 모델은 별도 탭에 있습니다.':task.id==='media'?'이미지·영상·음성·음악·3D·시뮬레이션을 유형별로 찾아보세요. 서로 다른 요금 단위는 비교하지 않습니다.':task.id==='robotics'?'로봇 조작 정책(VLA)과 로봇 행동을 내는 월드 모델을 모았어요. 실제 로봇과 시뮬레이션 점수는 조건이 달라 벤치마크 탭에서 따로 봅니다.':'전체 카탈로그를 바로 검색하고, 작업 탭에서 후보를 좁힐 수 있어요.',
+    note: ranked?spec.note+' 이 평가에 없는 모델도 포함합니다.':task.id==='vision'?'이미지나 영상 입력을 지원하는 이해 모델을 모았어요. 이미지 생성과 판정·라우팅 모델은 별도 탭에 있습니다.':task.id==='media'?'이미지·영상·음성·음악·3D·시뮬레이션을 유형별로 찾아보세요. 서로 다른 요금 단위는 비교하지 않습니다.':task.id==='robotics'?'로봇 조작 정책(VLA)과 로봇 행동을 내는 월드 모델을 모았어요. 실제 로봇과 시뮬레이션 점수는 조건이 달라 벤치마크 탭에서 따로 봅니다.':'전체 카탈로그를 바로 검색하고, 작업 탭에서 후보를 좁힐 수 있어요.',
     metric:ranked?spec.metric:null, title:ranked?spec.name:null, cohort:ranked?spec.cohort:null};
 }
 function finderPublication(m){
@@ -261,7 +261,7 @@ function finderGeneralView(task){
   const sort=[...(d.metric?[['evidence','이 평가 점수 우선']]:[]),['latest','최근 공개 순'],['name','모델 이름순'],...(task.id==='media'?[]:[['price','USD 입력 단가 낮은 순']])];
   return `<section class="overview-panel finder-workspace">
     <header class="finder-section-head"><div><h2>${esc(task.name)}${d.metric?` <small>· ${esc(d.title)}</small>`:''}</h2><p>${esc(d.note)}</p></div>
-     <a class="source-link" href="#/catalog" data-route="catalog" data-category="${esc(d.category)}">전체 카탈로그 ↗</a></header>
+     <a class="source-link" href="#/catalog" data-route="catalog" data-category="${esc(task.id==='media'?'group:media':d.category)}">카탈로그에서 ${esc(categoryLabel(task.id==='media'?'group:media':d.category))} 전체 보기 →</a></header>
     <div class="finder-controls finder-general-controls">
       <label>모델 검색<input id="finderQuery" type="search" autocomplete="off" placeholder="모델명·제공사·기능" value="${esc(f.query)}"></label>
       ${task.id==='reasoning'?`<label>비교 평가<select id="finderReasoningMetric">${finderOptionList(REASONING_BOARDS.map(b=>[b.metric,b.title]),d.metric)}</select></label>`:''}
@@ -298,7 +298,7 @@ function modelFinderView(){
   const task=finderHash();
   return `<section class="finder-head"><div><span class="eyebrow">MODEL ATLAS / PICKER</span>
    <h1>작업에 맞는 AI 모델</h1><p>할 일을 고르고, 강점·측정치·가격을 한 줄에서 비교하세요.</p></div>
-   <div class="finder-meta"><b>${MODELS.length}</b>개 등록 · <b>${cCount('decision')}</b>개 판정 모델</div></section>
+   <div class="finder-meta"><span>카탈로그 ${MODELS.length}개 중 용도별로 추린 후보예요.</span></div></section>
    ${finderTaskTiles()}${task.id==='decision'?finderDecisionView():finderGeneralView(task)}`;
 }
 function finderSetControl(target){

@@ -46,7 +46,7 @@ test('Skydive is discoverable as a ChatGPT configuration and keeps separate clic
         location.hash='#/catalog?q='+encodeURIComponent(q);
         readCatalogLink();
         state.historyQuery=q;
-        return catalogPageHasModel()&&historyList().some(e=>e.source===m.source)&&['all','reasoning','vision'].every(key=>{
+        return catalogPageHasModel()&&historyList().some(e=>e.source===m.source)&&['reasoning','vision'].every(key=>{
           const task=FINDER_TASKS.find(t=>t.id===key);
           return finderEvidence(task,{...finderGeneralSettings(task),query:q}).rows.some(x=>x.m.id===id&&!x.r);
         });
@@ -78,11 +78,12 @@ test('task routes render without fabricating comparable scores',()=>{
   assert(run('benchmarkView().includes("Decision Index v2.1")'));
 });
 
-test('finder reaches the full catalog and exposes unbenchmarked models on every general task',()=>{
+test('finder lists use cases only, links to the catalog, and exposes unbenchmarked models on every general task',()=>{
   run('location.hash="#/finder"');
-  assert.equal(run('finderHash().id'),'all');
-  assert.equal(run('finderEvidence(finderHash()).rows.length'),run('MODELS.length'));
-  assert.equal(run('new Set(finderEvidence(finderHash()).rows.map(x=>x.m.id)).size'),run('MODELS.length'));
+  // Browsing every model is the catalog's job: no "all" task, the first use case opens.
+  assert.equal(run('FINDER_TASKS.some(t=>t.id==="all")'),false);
+  assert.equal(run('finderHash().id'),'writing');
+  assert(run('modelFinderView().includes("카탈로그에서 LLM 전체 보기")'));
   assert.equal(run('modelFinderView().match(/data-finder-general-more/g).length'),1);
   for(const id of ['writing','coding','reasoning','vision','media']){
     const task='FINDER_TASKS.find(t=>t.id==="'+id+'")';
