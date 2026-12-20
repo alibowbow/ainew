@@ -9,7 +9,7 @@
 <meta name="theme-color" content="#181b1a" media="(prefers-color-scheme: dark)">
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
-<link rel="stylesheet" href="atlas.css?v=20261220.4">
+<link rel="stylesheet" href="atlas.css?v=20261220.5">
 </head>
 <body>
 <a class="skip" href="#content">본문으로 건너뛰기</a>
@@ -379,15 +379,18 @@ function catalogResults(list){
 function catalogView(){
  const {counts, list, allModelsLink} = catalogData();
  const openCatalog = state.route === "opensource";
- const chip = function(key, cls){return '<button type="button" class="filter'+(cls?' '+cls:'')+(state.catalogCategory===key?' active':'')+'" data-catalog-category="'+esc(key)+'"'+(state.catalogCategory===key?' aria-pressed="true"':' aria-pressed="false"')+'>'+esc(key.indexOf("group:")===0?categoryLabel(key):key==="all"?"전체":CATEGORY_LABELS[key])+'<span class="number">'+(counts.get(key)||0)+'</span></button>'};
  const activeGroup = state.catalogCategory==="all" ? null : categoryGroup(state.catalogCategory);
- const groupRow = '<div class="filter-row cat-groups" role="group" aria-label="모델 분류">'+chip("all")+CATEGORY_GROUPS.map(function(g){return chip("group:"+g[0], activeGroup&&activeGroup[0]===g[0]&&state.catalogCategory!=="group:"+g[0]?"in-group":"")}).join("")+'</div>';
- const subRow = '<div class="filter-row cat-subs" role="group" aria-label="세부 유형">'+(activeGroup?[activeGroup]:CATEGORY_GROUPS).map(function(g){return '<span class="cat-sub-group" data-group="'+g[0]+'">'+(activeGroup?'':'<small>'+esc(g[1])+'</small>')+g[2].map(function(c){return chip(c)}).join("")+'</span>'}).join("")+'</div>';
- const descText = CATEGORY_DESC[state.catalogCategory];
- const desc = descText ? '<p class="cat-desc">'+esc(categoryLabel(state.catalogCategory))+' · '+esc(descText)+'</p>' : '';
- const viewSwitch = '<div class="catalog-views" role="group" aria-label="카탈로그 보기"><a href="#/catalog" data-route="catalog" data-keep-filters="1" class="'+(openCatalog?'':'active')+'" aria-current="'+(openCatalog?'false':'page')+'">전체 모델</a><a href="#/opensource" data-route="opensource" data-keep-filters="1" class="'+(openCatalog?'active':'')+'" aria-current="'+(openCatalog?'page':'false')+'">'+icon("unlock")+'오픈 모델만</a></div>';
+ const on = function(key){return state.catalogCategory===key};
+ const chip = function(key, label, cls){return '<button type="button" class="filter '+cls+(on(key)?' active':'')+'" data-catalog-category="'+esc(key)+'" aria-pressed="'+on(key)+'"'+(CATEGORY_DESC[key]?' title="'+esc(CATEGORY_DESC[key])+'"':'')+'>'+esc(label)+'<span class="number">'+(counts.get(key)||0)+'</span></button>'};
+ // Line 1: groups + search. Line 2: the selected group's types, then the other filters.
+ const groups = '<div class="cat-seg" role="group" aria-label="모델 분류">'+chip("all","전체","")+CATEGORY_GROUPS.map(function(g){return chip("group:"+g[0], g[1], activeGroup&&activeGroup[0]===g[0]?"in-group":"")}).join("")+'</div>';
+ const types = activeGroup ? '<div class="cat-types" role="group" aria-label="'+esc(activeGroup[1])+' 세부 유형">'+activeGroup[2].map(function(c){return chip(c, CATEGORY_LABELS[c], "")}).join("")+'</div>' : '<span class="cat-hint">분류를 고르면 세부 유형이 나와요</span>';
  const regions = {all:"전체 지역",China:"중국",US:"미국",Europe:"유럽",Korea:"한국",Global:"지역 미확인"};
- return pageHeader(openCatalog ? "오픈소스 모델" : "모델 카탈로그", list.length, "결과", allModelsLink)+viewSwitch+'<section class="panel"><div class="catalog-toolbar">'+groupRow+subRow+desc+'<div class="catalog-controls"><input id="catalogSearch" type="search" value="'+esc(state.catalogQuery)+'" placeholder="모델명·제공사·기능 검색" aria-label="카탈로그 검색"><select id="catalogRegion" aria-label="지역 필터">'+Object.keys(regions).map(function(r){return '<option value="'+r+'" '+(state.catalogRegion===r?"selected":"")+'>'+regions[r]+'</option>'}).join("")+'</select><select id="catalogAccess" aria-label="공개 방식 필터"><option value="all" '+(state.catalogAccess==="all"?"selected":"")+'>전체 공개 방식</option><option value="open" '+(state.catalogAccess==="open"?"selected":"")+'>오픈소스 모델 · 오픈 웨이트 포함</option><option value="open-source-license" '+(state.catalogAccess==="open-source-license"?"selected":"")+'>OSI 오픈소스 라이선스</option><option value="open-weights" '+(state.catalogAccess==="open-weights"?"selected":"")+'>Open weights · 라이선스 별도</option><option value="api-only" '+(state.catalogAccess==="api-only"?"selected":"")+'>API 전용</option><option value="custom-license" '+(state.catalogAccess==="custom-license"?"selected":"")+'>커스텀/제품 라이선스</option></select><select id="catalogSort" aria-label="정렬"><option value="latest" '+(state.catalogSort==="latest"?"selected":"")+'>최신 공개일순</option><option value="oldest" '+(state.catalogSort==="oldest"?"selected":"")+'>오래된 순</option><option value="name" '+(state.catalogSort==="name"?"selected":"")+'>이름순</option><option value="provider" '+(state.catalogSort==="provider"?"selected":"")+'>제공사순</option></select></div></div>'+ '<div id="catalogResults">'+catalogResults(list)+'</div></section>';
+ const access = [["all","전체 공개 방식"],["open","오픈 모델 (오픈 웨이트 포함)"],["open-source-license","OSI 오픈소스 라이선스"],["open-weights","Open weights · 라이선스 별도"],["api-only","API 전용"],["custom-license","커스텀/제품 라이선스"]];
+ const sorts = [["latest","최신순"],["oldest","오래된 순"],["name","이름순"],["provider","제공사순"]];
+ const opts = function(items, value){return items.map(function(o){return '<option value="'+o[0]+'"'+(value===o[0]?' selected':'')+'>'+esc(o[1])+'</option>'}).join("")};
+ const backToAll = openCatalog ? '<a class="source-link" href="#/catalog" data-route="catalog" data-keep-filters="1">전체 모델 보기</a>' : '';
+ return pageHeader(openCatalog ? "오픈소스 모델" : "모델 카탈로그", list.length, "결과", allModelsLink||backToAll)+'<section class="panel"><div class="catalog-toolbar"><div class="cat-bar">'+groups+'<input id="catalogSearch" type="search" value="'+esc(state.catalogQuery)+'" placeholder="모델명·제공사·기능 검색" aria-label="카탈로그 검색"></div><div class="cat-bar cat-bar-2">'+types+'<div class="cat-selects"><select id="catalogRegion" aria-label="지역 필터">'+opts(Object.entries(regions), state.catalogRegion)+'</select><select id="catalogAccess" aria-label="공개 방식 필터">'+opts(access, state.catalogAccess)+'</select><select id="catalogSort" aria-label="정렬">'+opts(sorts, state.catalogSort)+'</select></div></div></div><div id="catalogResults">'+catalogResults(list)+'</div></section>';
 }
 function rows(metric){
  return BENCHMARK_ROWS.filter(function(r){return r.benchmark===metric.key}).map(function(r){return{m:modelById(r.modelId),s:r.score,r:r}}).filter(function(x){return x.m}).sort(function(a,b){if(a.r.cohort===b.r.cohort&&a.r.rankMode==="official")return a.r.officialRank-b.r.officialRank;return(metric.direction==="lower"?a.s-b.s:b.s-a.s)||a.m.name.localeCompare(b.m.name)});
