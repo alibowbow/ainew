@@ -163,7 +163,15 @@ assert.equal(get('catalogList().length'),models.length,'open filter leaks across
 // A category badge predicts the filtered total before the user changes categories.
 function verifyCatalogCounts(route, region, access, query) {
   get(`Object.assign(state, ${JSON.stringify({route,catalogRegion:region,catalogAccess:access,catalogQuery:query,catalogCategory:'all',catalogPage:1})})`);
-  const badges = [...get('catalogView()').matchAll(/data-catalog-category="([^"]+)"[^>]*>[^<]*<span class="number">(\d+)<\/span>/g)];
+  // The toolbar shows all + groups; a group's types appear once that group is chosen.
+  const read = () => [...get('catalogView()').matchAll(/data-catalog-category="([^"]+)"[^>]*>[^<]*<span class="number">(\d+)<\/span>/g)];
+  const top = read();
+  assert.equal(top.length, 1 + get('CATEGORY_GROUPS.length'));
+  const badges = [...top];
+  for (const [, key] of top.filter(([, key]) => key.startsWith('group:'))) {
+    get(`state.catalogCategory=${JSON.stringify(key)}`);
+    badges.push(...read().filter(([, k]) => !k.startsWith('group:') && k !== 'all'));
+  }
   assert.equal(badges.length, Object.keys(get('CATEGORY_LABELS')).length + 1 + get('CATEGORY_GROUPS.length'));
   for (const [, category, badge] of badges) {
     get(`state.catalogCategory=${JSON.stringify(category)}`);
@@ -657,7 +665,7 @@ assert(launchPanel.includes('low <b>42</b>'));
 assert(launchPanel.includes('max <b>52</b>'));
 assert(launchPanel.includes('aa-current-score\">53</td>'));
 assert(css.includes('.modal-head{position:sticky;top:0;'));
-assert(html.includes('atlas.css?v=20261220.4'),'stylesheet URL must invalidate old cached CSS');
+assert(html.includes('atlas.css?v=20261220.5'),'stylesheet URL must invalidate old cached CSS');
 assert(html.includes('aa-index-2026-10-01.js?v=1'),'score data URL must invalidate old cached JS');
 assert(html.includes('launches-2026-10-01.js?v=2'),'launch data URL must invalidate old cached JS');
 assert.equal((html.match(/aria-label="(?:상세|비교) 창 닫기">닫기/g)||[]).length,2);
