@@ -829,3 +829,36 @@ html[data-theme=dark]{
 .bench-domain{--bar:var(--c,var(--accent))}
 .bench-domain .bench-card{border-top:3px solid color-mix(in srgb,var(--c,var(--accent)) 70%,transparent)}
 .bench-domain-nav .filter.active[data-bench-domain]:not([data-bench-domain=all]){background:color-mix(in srgb,var(--c) 12%,var(--surface));border-color:color-mix(in srgb,var(--c) 55%,transparent);color:color-mix(in srgb,var(--c) 80%,var(--ink))}
+
+/* 2026-12-20 overview: "최근 출시" leads the page as a card strip that follows
+ * the catalog's newest-first order. */
+.overview-releases{margin:0 0 var(--space-3);padding:12px 14px 14px;border:1px solid var(--line-strong);border-radius:12px;background:linear-gradient(180deg,color-mix(in srgb,var(--accent) 7%,var(--surface)),var(--surface) 140px);box-shadow:var(--shadow-1)}
+.overview-releases-head{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.overview-releases-head h2{margin:0;font-size:1.25rem;font-weight:760}
+.release-week{display:inline-flex;align-items:center;gap:4px;min-height:24px;padding:0 9px;border-radius:999px;background:var(--accent-soft);color:var(--accent-ink);font-size:.75rem;font-weight:650;white-space:nowrap}
+.release-week b{font-weight:780}
+.overview-releases-head>a{display:flex;align-items:center;gap:5px;margin-left:auto;min-height:var(--control-height);font-size:var(--text-small);font-weight:660;white-space:nowrap}
+.overview-releases-head>a .i{width:15px;height:15px}
+.release-cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:0;padding:0;list-style:none}
+.release-cards li{display:flex;min-width:0}
+.release-card{display:flex;flex-direction:column;align-items:flex-start;gap:6px;width:100%;min-width:0;padding:12px;border:1px solid var(--line-strong);border-radius:10px;background:var(--surface);text-align:left;transition:border-color .15s var(--ease),box-shadow .15s var(--ease),transform .15s var(--ease)}
+.release-card:hover{border-color:color-mix(in srgb,var(--c,var(--accent)) 55%,transparent);box-shadow:0 8px 22px -12px color-mix(in srgb,var(--c,var(--accent)) 45%,transparent);transform:translateY(-1px)}
+.release-card-top{display:flex;align-items:center;gap:8px;width:100%;min-width:0}
+.release-card .provider-mark{width:28px;height:28px;border-radius:8px;font-size:.6875rem;border-color:color-mix(in srgb,var(--c,var(--accent)) 22%,transparent);background:color-mix(in srgb,var(--c,var(--accent)) 12%,var(--surface));color:var(--c,var(--accent-ink))}
+.release-card .release-provider{flex:1;min-width:0;overflow:hidden;color:var(--muted);font-size:.8125rem;font-weight:600;text-overflow:ellipsis;white-space:nowrap}
+.release-card time{flex:none;color:var(--muted);font-size:.75rem;font-weight:600;font-variant-numeric:tabular-nums}
+.release-card time.fresh{padding:1px 7px;border-radius:999px;background:color-mix(in srgb,var(--accent) 14%,var(--surface));color:var(--accent-ink)}
+.release-card strong{font-size:1rem;font-weight:740;line-height:1.3;overflow-wrap:anywhere}
+.release-desc{display:-webkit-box;flex:1;color:var(--muted);font-size:.8125rem;line-height:1.45;overflow:hidden;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.release-card .type{margin-top:2px}
+.overview-secondary{grid-template-columns:minmax(0,1fr)}
+.overview-secondary .overview-cadence{height:150px}
+@media (max-width:900px){.release-cards{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:600px){
+  .overview-releases{padding:10px 10px 12px}
+  .overview-releases-head{flex-wrap:wrap;row-gap:4px}
+  .overview-releases-head h2{font-size:1.125rem}
+  .release-cards{display:flex;overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x mandatory;padding-bottom:4px;scrollbar-width:thin}
+  .release-cards li{flex:0 0 min(78%,280px);scroll-snap-align:start}
+}
+@media (prefers-reduced-motion:reduce){.release-card{transition:none}.release-card:hover{transform:none}}

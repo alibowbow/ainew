@@ -9,7 +9,7 @@
 <meta name="theme-color" content="#181b1a" media="(prefers-color-scheme: dark)">
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
-<link rel="stylesheet" href="atlas.css?v=20261218.2">
+<link rel="stylesheet" href="atlas.css?v=20261220.1">
 </head>
 <body>
 <a class="skip" href="#content">본문으로 건너뛰기</a>
@@ -210,14 +210,25 @@ function card(m){
 function pager(page,pages,scope){return pages<=1?"":'<nav class="pager" aria-label="페이지 이동"><button type="button" data-page="'+scope+':'+(page-1)+'" '+(page<=1?"disabled":"")+'>이전</button><span>'+page+' / '+pages+'</span><button type="button" data-page="'+scope+':'+(page+1)+'" '+(page>=pages?"disabled":"")+'>다음</button></nav>'}
 function take(list,page,size,scope){var pages=Math.max(1,Math.ceil(list.length/size));page=Math.min(Math.max(1,page),pages);return{items:list.slice((page-1)*size,page*size),pager:pager(page,pages,scope)}}
 function shortDate(iso){return String(iso||"").slice(5).replace("-",".")}
+// Newest public release first; the catalog's default sort and the overview share it.
+function byLatest(a,b){return String(b.date||"").localeCompare(String(a.date||""))||a.name.localeCompare(b.name)}
+function kstToday(){return new Date(Date.now()+9*36e5).toISOString().slice(0,10)}
+function daysBetween(from,to){return Math.round((Date.parse(to)-Date.parse(from))/864e5)}
+function releaseAge(iso,today){const d=daysBetween(iso,today);return d<=0?"오늘":d===1?"어제":d<7?d+"일 전":shortDate(iso)}
 function intelligenceBar(score){
  return `<span class="index-bar" aria-hidden="true"><i style="--score-width:${Math.min(score,100)}%"></i></span>`;
 }
 function overview(){
- const today=String(UPDATED_AT).slice(0,10);
- const latest=MODELS.filter(model=>model.date&&model.date<=today).slice(0,6);
+ // The overview follows the catalog: newest dated releases first, never a
+ // hand-kept list or array order. Release dates after today (KST) wait.
+ const stamp=String(UPDATED_AT).slice(0,10);
+ const today=[stamp,kstToday()].sort().pop();
+ const released=MODELS.filter(model=>model.date&&model.date<=today).sort(byLatest);
+ const latest=released.slice(0,8);
+ const dataDate=[stamp,latest[0]?.date||stamp].sort().pop();
+ const weekCount=released.filter(model=>daysBetween(model.date,today)<7).length;
  const openCount=MODELS.filter(isOpenModel).length;
- const dateLabel=formatDate(today);
+ const dateLabel=formatDate(dataDate);
  const links=[
   ["catalog","카탈로그","grid",`${MODELS.length}개 모델`],
   ["opensource","오픈 모델","unlock",`${openCount}개 공개 가중치 모델`],
@@ -237,7 +248,7 @@ function overview(){
  const counts=months.map(month=>releasesByMonth.get(month)||0);
  const peak=Math.max(1,...counts);
  return `<header class="overview-head">
-  <div class="overview-title"><h1>모델 개요</h1><time datetime="${today}">업데이트 ${dateLabel} KST</time></div>
+  <div class="overview-title"><h1>모델 개요</h1><time datetime="${dataDate}">업데이트 ${dateLabel} KST</time></div>
   <form id="heroSearchForm" class="overview-search" role="search" aria-label="모델 카탈로그 검색">
    ${icon("search")}<input id="heroSearch" type="search" autocomplete="off" placeholder="모델명, 제공사, 기능 검색" aria-label="모델명, 제공사, 기능으로 검색">
    <button type="submit">검색</button>
@@ -248,20 +259,26 @@ function overview(){
    <div><dt>평가 점수</dt><dd>${BENCHMARK_ROWS.length}</dd></div>
   </dl>
  </header>
+ <section class="overview-releases" aria-labelledby="overview-releases">
+  <div class="overview-releases-head"><h2 id="overview-releases">최근 출시</h2><span class="release-week">최근 7일 신규 <b>${weekCount}</b>개</span><a href="#/catalog" data-route="catalog">카탈로그 전체 ${icon("arrow")}</a></div>
+  <ul class="release-cards">${latest.map(model=>`<li><button class="release-card" type="button" data-model="${esc(model.id)}" data-cat="${esc(model.category)}">
+   <span class="release-card-top">${providerMark(model.provider)}<span class="release-provider">${esc(model.provider)}</span><time datetime="${esc(model.date)}" title="${esc(model.date)}"${daysBetween(model.date,today)<3?' class="fresh"':""}>${esc(releaseAge(model.date,today))}</time></span>
+   <strong>${esc(model.name)}</strong>
+   <span class="release-desc">${esc(model.highlight||"")}</span>
+   ${type(model.category)}
+  </button></li>`).join("")}</ul>
+ </section>
  ${finderOverview()}
  <div class="overview-grid">
-  <section class="overview-panel" aria-labelledby="overview-releases">
-   <div class="overview-panel-head"><h2 id="overview-releases">최근 출시</h2><a href="#/catalog" data-route="catalog">카탈로그 ${icon("arrow")}</a></div>
-   <ul class="overview-list">${latest.map(model=>`<li><button class="release-row" type="button" data-model="${esc(model.id)}">
-    <strong>${esc(model.name)}</strong><span class="release-provider">${esc(model.provider)}</span>
-    <time datetime="${esc(model.date)}">${esc(shortDate(model.date))}</time>
-   </button></li>`).join("")}</ul>
-  </section>
   <section class="overview-panel" aria-labelledby="overview-index">
    <div class="overview-panel-head"><h2 id="overview-index">Intelligence Index</h2><a href="#/benchmarks" data-route="benchmarks" data-aa-latest="1">순위 ${icon("arrow")}</a></div>
    <ol class="overview-list">${AA_CURRENT.models.slice(0,6).map(([id,name,variant,score],i)=>`<li><button class="overview-index-row" type="button" data-model="${esc(id)}">
     <span class="index-position">${i+1}</span><strong>${esc(name)}</strong>${intelligenceBar(score)}<span class="index-value">${score}</span>
    </button></li>`).join("")}</ol>
+  </section>
+  <section class="overview-panel" aria-labelledby="overview-categories">
+   <div class="overview-panel-head"><h2 id="overview-categories">분야별 탐색</h2><a href="#/history" data-route="history">AI 역사 ${icon("arrow")}</a></div>
+   <div class="overview-categories">${Object.entries(CATEGORY_LABELS).map(([category,label])=>`<button type="button" data-route="catalog" data-category="${category}">${icon(CAT_ICONS[category])}<span>${esc(label)}</span><b>${cCount(category)}</b></button>`).join("")}</div>
   </section>
  </div>
  <nav class="overview-links" aria-label="모델 탐색">${links.map(([route,label,mark,detail])=>`<a href="#/${route}" data-route="${route}"${route==="benchmarks"?' data-bench-home="1"':""}>${icon(mark)}<span><strong>${label}</strong><small>${detail}</small></span>${icon("arrow")}</a>`).join("")}</nav>
@@ -271,10 +288,6 @@ function overview(){
    <div class="overview-cadence" role="img" aria-label="${esc(months.map((month,i)=>month+" "+counts[i]+"개").join(", "))}">
     ${months.map((month,i)=>`<div class="cadence-month${i===11?" current":""}" aria-hidden="true"><span>${counts[i]}</span><i style="--month-height:${counts[i]/peak}"></i><small>${Number(month.slice(5))}월</small></div>`).join("")}
    </div>
-  </section>
-  <section class="overview-panel" aria-labelledby="overview-categories">
-   <div class="overview-panel-head"><h2 id="overview-categories">분야별 탐색</h2><a href="#/history" data-route="history">AI 역사 ${icon("arrow")}</a></div>
-   <div class="overview-categories">${Object.entries(CATEGORY_LABELS).map(([category,label])=>`<button type="button" data-route="catalog" data-category="${category}">${icon(CAT_ICONS[category])}<span>${esc(label)}</span><b>${cCount(category)}</b></button>`).join("")}</div>
   </section>
  </div>`;
 }
@@ -310,7 +323,7 @@ function catalogScope(){
 }
 function catalogList(scope = catalogScope()){
  const list = scope.filter(model => state.catalogCategory === "all" || model.category === state.catalogCategory);
- if(state.catalogSort==="oldest")list.sort(function(a,b){return a.date.localeCompare(b.date)});else if(state.catalogSort==="name")list.sort(function(a,b){return a.name.localeCompare(b.name)});else if(state.catalogSort==="provider")list.sort(function(a,b){return a.provider.localeCompare(b.provider)||b.date.localeCompare(a.date)});else list.sort(function(a,b){return b.date.localeCompare(a.date)||a.name.localeCompare(b.name)});
+ if(state.catalogSort==="oldest")list.sort(function(a,b){return a.date.localeCompare(b.date)});else if(state.catalogSort==="name")list.sort(function(a,b){return a.name.localeCompare(b.name)});else if(state.catalogSort==="provider")list.sort(function(a,b){return a.provider.localeCompare(b.provider)||b.date.localeCompare(a.date)});else list.sort(byLatest);
  return list;
 }
 function catalogData(){

@@ -611,7 +611,7 @@ assert(launchPanel.includes('low <b>42</b>'));
 assert(launchPanel.includes('max <b>52</b>'));
 assert(launchPanel.includes('aa-current-score\">53</td>'));
 assert(css.includes('.modal-head{position:sticky;top:0;'));
-assert(html.includes('atlas.css?v=20261218.2'),'stylesheet URL must invalidate old cached CSS');
+assert(html.includes('atlas.css?v=20261220.1'),'stylesheet URL must invalidate old cached CSS');
 assert(html.includes('aa-index-2026-10-01.js?v=1'),'score data URL must invalidate old cached JS');
 assert(html.includes('launches-2026-10-01.js?v=2'),'launch data URL must invalidate old cached JS');
 assert.equal((html.match(/aria-label="(?:상세|비교) 창 닫기">닫기/g)||[]).length,2);
@@ -1106,6 +1106,17 @@ assert(!currentIndex.includes('aa-current-table'),'current table must not use ar
 assert(!currentIndex.includes('GPT-6.2 Astra'),'AA lists GPT-6.2 Astra as deprecated on 2026-12-17');
 assert(currentIndex.indexOf('Gemini 4 Neon')<currentIndex.indexOf('Gemini 4 Carbon'));
 assert(get('overview()').includes('<h1>모델 개요</h1>'));
+// The overview's 최근 출시 strip follows the catalog's newest-first order, so a
+// new catalog entry shows up there without touching the overview code.
+{
+  const overviewHtml=get('overview()');
+  const shown=[...overviewHtml.matchAll(/class="release-card" type="button" data-model="([^"]+)"/g)].map(m=>m[1]);
+  const cutoff=[String(get('UPDATED_AT')).slice(0,10),get('kstToday()')].sort().pop();
+  const expected=models.filter(m=>m.date&&m.date<=cutoff).sort((a,b)=>b.date.localeCompare(a.date)||a.name.localeCompare(b.name)).slice(0,8).map(m=>m.id);
+  assert.equal(JSON.stringify(shown),JSON.stringify([...expected]),'overview releases must be the newest catalog entries');
+  get('state.catalogCategory="all";state.catalogRegion="all";state.catalogAccess="all";state.catalogQuery="";state.catalogSort="latest"');
+  assert.equal(JSON.stringify(get('catalogList().slice(0,8).map(m=>m.id)')),JSON.stringify(shown),'overview and catalog agree on the newest releases');
+}
 assert(get('overview()').includes('data-model="gemini-4-neon"'));
 const november19Before=JSON.stringify({models,rows,snapshots:get('BENCHMARK_SNAPSHOTS')});
 get('applyNeon20261119(MODELS,BENCHMARK_ROWS,BENCHMARK_SNAPSHOTS)');
