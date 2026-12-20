@@ -9,7 +9,7 @@
 <meta name="theme-color" content="#181b1a" media="(prefers-color-scheme: dark)">
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
-<link rel="stylesheet" href="atlas.css?v=20261220.1">
+<link rel="stylesheet" href="atlas.css?v=20261220.2">
 </head>
 <body>
 <a class="skip" href="#content">본문으로 건너뛰기</a>
@@ -60,6 +60,7 @@
 <script src="source-review-2026-12-18.js?v=2"></script>
 <script src="aa-reasoning-2026-12-19.js?v=1"></script>
 <script src="weekly-2026-12-19.js?v=2"></script>
+<script src="pricing-2026-12-20.js?v=1"></script>
 <script src="model-finder.js?v=7"></script>
 <script src="bench-hub.js?v=4"></script>
 <script>
@@ -142,6 +143,8 @@ HISTORY.splice(HISTORY.findLastIndex(h=>/^\d{4}\.\d{2}\.\d{2}$/.test(h.date)&&h.
 });
 // Resolve aliases and rebuild the Titanium cohort after loading all benchmark packs.
 applySourceReview20261218(MODELS, METRICS, BENCHMARK_ROWS, BENCHMARK_SNAPSHOTS);
+// Fill missing prices (reference / cheapest host) and tidy price statuses, checked 2026-12-20 KST.
+applyPricing20261220(MODELS);
 // Artificial Analysis public LLM leaderboard, checked 2026-11-13 KST; score order and configurations preserved.
 const AA_LATEST_20261113=[["Claude Fable 5.2 (max)",65],["Claude Fable 5.2 (xhigh)",62],["Claude Fable 5.2 (high)",62],["Gemini 4 Carbon (high)",60],["Claude Opus 5.5 (max)",59],["Gemini 4 Carbon (medium)",58],["Claude Opus 5.5 (xhigh)",57],["GPT-6 Astra (max)",57],["Claude Fable 5.2 (medium)",56],["GPT-6 Astra (xhigh)",55],["GPT-6 Astra (high)",55],["GPT-6.1 Sol (max)",55],["Claude Sonnet 5.5 (max)",55],["Gemini 4 Carbon (low)",54],["Claude Fable 5.2 (low)",54],["Gemini 4 Hydrogen (xhigh)",54],["GPT-6.1 Sol (xhigh)",52],["Claude Opus 5.5 (high)",52],["GPT-6 Astra (medium)",52],["GPT-6.1 Terra (max)",51],["Gemini 4 Hydrogen (high)",51],["Gemini 4 Argon (high)",50],["GPT-6.1 Sol (high)",50],["Muse Wonder Full (max)",50],["Claude Sonnet 5.5 (xhigh)",50],["Claude Opus 5.5 (medium)",48],["Kimi K3.1 Pro",46],["GPT-6.1 Sol (medium)",46],["GPT-6.1 Terra (xhigh)",45],["Muse Wonder (max)",44],["GPT-6 Astra (low)",43],["GPT-6.1 Terra (high)",42],["Claude Sonnet 5.5 (high)",42],["Gemini 4 Hydrogen (medium)",41],["Muse Wonder (high)",41],["GPT-6.1 Terra (medium)",38],["Claude Haiku 5.5 (max)",36],["Muse Ember (max)",36],["Grok 4.7 (xhigh)",35],["Grok 4.7 (high)",35],["GPT-6.1 Sol (low)",35],["Claude Opus 5.5 (low)",35],["Claude Haiku 5.5 (xhigh)",35],["Tencent Hy4",35],["Muse Ember (xhigh)",34],["Qwen3.8 Max (0902)",34],["DeepSeek V4.1 Flash 1017 (max)",33],["GLM-5.3 (max)",32],["Grok 4.7 (low)",31],["Gemini 3.8 Flash (high)",31],["Claude Sonnet 5.5 (medium)",31],["Inkling 2 Small",31],["GPT-6.1 Terra (non-reasoning)",31],["Gemini 3.8 Flash (medium)",30],["MiMo-V2.6-Pro",30],["Claude Haiku 5.5 (high)",30],["Ling 3.1 Flash 1019",30],["GPT-6.1 Terra (low)",29],["MiniMax-M3.1-Flash",29],["DeepSeek V4.1 Flash 1017 (high)",29],["Qwen3.8-Flash-Next",29],["Step 5 Preview",29],["GPT-6 Luna (max)",28],["GLM-5.3-Flash",28],["Gemini 4 Hydrogen (low)",27],["MiMo-V2.6-Flash",27],["Mistral Large 4 (high)",26],["Claude Sonnet 5.5 (low)",26],["Muse Spark Open (xhigh)",25],["Claude Haiku 5.5 (medium)",25],["Agnes 2.5 Pro Theta",24],["GPT-6 Luna (xhigh)",23],["Mistral Large 4 (medium)",23],["GLM-5.3 (low)",23],["DeepSeek V4 Pro 0813 (max)",23],["Gemini 3.8 Flash (low)",23],["GPT-6 Luna (high)",21],["Nanbeige4.3-33B",20],["Qwen3.8 27B (xhigh)",20],["JT-4.1 Flash 236B A21B",19],["MiniMax-M3",19],["Claude Haiku 5.5 (low)",19],["DeepSeek V4.1 Flash 1017 (non-reasoning)",19],["GPT-6 Luna (medium)",18],["K2 Horizon 375B A23B",18],["Beam 1.0",18],["Qwen3.8 27B (medium)",17],["Qwen3.8 27B (low)",16],["Solar Pro 4",14],["Apodex 1.1",14],["Nemotron 3.5 Super VL",14],["Inkling Small",13],["DeepSeek V4 Pro 0813 (non-reasoning)",13],["Inkling (xhigh)",12],["Nemotron 3 Ultra",12],["Gemini 3.5 Flash-Lite",12],["Qwen3.8 27B (non-reasoning)",10],["GPT-6 Luna (low)",10],["GPT-6 Luna (non-reasoning)",9],["K-EXAONE 2.0",8],["Muse Glimmer (high)",6],["Command A+",6],["Nemotron 3.5 Lightning",6],["Granite 4.2 8B",5],["Granite 4.2 3B",5],["Mistral Medium 3.5",5],["Gemma 4 31B",4],["Mistral Small 4",4],["gpt-oss-120b (high)",4],["North Mini Code",3],["Nemotron 3 Nano 4B",2]];
 const theme=storage.get("atlas.theme",null)||(window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");
@@ -191,21 +194,34 @@ function nav(){
  var tabs=$("#routeTabs"),on=$("#routeTabs .active");if(on&&tabs.scrollWidth>tabs.clientWidth+1)tabs.scrollLeft=on.offsetLeft-(tabs.clientWidth-on.offsetWidth)/2;
 }
 function priceAmount(p,n){return p.currency==="CREDITS"?String(n)+" 크레딧":(p.currency==="CNY"?"¥":"$")+String(n)}
+function priceRates(p){return p.rates.slice(0,2).map(function(r){return r.label+" "+priceAmount(p,r.amount)}).join(" · ")+" / "+p.unit}
 function apiPriceSummary(m){
  var p=m.apiPricing;
  if(!p)return "요금 정보 미확인";
- if(p.status!=="verified")return p.status==="provider-dependent"?"호스팅별 요금 상이":p.status==="no-public-rate"?"공개 API 요금 미확인":"공식 요금 미확인";
- return p.rates.slice(0,2).map(function(r){return r.label+" "+priceAmount(p,r.amount)}).join(" · ")+" / "+p.unit;
+ if(p.status==="verified"||p.status==="reference")return priceRates(p);
+ if(p.status==="provider-dependent"&&p.hostedFrom)return "호스팅 최저 "+priceRates(p.hostedFrom);
+ return p.status==="provider-dependent"?"호스팅별 요금 상이":p.status==="no-public-rate"?"공개 API 요금 없음":"공식 요금 미확인";
+}
+// Card price box: official rates, reference rates (labelled) or the cheapest host of an open model.
+function cardPrice(m){
+ var p=m.apiPricing;if(!p)return "";
+ var label=p.status==="verified"?"API 요금":p.status==="reference"?"참고 요금 · "+(p.basis==="artificial-analysis"?"Artificial Analysis":"OpenRouter"):p.hostedFrom?"호스팅 최저가 · OpenRouter":"";
+ return label?'<span class="model-price'+(p.status==="verified"?"":" model-price-ref")+'"><b>'+esc(label)+'</b> '+esc(p.status==="provider-dependent"?priceRates(p.hostedFrom):priceRates(p))+'</span>':"";
 }
 function apiPriceDetails(m){
  var p=m.apiPricing;
  if(!p)return "";
- return '<div class="modal-section pricing-section"><h3>API 요금</h3>'+(p.status==="verified"?'<p class="price-context">'+esc({USD:"USD",CNY:"CNY",CREDITS:"크레딧"}[p.currency])+" · "+esc(p.tier)+" · "+esc(p.unit)+'</p><div class="pricing-rates">'+p.rates.map(function(r){return '<div><span>'+esc(r.label)+'</span><strong>'+esc(priceAmount(p,r.amount))+'</strong></div>'}).join("")+'</div>':'<p class="price-context">'+esc(apiPriceSummary(m))+'</p>')+'<p class="bench-note">'+esc(p.note)+'</p>'+(p.status==="verified"?'<p class="price-context">확인일 '+esc(p.checkedAt)+' · <a class="source-link" href="'+esc(p.source)+'" target="_blank" rel="noopener noreferrer">공식 요금표 ↗</a></p>':'<p class="price-context">상태 확인일 '+esc(p.checkedAt)+'</p>')+'</div>';
+ var shown=p.status==="verified"||p.status==="reference"?p:p.hostedFrom||null;
+ var title=p.status==="reference"?"API 요금 · 참고":p.hostedFrom?"API 요금 · 호스팅 최저가":"API 요금";
+ var grid=shown?'<p class="price-context">'+esc({USD:"USD",CNY:"CNY",CREDITS:"크레딧"}[shown.currency])+" · "+esc(shown.tier||(p.hostedFrom?p.hostedFrom.provider+" 외 "+Math.max(0,p.hostedFrom.hosts-1)+"곳":""))+" · "+esc(shown.unit)+'</p><div class="pricing-rates">'+shown.rates.map(function(r){return '<div><span>'+esc(r.label)+'</span><strong>'+esc(priceAmount(shown,r.amount))+'</strong></div>'}).join("")+'</div>':'<p class="price-context">'+esc(apiPriceSummary(m))+'</p>';
+ var link=p.status==="verified"?"공식 요금표 ↗":p.status==="reference"?(p.basis==="artificial-analysis"?"Artificial Analysis ↗":"OpenRouter ↗"):"OpenRouter 호스팅 목록 ↗";
+ var foot=shown?'<p class="price-context">확인일 '+esc(shown.checkedAt||p.checkedAt)+' · <a class="source-link" href="'+esc(shown.source||p.source)+'" target="_blank" rel="noopener noreferrer">'+link+'</a></p>':'<p class="price-context">상태 확인일 '+esc(p.checkedAt)+'</p>';
+ return '<div class="modal-section pricing-section"><h3>'+title+'</h3>'+grid+'<p class="bench-note">'+esc(p.note)+'</p>'+foot+'</div>';
 }
 function providerMark(name){return '<span class="provider-mark" aria-hidden="true">'+esc(String(name||"").slice(0,2).toUpperCase())+'</span>'}
 function card(m){
  var pinned=state.pins.indexOf(m.id)>-1;
- return '<article class="model-card" data-cat="'+esc(m.category)+'"><button type="button" class="model-main" data-model="'+esc(m.id)+'" aria-label="'+esc(m.name)+' 상세 보기"><span class="card-topline">'+providerMark(m.provider)+'<span><span class="model-provider">'+esc(m.provider)+'</span><span class="model-date">'+esc(formatDate(m.date))+'</span></span></span><span class="model-name">'+esc(m.name)+'</span><span class="model-desc">'+esc(m.highlight)+'</span>'+(m.apiPricing&&m.apiPricing.status==="verified"?'<span class="model-price"><b>API 요금</b> '+esc(apiPriceSummary(m))+'</span>':'')+'<span class="card-tags">'+type(m.category)+accessKindBadge(m)+'</span></button><button type="button" class="pin '+(pinned?"active":"")+'" data-pin="'+esc(m.id)+'" aria-pressed="'+pinned+'" aria-label="'+esc(m.name)+' 비교 '+(pinned?"제거":"고정")+'">'+icon(pinned?"check":"plus")+'</button></article>';
+ return '<article class="model-card" data-cat="'+esc(m.category)+'"><button type="button" class="model-main" data-model="'+esc(m.id)+'" aria-label="'+esc(m.name)+' 상세 보기"><span class="card-topline">'+providerMark(m.provider)+'<span><span class="model-provider">'+esc(m.provider)+'</span><span class="model-date">'+esc(formatDate(m.date))+'</span></span></span><span class="model-name">'+esc(m.name)+'</span><span class="model-desc">'+esc(m.highlight)+'</span>'+cardPrice(m)+'<span class="card-tags">'+type(m.category)+accessKindBadge(m)+'</span></button><button type="button" class="pin '+(pinned?"active":"")+'" data-pin="'+esc(m.id)+'" aria-pressed="'+pinned+'" aria-label="'+esc(m.name)+' 비교 '+(pinned?"제거":"고정")+'">'+icon(pinned?"check":"plus")+'</button></article>';
 }
 function pager(page,pages,scope){return pages<=1?"":'<nav class="pager" aria-label="페이지 이동"><button type="button" data-page="'+scope+':'+(page-1)+'" '+(page<=1?"disabled":"")+'>이전</button><span>'+page+' / '+pages+'</span><button type="button" data-page="'+scope+':'+(page+1)+'" '+(page>=pages?"disabled":"")+'>다음</button></nav>'}
 function take(list,page,size,scope){var pages=Math.max(1,Math.ceil(list.length/size));page=Math.min(Math.max(1,page),pages);return{items:list.slice((page-1)*size,page*size),pager:pager(page,pages,scope)}}

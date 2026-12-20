@@ -17,7 +17,7 @@ for (const [, attributes, content] of scripts) {
 // 2026-12-17: weekly review, dated leaderboard packs and the rebuilt AA overview list.
 // 2026-12-18: weekly review, AA boards that changed since 12-17 and the full Decision Index.
 const CURRENT_PACKS=['applyWeekly20261217','applyAaEvals20261217','applyAaMedia20261217','applyLeaderboards20261217','applyRoboticsBench20261217','applyAaCurrent20261217',
-  'applyWeekly20261218','applyAaUpdate20261218','applyCurrent20261218','applyAaReasoning20261219','applyWeekly20261219','applySourceReview20261218']
+  'applyWeekly20261218','applyAaUpdate20261218','applyCurrent20261218','applyAaReasoning20261219','applyWeekly20261219','applySourceReview20261218','applyPricing20261220']
   .map(name=>name+'(MODELS,METRICS,BENCHMARK_ROWS,BENCHMARK_SNAPSHOTS)');
 // Dated packs hold ~10k rows. Historical replays below scan BENCHMARK_ROWS linearly, so the
 // 2026-12-17/18 rows are lifted out before a replay and written back by CURRENT_PACKS afterwards.
@@ -458,21 +458,38 @@ get('state.route="catalog"');
 assert.equal(get('catalogList().length'),models.length,'weekly open filter leaks into catalogue');
 console.log('September 28 launches, lineage, prices, benchmark metadata and filter isolation: pass');
 
-const priceStatuses=new Set(['verified','provider-dependent','no-public-rate','unverified']);
+const priceStatuses=new Set(['verified','reference','provider-dependent','no-public-rate','unverified']);
 const firstPartyHosts=new Set(['openai.com','developers.openai.com','developers.cloudflare.com','platform.claude.com','ai.google.dev','cloud.google.com','api-docs.deepseek.com','docs.x.ai','docs.meshy.ai','docs.z.ai','docs.mistral.ai','platform.minimaxi.com','www.upstage.ai','help.aliyun.com','ideogram.ai','particle.ai','fal.ai','blog.google','www.inceptionlabs.ai','microsoft.ai','learn.microsoft.com','dev.meta.ai','research.meta.ai','www.anthropic.com','www.minimax.io','platform.kimi.ai','huggingface.co','www.liquid.ai','tinker-docs.thinkingmachines.ai','docs.aws.amazon.com','docs.qwencloud.com','platform.stepfun.ai','platform.minimax.io','kling.ai','fish.audio','bfl.ai','openrouter.ai','gr.inc']);
 for(const m of models){
   const p=m.apiPricing;
   assert(p&&priceStatuses.has(p.status), 'missing price status: '+m.id);
-  assert(['2026-09-24','2026-09-27','2026-09-28','2026-09-29','2026-10-01','2026-10-05','2026-10-12','2026-10-19','2026-10-23','2026-10-26','2026-10-31','2026-11-02','2026-11-09','2026-11-13','2026-11-16','2026-11-18','2026-11-19','2026-11-23','2026-11-30','2026-12-04','2026-12-07','2026-12-09','2026-12-14','2026-12-15','2026-12-17','2026-12-18','2026-12-19'].includes(p.checkedAt),'unexpected price check date: '+m.id);
+  assert(['2026-09-24','2026-09-27','2026-09-28','2026-09-29','2026-10-01','2026-10-05','2026-10-12','2026-10-19','2026-10-23','2026-10-26','2026-10-31','2026-11-02','2026-11-09','2026-11-13','2026-11-16','2026-11-18','2026-11-19','2026-11-23','2026-11-30','2026-12-04','2026-12-07','2026-12-09','2026-12-14','2026-12-15','2026-12-17','2026-12-18','2026-12-19','2026-12-20'].includes(p.checkedAt),'unexpected price check date: '+m.id);
   if(p.status==='verified'){
     assert(firstPartyHosts.has(new URL(p.source).hostname),'unofficial price source: '+m.id);
     assert(['USD','CNY','CREDITS'].includes(p.currency) && p.unit && p.rates.length,'incomplete price: '+m.id);
     assert(p.rates.every(r=>r.label && Number.isFinite(r.amount) && r.amount>=0)&&(p.rates.some(r=>r.amount>0)||m.decision?.free===true),'invalid price: '+m.id);
+  } else if(p.status==='reference'){
+    // Reference prices are labelled with where they came from and never pass as official.
+    assert({'openrouter-first-party':'openrouter.ai','artificial-analysis':'artificialanalysis.ai'}[p.basis]===new URL(p.source).hostname,'reference price needs its source: '+m.id);
+    assert(p.currency==='USD'&&p.unit&&p.rates.length&&p.rates.every(r=>r.label&&Number.isFinite(r.amount)&&r.amount>=0)&&p.rates.some(r=>r.amount>0)&&p.note,'invalid reference price: '+m.id);
   } else {
     assert(!p.rates && p.note,'unknown price must not invent rates: '+m.id);
+    if(p.hostedFrom){
+      assert(p.status==='provider-dependent'&&new URL(p.hostedFrom.source).hostname==='openrouter.ai'&&p.hostedFrom.rates.length&&p.hostedFrom.rates.every(r=>Number.isFinite(r.amount)&&r.amount>0),'invalid hosting price: '+m.id);
+    }
   }
 }
 assert(models.filter(m=>m.apiPricing.status==='verified').length>=50);
+// 2026-12-20 pricing pack: reference prices, cheapest hosts and status clean-up.
+assert.equal(get('modelById("muse-spark-1-3").apiPricing.status'),'reference');
+assert.equal(get('modelById("muse-spark-1-3").apiPricing.rates[1].amount'),4.25);
+assert.equal(get('modelById("gpt-5").apiPricing.basis'),'artificial-analysis');
+assert.equal(get('modelById("gemma-4-31b").apiPricing.hostedFrom.rates[0].amount'),0.1);
+assert(get('apiPriceSummary(modelById("gemma-4-31b"))').startsWith('호스팅 최저 입력 $0.1'));
+assert(get('card(modelById("muse-spark-1-3"))').includes('참고 요금 · OpenRouter'));
+assert(get('apiPriceDetails(modelById("gpt-5"))').includes('Artificial Analysis ↗'));
+assert(!models.some(m=>m.apiPricing.status==='unverified'&&['open-weights','open-source-license'].includes(m.accessType)),'open-weight models are provider-dependent, not unverified');
+assert(!models.some(m=>m.apiPricing.status==='unverified'&&(m.accessType==='research-only'||m.category==='robotics')),'research and robotics models without an API are no-public-rate');
 assert.equal(get('modelById("gemini-3-8-flash-tts").apiPricing.rates[1].amount'),9);
 assert.equal(get('modelById("gemini-3-8-flash-lite-tts").apiPricing.rates[1].amount'),6);
 assert.equal(get('modelById("gpt-6-sol").apiPricing.rates[0].amount'),2);
@@ -611,7 +628,7 @@ assert(launchPanel.includes('low <b>42</b>'));
 assert(launchPanel.includes('max <b>52</b>'));
 assert(launchPanel.includes('aa-current-score\">53</td>'));
 assert(css.includes('.modal-head{position:sticky;top:0;'));
-assert(html.includes('atlas.css?v=20261220.1'),'stylesheet URL must invalidate old cached CSS');
+assert(html.includes('atlas.css?v=20261220.2'),'stylesheet URL must invalidate old cached CSS');
 assert(html.includes('aa-index-2026-10-01.js?v=1'),'score data URL must invalidate old cached JS');
 assert(html.includes('launches-2026-10-01.js?v=2'),'launch data URL must invalidate old cached JS');
 assert.equal((html.match(/aria-label="(?:상세|비교) 창 닫기">닫기/g)||[]).length,2);
@@ -861,7 +878,7 @@ assert(get('card(modelById("gpt-6-1-terra")).includes("입력 $1 · 출력 $5")'
 assert.equal(carbon.previewDate,'2026-10-28');assert.equal(carbon.releaseDate,'2026-11-10');assert.equal(carbon.apiDate,'2026-11-10');
 assert.equal(carbon.apiPricing.status,'verified');
 assert.equal(genie4.category,'world');assert.equal(genie4.releaseDate,null);assert.equal(genie4.previewDate,'2026-10-27');
-assert.equal(ml4.weightsDate,'2026-10-29');assert.equal(ml4.accessType,'open-weights');assert.equal(ml4.apiPricing.status,'unverified');
+assert.equal(ml4.weightsDate,'2026-10-29');assert.equal(ml4.accessType,'open-weights');assert(['unverified','reference'].includes(ml4.apiPricing.status)); // official rate still unconfirmed; 2026-12-20 adds a labelled reference price
 assert.equal(get('isOpenModel(modelById("mistral-large-4"))'),true);
 assert.equal(models.find(m=>m.id==='mistral-large-4-preview').current,false);
 assert.equal(get('isOpenModel(modelById("mistral-large-4-preview"))'),false);
