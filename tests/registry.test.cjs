@@ -665,7 +665,7 @@ assert(launchPanel.includes('low <b>42</b>'));
 assert(launchPanel.includes('max <b>52</b>'));
 assert(launchPanel.includes('aa-current-score\">53</td>'));
 assert(css.includes('.modal-head{position:sticky;top:0;'));
-assert(html.includes('atlas.css?v=20261221.2'),'stylesheet URL must invalidate old cached CSS');
+assert(html.includes('atlas.css?v=20261221.3'),'stylesheet URL must invalidate old cached CSS');
 assert(html.includes('aa-index-2026-10-01.js?v=1'),'score data URL must invalidate old cached JS');
 assert(html.includes('launches-2026-10-01.js?v=2'),'launch data URL must invalidate old cached JS');
 assert.equal((html.match(/aria-label="(?:상세|비교) 창 닫기">닫기/g)||[]).length,2);
@@ -1378,7 +1378,6 @@ const catalogCategoryButton = {
     return catalogBadge;
   },
 };
-const historyMapNode = {innerHTML:''};
 const historyTabBadge = {textContent:''};
 const historyPeriodTab = {
   dataset:{historyPeriod:'all'},
@@ -1388,7 +1387,7 @@ const historyPeriodTab = {
   },
 };
 const searchNodes = new Map([
-  ['#historyCount',historyCountNode], ['#historyResults',historyResultsNode], ['#historyMap',historyMapNode],
+  ['#historyCount',historyCountNode], ['#historyResults',historyResultsNode],
   ['#content .banner-count',catalogCountNode], ['#catalogResults',catalogResultsNode],
 ]);
 let pendingSearch;
@@ -1432,9 +1431,8 @@ historyInput.value = '딥러닝';
 searchHandlers.get('compositionend')({target:historyInput});
 pendingSearch();
 assert.equal(get('state.historyQuery'), '딥러닝');
-assert.equal(historyCountNode.textContent, get('historyList().length')+' 사건');
-assert(historyResultsNode.innerHTML.includes('history-event'));
-assert(historyMapNode.innerHTML.includes('rb-thread'), 'the era ribbon follows the search');
+assert.equal(historyCountNode.textContent, get('historyList().length')+'개 사건');
+assert(historyResultsNode.innerHTML.includes('hx-row'));
 assert.equal(Number(historyTabBadge.textContent), get('historyList().length'), 'era tab counts follow the search');
 
 const resultsBeforeNavigation = historyResultsNode.innerHTML;
@@ -1649,14 +1647,16 @@ console.log('December 18 packs, decision board and new records: pass');
     const list=get('historyList()'), html=get('historyView()');
     assert(list.length>0,key);
     total+=list.length;
-    assert.equal((html.match(/class="history-event"/g)||[]).length,list.length,key+' shows every event without paging');
+    assert.equal((html.match(/class="hx-row"/g)||[]).length,list.length,key+' shows every event without paging');
     assert(html.includes(`data-history-period="${key}" aria-pressed="true"`),key+' tab is pressed');
   }
   assert.equal(total,history.length,'periods cover every event exactly once');
   get('state.historyPeriod="all"');
   const all=get('historyView()');
-  assert.equal((all.match(/class="history-event"/g)||[]).length,history.length);
-  assert(all.includes('hist-tabs')&&all.includes('rb-thread')&&all.includes('hist-era-head'));
+  assert.equal((all.match(/class="hx-row"/g)||[]).length,history.length);
+  assert(all.includes('hx-seg')&&all.includes('hx-era-head')&&all.includes('hx-fields'));
+  // 2026-12-21 redesign: no bead ribbon and no field icons beside the dates.
+  assert(!all.includes('class="rb')&&!all.includes('h-glyph')&&!all.includes('history-node'),'history list stays free of the ribbon and glyphs');
   assert(!all.includes('data-page="history:'),'history no longer pages');
   get('state.historyEra="reasoning"');
   assert(get('historyList()').every(e=>e.era==='reasoning'));
