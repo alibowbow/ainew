@@ -131,16 +131,17 @@ function historyDetailView(id){
     + '<nav class="hd-pager" aria-label="이전·다음 사건">' + pager(prev, '이전 사건', 'is-prev') + pager(next, '다음 사건', 'is-next') + '</nav></article>';
 }
 
-// After render: keep the current event centred in the chain on narrow screens.
-function centerHistoryChain(){
+// After render: on narrow screens, scroll each sideways row so its current item sits in the middle
+// (the event in the chain, the era tab and the field chip).
+function centerHistoryActive(){
   if (typeof document === 'undefined') return;
-  const here = document.querySelector('.hd-chain .is-here');
-  if (!here) return;
-  const chain = here.parentNode;
-  if (chain.scrollWidth > chain.clientWidth + 1) chain.scrollLeft = here.offsetLeft - (chain.clientWidth - here.offsetWidth) / 2;
+  for (const here of document.querySelectorAll('.hd-chain .is-here, .hx-seg .is-on, .hx-fields .is-on')) {
+    const row = here.parentNode;
+    if (row.scrollWidth > row.clientWidth + 1) row.scrollLeft = here.offsetLeft - row.offsetLeft - (row.clientWidth - here.offsetWidth) / 2;
+  }
 }
 
-/* ---------- History index: a dark hero, era chapters and a card grid ---------- */
+/* ---------- History index: a compact header, sticky era tabs and a timeline ---------- */
 const HISTORY_PERIODS = [
   ['all', '전체', ''],
   ['origins', '~1999', '태동'],
@@ -183,36 +184,42 @@ function historyFieldsView(){
     + [['all', '모든 분야'], ...Object.entries(HISTORY_ERA_NAMES)].map(([era, name]) =>
       '<button type="button" class="hx-field' + (state.historyEra === era ? ' is-on' : '') + '" data-history-era="' + era + '" aria-pressed="' + (state.historyEra === era) + '">' + esc(name) + '</button>').join('') + '</div>';
 }
+// One stop on the timeline: date and tag on the left, a dot on the rail, the event on the right.
 function historyRowView(e){
   return '<li class="hx-row"><a class="hx-link" href="' + historyLink(e) + '">'
-    + historyYearView(e.date, 'hx-date')
-    + '<b class="hx-title">' + esc(e.title) + '</b><span class="hx-text">' + esc(e.text) + '</span>'
-    + '<span class="hx-foot"><span class="hx-meta">' + esc(e.tag) + '</span>' + HX_ARROW + '</span></a></li>';
+    + '<span class="hx-when">' + historyYearView(e.date, 'hx-date') + '<span class="hx-meta">' + esc(e.tag) + '</span></span>'
+    + '<span class="hx-dot" aria-hidden="true"></span>'
+    + '<span class="hx-card"><b class="hx-title">' + esc(e.title) + '</b><span class="hx-text">' + esc(e.text) + '</span>'
+    + '<span class="hx-impact"><em>의미 · 한계</em> ' + esc(e.impact) + '</span>' + HX_CHEVRON + '</span></a></li>';
 }
-// No paging: each era is a chapter with all of its events.
+// No paging: each era is a stretch of the timeline, opened by a numbered node on the rail.
 function historyResultsView(list){
   if (!list.length) return '<div class="hx-empty"><b>찾는 사건이 없어요</b><span>다른 검색어나 분야를 골라 보세요.</span></div>';
   return HISTORY_PERIODS.slice(1)
     .map(([key, range, name], i) => ({key, range, name, i, items: list.filter(e => historyPeriodOf(e) === key)}))
     .filter(g => g.items.length && (state.historyPeriod === 'all' || g.key === state.historyPeriod))
     .map(g => '<section class="hx-era" data-period="' + g.key + '" id="era-' + g.key + '"><header class="hx-era-head">'
-      + '<p class="hx-era-kicker"><span>' + String(g.i + 1).padStart(2, '0') + '</span>' + esc(g.name) + '</p>'
-      + '<h2>' + esc(g.range) + '</h2><p class="hx-era-blurb">' + esc(HISTORY_PERIOD_BLURBS[g.key]) + '</p>'
-      + '<p class="hx-era-count">' + g.items.length + '개 사건</p></header>'
+      + '<span class="hx-era-range">' + esc(g.range) + '</span><span class="hx-era-node" aria-hidden="true">' + String(g.i + 1).padStart(2, '0') + '</span>'
+      + '<div class="hx-era-copy"><h2>' + esc(g.name) + '<small>' + g.items.length + '개 사건</small></h2><p>' + esc(HISTORY_PERIOD_BLURBS[g.key]) + '</p></div></header>'
       + '<ol class="hx-list">' + g.items.map(historyRowView).join('') + '</ol></section>').join('');
 }
 function historyListView(){
   const list = historyList();
   const first = parseInt(HISTORY[0].date, 10), last = parseInt(HISTORY[HISTORY.length - 1].date, 10);
-  return '<div class="hx"><header class="hx-hero">' + historyAuraView()
-    + '<p class="hx-kicker">' + first + ' — ' + last + '</p><h1>AI 역사</h1>'
-    + '<p class="hx-sub">인공 뉴런에서 에이전트까지,<br>지능을 다시 정의한 순간들.</p>'
-    + '<dl class="hx-stats"><div><dt>사건</dt><dd>' + HISTORY.length + '</dd></div><div><dt>시간</dt><dd>' + (last - first) + '<small>년</small></dd></div><div><dt>분야</dt><dd>' + Object.keys(HISTORY_ERA_NAMES).length + '</dd></div></dl></header>'
-    + '<section class="hx-controls">' + historyTabsView()
-    + '<label class="hx-search">' + HX_SEARCH + '<input id="historySearch" type="search" value="' + esc(state.historyQuery) + '" placeholder="검색" aria-label="AI 역사 검색"></label></section>'
+  return '<div class="hx"><header class="hx-head"><div class="hx-head-copy"><h1>AI 역사</h1>'
+    + '<p class="hx-head-meta"><span class="hx-range">' + first + '–' + last + '</span><span id="historyCount" aria-live="polite">' + list.length + '개 사건</span></p></div>'
+    + '<label class="hx-search">' + HX_SEARCH + '<input id="historySearch" type="search" value="' + esc(state.historyQuery) + '" placeholder="사건 · 기술 · 연도 검색" aria-label="AI 역사 검색"></label></header>'
+    + '<div class="hx-controls">' + historyTabsView() + '</div>'
     + historyFieldsView()
-    + '<p class="hx-sr" id="historyCount" aria-live="polite">' + list.length + '개 사건</p>'
     + '<div id="historyResults">' + historyResultsView(list) + '</div></div>';
+}
+// After a tab or field is picked, bring the first event up under the sticky tabs.
+function revealHistoryResults(){
+  if (typeof document === 'undefined' || typeof window === 'undefined') return;
+  const results = document.getElementById('historyResults'), bar = document.querySelector('.hx-controls');
+  if (!results || !bar) return;
+  const offset = bar.getBoundingClientRect().bottom + 12, top = results.getBoundingClientRect().top;
+  if (top < offset) window.scrollTo({top: window.scrollY + top - offset, behavior: 'auto'});
 }
 // Live search: refresh the era counts along with the results.
 function refreshHistoryChrome(){
