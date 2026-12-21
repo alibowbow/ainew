@@ -9,7 +9,7 @@
 <meta name="theme-color" content="#181b1a" media="(prefers-color-scheme: dark)">
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
-<link rel="stylesheet" href="atlas.css?v=20261220.5">
+<link rel="stylesheet" href="atlas.css?v=20261221.2">
 </head>
 <body>
 <a class="skip" href="#content">본문으로 건너뛰기</a>
@@ -65,6 +65,11 @@
 <script src="history-2025-2026-12-20.js?v=1"></script>
 <script src="scores-2026-12-21.js?v=1"></script>
 <script src="weekly-2026-12-21.js?v=1"></script>
+<script src="history-detail.js?v=1"></script>
+<script src="history-details-1.js?v=1"></script>
+<script src="history-details-2.js?v=1"></script>
+<script src="history-details-3.js?v=1"></script>
+<script src="history-details-4.js?v=1"></script>
 <script src="model-finder.js?v=9"></script>
 <script src="bench-hub.js?v=5"></script>
 <script>
@@ -199,7 +204,7 @@ const canMorph=function(){return !!(typeof document!=="undefined"&&document.star
 const type=function(c){return '<span class="type" data-cat="'+esc(c)+'">'+icon(CAT_ICONS[c])+esc(CATEGORY_LABELS[c]||c)+'</span>'};
 const save=function(){storage.set("atlas.pins",state.pins);storage.set("atlas.theme",state.theme)};
 const toast=function(msg){var n=$("#toast");n.textContent=msg;n.classList.add("show");clearTimeout(toast.t);toast.t=setTimeout(function(){n.classList.remove("show")},2700)};
-const routeNow=function(){var h=location.hash||"";if(h.indexOf("#/")===0)h=h.slice(2);else if(h.indexOf("#")===0)h=h.slice(1);h=h.split("?")[0];if(h==="media")h="catalog";return ROUTES.some(function(x){return x[0]===h})?h:"overview"};
+const routeNow=function(){var h=location.hash||"";if(h.indexOf("#/")===0)h=h.slice(2);else if(h.indexOf("#")===0)h=h.slice(1);h=h.split("?")[0].split("/")[0];if(h==="media")h="catalog";return ROUTES.some(function(x){return x[0]===h})?h:"overview"};
 function go(route){if(!ROUTES.some(function(x){return x[0]===route}))route="overview";if(routeNow()===route){state.route=route;render();window.scrollTo({top:0,behavior:"auto"});return}location.hash="#/"+route}
 function shell(){
  $("#app").innerHTML='<div class="stage"><div class="stage-inner"><header class="site-header"><a class="compact-brand" href="#/overview" data-route="overview" aria-label="Model Atlas 개요"><i class="brand-logo" aria-hidden="true"></i><span>Model Atlas</span></a><nav id="routeTabs" class="route-tabs" style="--route-count:'+NAV_ROUTES.length+'" aria-label="페이지 전환"></nav><div class="header-actions"><form id="globalSearchForm" class="search-wrap" role="search" aria-label="전체 모델 검색">'+icon("search")+'<input id="globalSearch" type="search" autocomplete="off" placeholder="모델 검색" aria-label="모든 모델에서 검색"></form><button type="button" class="theme-toggle" data-action="theme" aria-label="테마 전환"></button></div></header><main id="content" tabindex="-1"></main><footer class="site-footer"><div class="footer-meta"><span><b>Model Atlas</b> · 공식 출처로 확인한 AI 모델 인덱스</span><span>업데이트 '+esc(UPDATED_AT)+' · <a href="#/sources" data-route="sources">공식 출처</a></span></div></footer></div></div><aside id="compareDock" class="compare-dock glass" aria-label="비교 고정"></aside>';
@@ -329,22 +334,18 @@ function overview(){
 function historyList(){
  const query = state.historyQuery.trim().toLowerCase();
  return HISTORY.filter(event => {
-  const year = parseInt(event.date, 10);
-  const period = year < 2000 ? "early" : year < 2020 ? "deep" : year < 2024 ? "generative" : "recent";
+  const period = historyPeriodOf(event);
   return (state.historyEra === "all" || event.era === state.historyEra)
    && (state.historyPeriod === "all" || period === state.historyPeriod)
    && (!query || [event.title,event.text,event.impact,event.tag,event.date].join(" ").toLowerCase().includes(query));
  });
 }
 function historyResults(list){
- const p = take(list, state.historyPage, 12, "history");
- return list.length?'<div class="history-track">'+p.items.map(function(e){return '<article class="history-event" style="--c:'+esc(e.color||"")+'"><div class="history-meta"><time class="history-date">'+esc(e.date)+'</time><span class="type">'+esc(e.tag)+'</span></div><div class="history-copy"><h3>'+esc(e.title)+'</h3><p class="history-summary">'+esc(e.text)+'</p><div class="history-foot"><p class="history-impact"><b>의미 · 한계</b> '+esc(e.impact)+'</p><a class="history-source" href="'+esc(e.source)+'" target="_blank" rel="noopener noreferrer" title="'+esc(e.sourceLabel)+'" aria-label="원문: '+esc(e.sourceLabel)+'">원문 ↗</a></div></div></article>'}).join("")+'</div>'+p.pager:'<div class="empty">조건에 맞는 사건이 없습니다.</div>';
+ return historyResultsView(list);
 }
 function historyView(){
- var names={all:"전체 주제",foundations:"기초 · 기호 AI",architectures:"아키텍처","deep-learning":"딥러닝","foundation-models":"언어 · 생성 미디어",reasoning:"추론 · 탐색",agents:"에이전트 · 로봇",science:"과학 AI"};
- var periods={all:"전체 시대",early:"1943–1999",deep:"2000–2019",generative:"2020–2023",recent:"2024–현재"};
- const list = historyList();
- return '<header class="history-title"><h1>AI 역사</h1><span class="count" id="historyCount">'+list.length+' 사건</span></header><section class="panel history-filter-panel"><div class="research-controls history-controls"><label><span class="sr-only">검색</span><input id="historySearch" type="search" value="'+esc(state.historyQuery)+'" placeholder="사건 · 기술 · 연도"></label><label><span class="sr-only">시대</span><select id="historyPeriod">'+Object.keys(periods).map(function(k){return '<option value="'+k+'" '+(state.historyPeriod===k?"selected":"")+'>'+periods[k]+'</option>'}).join("")+'</select></label><label><span class="sr-only">주제</span><select id="historyTopic">'+Object.keys(names).map(function(k){return '<option value="'+k+'" '+(state.historyEra===k?"selected":"")+'>'+names[k]+'</option>'}).join("")+'</select></label></div></section><section class="panel">'+ '<section class="panel" id="historyResults">'+historyResults(list)+'</section>';
+ const detailId = historyDetailId();
+ return detailId ? historyDetailView(detailId) : historyListView();
 }
 function catalogScope(){
  const query = state.catalogQuery.trim().toLowerCase();
@@ -538,6 +539,7 @@ function updateSearchResults(input){
    const list = historyList();
    $("#historyCount").textContent = list.length + " 사건";
    $("#historyResults").innerHTML = historyResults(list);
+   refreshHistoryChrome(list);
    return;
   }
   const {counts, list, allModelsLink} = catalogData();
@@ -552,7 +554,7 @@ function isLiveSearch(input){
  return input?.id === "historySearch" || input?.id === "catalogSearch";
 }
 
-function render(focus){clearTimeout(searchTimer);state.route=routeNow();$(".stage").setAttribute("data-route",state.route);document.documentElement.setAttribute("data-theme",state.theme);nav();$("#content").innerHTML=view();dock();document.title=labelRoute(state.route)+" · Model Atlas";if(focus)setTimeout(function(){var input=$(focus);if(input){input.focus();if(input.setSelectionRange&&["text","search","url","tel","password"].indexOf(input.type)>-1)input.setSelectionRange(input.value.length,input.value.length)}},0)}
+function render(focus){clearTimeout(searchTimer);state.route=routeNow();$(".stage").setAttribute("data-route",state.route);document.documentElement.setAttribute("data-theme",state.theme);nav();$("#content").innerHTML=view();dock();centerHistoryChain();var hEvent=state.route==="history"&&historyDetailId()?historyEventById(historyDetailId()):null;document.title=(hEvent?hEvent.title:labelRoute(state.route))+" · Model Atlas";if(focus)setTimeout(function(){var input=$(focus);if(input){input.focus();if(input.setSelectionRange&&["text","search","url","tel","password"].indexOf(input.type)>-1)input.setSelectionRange(input.value.length,input.value.length)}},0)}
 function benchmarkReviewDetails(m){
  if(!m.benchmarkReview)return "";
  return '<div class="model-benchmark-review"><p class="bench-note">평가 검수 '+esc(m.benchmarkReview.checkedAt)+' · '+esc(m.benchmarkReview.note)+'</p>'+(m.benchmarkCaveat?'<p class="bench-note">'+esc(m.benchmarkCaveat)+'</p>':"")+'</div>';
@@ -632,6 +634,7 @@ function bind(){
   var pg=e.target.closest("[data-page]");if(pg){page(pg.dataset.page);return}
   var ca=e.target.closest("[data-catalog-access]");if(ca){state.catalogAccess=ca.dataset.catalogAccess;state.catalogPage=1;render();return}
   var cc=e.target.closest("[data-catalog-category]");if(cc){state.catalogCategory=cc.dataset.catalogCategory;state.catalogPage=1;render();return}
+  var hp=e.target.closest("[data-history-period]");if(hp&&!e.target.closest("a")){state.historyPeriod=hp.dataset.historyPeriod;render();return}
   var he=e.target.closest("[data-history-era]");if(he){state.historyEra=he.dataset.historyEra;state.historyExpanded=false;render();return}
   var bv=e.target.closest("[data-benchmark-view]");if(bv){state.benchmarkViewMode=["registered","hub"].indexOf(bv.dataset.benchmarkView)>-1?bv.dataset.benchmarkView:"artificial-analysis";render();return}
   var bd=e.target.closest("[data-bench-domain]");if(bd){state.benchmarkViewMode="hub";state.benchDomain=bd.dataset.benchDomain||"all";render();var target=$("#bench-domain-"+state.benchDomain)||$("#content");if(target&&target.scrollIntoView&&state.benchDomain!=="all")target.scrollIntoView({block:"start",behavior:"auto"});return}
