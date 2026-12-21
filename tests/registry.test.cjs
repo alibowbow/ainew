@@ -665,7 +665,7 @@ assert(launchPanel.includes('low <b>42</b>'));
 assert(launchPanel.includes('max <b>52</b>'));
 assert(launchPanel.includes('aa-current-score\">53</td>'));
 assert(css.includes('.modal-head{position:sticky;top:0;'));
-assert(html.includes('atlas.css?v=20261220.5'),'stylesheet URL must invalidate old cached CSS');
+assert(html.includes('atlas.css?v=20261221.2'),'stylesheet URL must invalidate old cached CSS');
 assert(html.includes('aa-index-2026-10-01.js?v=1'),'score data URL must invalidate old cached JS');
 assert(html.includes('launches-2026-10-01.js?v=2'),'launch data URL must invalidate old cached JS');
 assert.equal((html.match(/aria-label="(?:상세|비교) 창 닫기">닫기/g)||[]).length,2);
@@ -1378,8 +1378,17 @@ const catalogCategoryButton = {
     return catalogBadge;
   },
 };
+const historyMapNode = {innerHTML:''};
+const historyTabBadge = {textContent:''};
+const historyPeriodTab = {
+  dataset:{historyPeriod:'all'},
+  querySelector(selector) {
+    assert.equal(selector, '.number');
+    return historyTabBadge;
+  },
+};
 const searchNodes = new Map([
-  ['#historyCount',historyCountNode], ['#historyResults',historyResultsNode],
+  ['#historyCount',historyCountNode], ['#historyResults',historyResultsNode], ['#historyMap',historyMapNode],
   ['#content .banner-count',catalogCountNode], ['#catalogResults',catalogResultsNode],
 ]);
 let pendingSearch;
@@ -1390,6 +1399,7 @@ context.document = {
     return searchNodes.get(selector);
   },
   querySelectorAll(selector) {
+    if (selector === '#content [data-history-period]') return [historyPeriodTab];
     assert.equal(selector, '#content [data-catalog-category]');
     return [catalogCategoryButton];
   },
@@ -1424,6 +1434,8 @@ pendingSearch();
 assert.equal(get('state.historyQuery'), '딥러닝');
 assert.equal(historyCountNode.textContent, get('historyList().length')+' 사건');
 assert(historyResultsNode.innerHTML.includes('history-event'));
+assert(historyMapNode.innerHTML.includes('rb-thread'), 'the era ribbon follows the search');
+assert.equal(Number(historyTabBadge.textContent), get('historyList().length'), 'era tab counts follow the search');
 
 const resultsBeforeNavigation = historyResultsNode.innerHTML;
 historyInput.value = '';
@@ -1598,4 +1610,57 @@ console.log('December 18 packs, decision board and new records: pass');
   const keys=liveRows.map(r=>[r.modelId,r.benchmark,r.cohort,r.modelVariant||''].join('|'));
   assert.equal(new Set(keys).size,keys.length,'duplicate row keys after 2026-12-19');
   console.log('2026-12-19 pack (Helium, GPT-Live-1.2, Muse Glimmer 1.5, AA v5.1): pass');
+}
+
+// 2026-12-21: every AI history event opens a detail page with a diagram and long-form text.
+{
+  const history=get('HISTORY'), details=get('HISTORY_DETAILS');
+  assert.equal(details.length,history.length,'every history event needs a detail page');
+  const ids=new Set(details.map(d=>d.id));
+  assert.equal(ids.size,details.length,'duplicate history detail ids');
+  for(const event of history){
+    const detail=details.find(d=>d.title===event.title);
+    assert(detail,'missing detail: '+event.title);
+    assert(/^[a-z0-9-]+$/.test(detail.id),detail.id);
+    assert(detail.lead.length>=60&&detail.facts.length>=3&&detail.sections.length>=3,detail.id);
+    assert(['flow','bars','compare','layers','steps'].includes(detail.viz.type),detail.id);
+    assert(detail.related.length>=2&&detail.related.every(id=>ids.has(id)&&id!==detail.id),detail.id+' related');
+    assert(detail.sources.every(([label,url])=>label&&/^https:\/\//.test(url)),detail.id+' sources');
+    if(detail.viz.type==='bars')assert(detail.viz.items.every(item=>typeof item[1]==='number'),detail.id+' bars');
+  }
+  // The list links to each page and the page renders its diagram, sections and neighbours.
+  get('state.route="history";state.historyQuery="";state.historyEra="all";state.historyPeriod="all";state.historyPage=1;location.hash="#/history"');
+  assert(get('historyView()').includes('href="#/history/mcculloch-pitts-1943"'));
+  for(const id of ['perceptron-1958','alexnet-2012',details[details.length-1].id]){
+    get(`location.hash="#/history/${id}"`);
+    assert.equal(get('routeNow()'),'history');
+    const page=get('historyView()');
+    assert(page.includes('class="hd"')&&page.includes('hv-card')&&page.includes('hd-chain')&&page.includes('hd-pager'),id);
+  }
+  get('location.hash="#/history/no-such-event"');
+  assert(get('historyView()').includes('사건을 찾을 수 없습니다'));
+  // Era tabs replace paging: each period shows all of its events at once, with an SVG ribbon above.
+  get('location.hash="#/history"');
+  const periods=get('HISTORY_PERIODS').map(p=>p[0]);
+  assert.equal(periods.join(','),'all,origins,deep,generative,agentic,now');
+  let total=0;
+  for(const key of periods.slice(1)){
+    get(`state.historyPeriod="${key}"`);
+    const list=get('historyList()'), html=get('historyView()');
+    assert(list.length>0,key);
+    total+=list.length;
+    assert.equal((html.match(/class="history-event"/g)||[]).length,list.length,key+' shows every event without paging');
+    assert(html.includes(`data-history-period="${key}" aria-pressed="true"`),key+' tab is pressed');
+  }
+  assert.equal(total,history.length,'periods cover every event exactly once');
+  get('state.historyPeriod="all"');
+  const all=get('historyView()');
+  assert.equal((all.match(/class="history-event"/g)||[]).length,history.length);
+  assert(all.includes('hist-tabs')&&all.includes('rb-thread')&&all.includes('hist-era-head'));
+  assert(!all.includes('data-page="history:'),'history no longer pages');
+  get('state.historyEra="reasoning"');
+  assert(get('historyList()').every(e=>e.era==='reasoning'));
+  get('state.historyEra="all"');
+  get('location.hash="#/catalog"');
+  console.log('History detail pages (77 events, diagrams, links) and era tabs: pass');
 }

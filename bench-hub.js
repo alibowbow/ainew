@@ -26,7 +26,7 @@ const REASONING_BOARDS=[
 /* Curated cards. `cohort` pins a snapshot; without it the newest official cohort with
  * at least three models is chosen. Later dated scripts may push more entries. */
 const MAIN_BENCHMARKS=[
-  {domain:'general',metric:'aaIntelligenceV502',cohort:'aa-v502-full-20261217',title:'AA Intelligence Index v5.0.2',what:'Artificial Analysis가 같은 조건으로 돌린 10개 평가의 종합 지수'},
+  {domain:'general',metric:'aaIntelligenceV502',cohort:'aa-v502-full-20261217',title:'AA Intelligence Index v5.0.2',what:'Artificial Analysis가 같은 조건으로 돌린 9개 평가의 종합 지수'},
   {domain:'general',metric:'arena',title:'Text Arena',what:'사람이 블라인드로 고른 대화 응답 선호도(스타일 보정)'},
   {domain:'general',metric:'arenaTextKorean',title:'Text Arena · 한국어',what:'한국어 질문만 모은 블라인드 선호도(스타일 보정)'},
   {domain:'general',metric:'valsIndex',cohort:'vals-index-22-20261118',title:'Vals Index 2.2',what:'금융·법률·의료 등 전문 업무 과제 종합'},
