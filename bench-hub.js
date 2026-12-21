@@ -20,8 +20,9 @@ const BENCH_DOMAINS=[
 // Shared by the reasoning picker, the benchmark hub and the detailed evaluation.
 const REASONING_BOARDS=[
   {metric:'hleDiamondReasoning',title:'HLE-Diamond · 추론',what:'추론 500문항 · 도구 없음 · AA 공개 설정 발췌',source:'https://artificialanalysis.ai/evaluations/hle-diamond'},
-  {metric:'hleDiamond',title:'HLE-Diamond · 전체',what:'추론 500문항과 지식 500문항을 합친 AA 전체 평가',source:'https://artificialanalysis.ai/leaderboards/models'},
-  {metric:'gpqa',title:'GPQA Diamond',what:'대학원 과학 198문항 · 이 평가에 빠진 최신 모델은 HLE-Diamond에서 확인하세요.',source:'https://artificialanalysis.ai/evaluations/gpqa-diamond'}
+  {metric:'hleDiamond',title:'HLE-Diamond · 전체',what:'추론 500문항과 지식 500문항을 합친 AA 전체 평가',source:'https://artificialanalysis.ai/evaluations/hle-diamond'},
+  {metric:'gpqa',title:'GPQA Diamond',what:'대학원 과학 198문항 · 이 평가에 빠진 최신 모델은 HLE-Diamond에서 확인하세요.',source:'https://artificialanalysis.ai/evaluations/gpqa-diamond'},
+  {metric:'gdpx',title:'GDPx v1.0 · 전체',publisher:'SemiAnalysis',what:'11개 분야의 전문 업무 206개 · 과제당 3회 평가 · 공식 표 발췌',source:'https://gdpx.semianalysis.com/'}
 ];
 /* Curated cards. `cohort` pins a snapshot; without it the newest official cohort with
  * at least three models is chosen. Later dated scripts may push more entries. */
@@ -31,6 +32,7 @@ const MAIN_BENCHMARKS=[
   {domain:'general',metric:'arenaTextKorean',title:'Text Arena · 한국어',what:'한국어 질문만 모은 블라인드 선호도(스타일 보정)'},
   {domain:'general',metric:'valsIndex',cohort:'vals-index-22-20261118',title:'Vals Index 2.2',what:'금융·법률·의료 등 전문 업무 과제 종합'},
   {domain:'coding',metric:'terminal41',title:'Terminal-Bench 4.1',what:'격리된 터미널에서 실제 작업을 끝내는 비율(모델 + 에이전트 하니스)'},
+  {domain:'coding',metric:'frontierCode20',cohort:'anthropic-56-frontierCode20-20261221',title:'FrontierCode 2.0 Main',what:'실제 코드 변경 132건 · 모델별 최고 설정 · Anthropic 발표'},
   {domain:'coding',metric:'swe',cohort:'swebenchverified-20260226',title:'SWE-bench Verified',what:'실제 GitHub 이슈를 고치는 비율 · 공식 리더보드(2026.02 갱신이 마지막)'},
   {domain:'coding',metric:'webDevArena',title:'Code Arena · WebDev',what:'웹 앱을 만들어 사람이 블라인드로 비교한 선호도'},
   {domain:'coding',metric:'arenaTextCoding',title:'Text Arena · 코딩 질문',what:'코딩 관련 질문만 모은 블라인드 선호도'},
