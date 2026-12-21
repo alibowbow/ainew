@@ -9,7 +9,7 @@
 <meta name="theme-color" content="#181b1a" media="(prefers-color-scheme: dark)">
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
-<link rel="stylesheet" href="atlas.css?v=20261221.4">
+<link rel="stylesheet" href="atlas.css?v=20261221.5">
 </head>
 <body>
 <a class="skip" href="#content">본문으로 건너뛰기</a>
@@ -65,7 +65,7 @@
 <script src="history-2025-2026-12-20.js?v=1"></script>
 <script src="scores-2026-12-21.js?v=1"></script>
 <script src="weekly-2026-12-21.js?v=1"></script>
-<script src="history-detail.js?v=3"></script>
+<script src="history-detail.js?v=5"></script>
 <script src="history-details-1.js?v=1"></script>
 <script src="history-details-2.js?v=1"></script>
 <script src="history-details-3.js?v=1"></script>
@@ -554,7 +554,7 @@ function isLiveSearch(input){
  return input?.id === "historySearch" || input?.id === "catalogSearch";
 }
 
-function render(focus){clearTimeout(searchTimer);state.route=routeNow();$(".stage").setAttribute("data-route",state.route);document.documentElement.setAttribute("data-theme",state.theme);nav();$("#content").innerHTML=view();dock();centerHistoryChain();var hEvent=state.route==="history"&&historyDetailId()?historyEventById(historyDetailId()):null;document.title=(hEvent?hEvent.title:labelRoute(state.route))+" · Model Atlas";if(focus)setTimeout(function(){var input=$(focus);if(input){input.focus();if(input.setSelectionRange&&["text","search","url","tel","password"].indexOf(input.type)>-1)input.setSelectionRange(input.value.length,input.value.length)}},0)}
+function render(focus){clearTimeout(searchTimer);state.route=routeNow();$(".stage").setAttribute("data-route",state.route);document.documentElement.setAttribute("data-theme",state.theme);nav();$("#content").innerHTML=view();dock();centerHistoryActive();var hEvent=state.route==="history"&&historyDetailId()?historyEventById(historyDetailId()):null;document.title=(hEvent?hEvent.title:labelRoute(state.route))+" · Model Atlas";if(focus)setTimeout(function(){var input=$(focus);if(input){input.focus();if(input.setSelectionRange&&["text","search","url","tel","password"].indexOf(input.type)>-1)input.setSelectionRange(input.value.length,input.value.length)}},0)}
 function benchmarkReviewDetails(m){
  if(!m.benchmarkReview)return "";
  return '<div class="model-benchmark-review"><p class="bench-note">평가 검수 '+esc(m.benchmarkReview.checkedAt)+' · '+esc(m.benchmarkReview.note)+'</p>'+(m.benchmarkCaveat?'<p class="bench-note">'+esc(m.benchmarkCaveat)+'</p>':"")+'</div>';
@@ -634,8 +634,8 @@ function bind(){
   var pg=e.target.closest("[data-page]");if(pg){page(pg.dataset.page);return}
   var ca=e.target.closest("[data-catalog-access]");if(ca){state.catalogAccess=ca.dataset.catalogAccess;state.catalogPage=1;render();return}
   var cc=e.target.closest("[data-catalog-category]");if(cc){state.catalogCategory=cc.dataset.catalogCategory;state.catalogPage=1;render();return}
-  var hp=e.target.closest("[data-history-period]");if(hp&&!e.target.closest("a")){state.historyPeriod=hp.dataset.historyPeriod;render();return}
-  var he=e.target.closest("[data-history-era]");if(he){state.historyEra=he.dataset.historyEra;state.historyExpanded=false;render();return}
+  var hp=e.target.closest("[data-history-period]");if(hp&&!e.target.closest("a")){state.historyPeriod=hp.dataset.historyPeriod;render();revealHistoryResults();return}
+  var he=e.target.closest("[data-history-era]");if(he){state.historyEra=he.dataset.historyEra;state.historyExpanded=false;render();revealHistoryResults();return}
   var bv=e.target.closest("[data-benchmark-view]");if(bv){state.benchmarkViewMode=["registered","hub"].indexOf(bv.dataset.benchmarkView)>-1?bv.dataset.benchmarkView:"artificial-analysis";render();return}
   var bd=e.target.closest("[data-bench-domain]");if(bd){state.benchmarkViewMode="hub";state.benchDomain=bd.dataset.benchDomain||"all";render();var target=$("#bench-domain-"+state.benchDomain)||$("#content");if(target&&target.scrollIntoView&&state.benchDomain!=="all")target.scrollIntoView({block:"start",behavior:"auto"});return}
   var ba=e.target.closest("[data-bench-all]");if(ba){var first=MAIN_BENCHMARKS.find(function(b){return b.domain===ba.dataset.benchAll})||{};var stats=benchStats(),keys=Object.keys(METRICS).filter(function(k){return metricDomain(k)===ba.dataset.benchAll&&stats.byMetric.has(k)});state.benchmarkViewMode="registered";state.metric=first.metric||keys[0]||state.metric;state.benchmarkCohort=first.cohort||"";state.benchmarkPage=1;render();window.scrollTo({top:0,behavior:"auto"});return}

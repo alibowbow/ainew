@@ -665,7 +665,7 @@ assert(launchPanel.includes('low <b>42</b>'));
 assert(launchPanel.includes('max <b>52</b>'));
 assert(launchPanel.includes('aa-current-score\">53</td>'));
 assert(css.includes('.modal-head{position:sticky;top:0;'));
-assert(html.includes('atlas.css?v=20261221.4'),'stylesheet URL must invalidate old cached CSS');
+assert(html.includes('atlas.css?v=20261221.5'),'stylesheet URL must invalidate old cached CSS');
 assert(html.includes('aa-index-2026-10-01.js?v=1'),'score data URL must invalidate old cached JS');
 assert(html.includes('launches-2026-10-01.js?v=2'),'launch data URL must invalidate old cached JS');
 assert.equal((html.match(/aria-label="(?:상세|비교) 창 닫기">닫기/g)||[]).length,2);
@@ -1657,6 +1657,8 @@ console.log('December 18 packs, decision board and new records: pass');
   assert(all.includes('hx-seg')&&all.includes('hx-era-head')&&all.includes('hx-fields'));
   // 2026-12-21 redesign: no bead ribbon and no field icons beside the dates.
   assert(!all.includes('class="rb')&&!all.includes('h-glyph')&&!all.includes('history-node'),'history list stays free of the ribbon and glyphs');
+  assert(all.includes('class="hx-dot"')&&all.includes('class="hx-era-node"')&&all.includes('id="historyCount"'),'history list is a timeline with a visible count');
+  assert(!all.includes('hx-hero')&&!all.includes('hx-aura'),'history list has no full-screen hero');
   assert(!all.includes('data-page="history:'),'history no longer pages');
   get('state.historyEra="reasoning"');
   assert(get('historyList()').every(e=>e.era==='reasoning'));
