@@ -20,17 +20,17 @@ const BENCH_DOMAINS=[
 // Shared by the reasoning picker, the benchmark hub and the detailed evaluation.
 const REASONING_BOARDS=[
   {metric:'hleDiamondReasoning',title:'HLE-Diamond · 추론',what:'추론 500문항 · 도구 없음 · AA 공개 설정 발췌',source:'https://artificialanalysis.ai/evaluations/hle-diamond'},
-  {metric:'hleDiamond',title:'HLE-Diamond · 전체',what:'추론 500문항과 지식 500문항을 합친 AA 전체 평가',source:'https://artificialanalysis.ai/evaluations/hle-diamond'},
+  {metric:'hleDiamond',title:'HLE-Diamond · 전체',what:'추론 500문항과 지식 500문항을 합친 AA 전체 평가',source:'https://artificialanalysis.ai/leaderboards/models'},
   {metric:'gpqa',title:'GPQA Diamond',what:'대학원 과학 198문항 · 이 평가에 빠진 최신 모델은 HLE-Diamond에서 확인하세요.',source:'https://artificialanalysis.ai/evaluations/gpqa-diamond'}
 ];
 /* Curated cards. `cohort` pins a snapshot; without it the newest official cohort with
  * at least three models is chosen. Later dated scripts may push more entries. */
 const MAIN_BENCHMARKS=[
-  {domain:'general',metric:'aaIntelligenceV502',cohort:'aa-v502-full-20261217',title:'AA Intelligence Index v5.0.2',what:'Artificial Analysis가 같은 조건으로 돌린 10개 평가의 종합 지수'},
+  {domain:'general',metric:'aaIntelligenceV51',title:'AA Intelligence Index v5.1',what:'Artificial Analysis가 9개 평가로 발표한 공식 지수'},
   {domain:'general',metric:'arena',title:'Text Arena',what:'사람이 블라인드로 고른 대화 응답 선호도(스타일 보정)'},
   {domain:'general',metric:'arenaTextKorean',title:'Text Arena · 한국어',what:'한국어 질문만 모은 블라인드 선호도(스타일 보정)'},
   {domain:'general',metric:'valsIndex',cohort:'vals-index-22-20261118',title:'Vals Index 2.2',what:'금융·법률·의료 등 전문 업무 과제 종합'},
-  {domain:'coding',metric:'terminal41',cohort:'terminal41-official-20261214',title:'Terminal-Bench 4.1',what:'격리된 터미널에서 실제 작업을 끝내는 비율(모델 + 에이전트 하니스)'},
+  {domain:'coding',metric:'terminal41',title:'Terminal-Bench 4.1',what:'격리된 터미널에서 실제 작업을 끝내는 비율(모델 + 에이전트 하니스)'},
   {domain:'coding',metric:'swe',cohort:'swebenchverified-20260226',title:'SWE-bench Verified',what:'실제 GitHub 이슈를 고치는 비율 · 공식 리더보드(2026.02 갱신이 마지막)'},
   {domain:'coding',metric:'webDevArena',title:'Code Arena · WebDev',what:'웹 앱을 만들어 사람이 블라인드로 비교한 선호도'},
   {domain:'coding',metric:'arenaTextCoding',title:'Text Arena · 코딩 질문',what:'코딩 관련 질문만 모은 블라인드 선호도'},
@@ -132,7 +132,9 @@ function hubBoard(spec){
   if(!metric)return null;
   const cohorts=hubCohorts(metric).filter(c=>!spec.source||c.source===spec.source);
   if(!cohorts.length)return null;
-  let group=spec.cohort?cohorts.find(c=>c.id===spec.cohort):null;
+  const active=globalThis.CURRENT_BENCHMARKS_ACTIVE?.find(b=>b.key===spec.metric);
+  const preferred=spec.cohort||active?.cohort;
+  let group=cohorts.find(c=>c.id===preferred&&c.items.length>=3);
   if(!group){
     const ranked=cohorts.filter(c=>c.items.length>=3).sort((a,b)=>Number(b.mode==='official')-Number(a.mode==='official')||b.date.localeCompare(a.date)||b.items.length-a.items.length);
     group=ranked[0]||cohorts.sort((a,b)=>b.items.length-a.items.length||b.date.localeCompare(a.date))[0];
@@ -184,7 +186,7 @@ function hubCard(board){
   <header class="bench-card-head"><h3>${esc(spec.title||metric.name)}</h3><span class="bench-kind ${kindClass}">${kindLabel}</span></header>
   <p class="bench-card-what">${esc(spec.what||metric.description||'')}</p>
   <ol class="bench-card-list">${top.map((x,i)=>`<li><span class="bench-pos">${esc(hubRank(board,x,i))}</span><button type="button" class="bench-card-model" data-model="${esc(x.m.id)}"><b>${esc(x.m.name)}</b><small>${esc(x.r.modelVariant||x.m.provider)}</small></button><span class="bench-card-bar" aria-hidden="true"><i style="--score-width:${hubBar(board,x)}%"></i></span><span class="bench-card-score">${hubScore(x)}</span></li>`).join('')}</ol>
-  <footer class="bench-card-foot"><span>${esc(formatDate(group.date))} · ${board.models}개 모델${metric.direction==='lower'?' · 낮을수록 좋음':''}${board.deduped?' · 모델별 최고 설정':''}${board.retiredHidden?' · 지원 종료 '+board.retiredHidden+'개 제외':''}</span><button type="button" class="text-link" data-metric="${esc(metric.key)}" data-cohort="${esc(group.id)}">전체 순위</button></footer>
+  <footer class="bench-card-foot"><span>${esc(formatDate(group.date))} · ${board.models}개 모델${metric.direction==='lower'?' · 낮을수록 좋음':''}${board.deduped?' · 모델별 최고 설정':''}${board.retiredHidden?' · 지원 종료 '+board.retiredHidden+'개 제외':''}</span><button type="button" class="text-link" data-metric="${esc(metric.key)}" data-cohort="${esc(group.id)}">${group.mode==='official'?'전체 순위':'설정별 점수'}</button></footer>
 </article>`;
 }
 function hubBoards(){
