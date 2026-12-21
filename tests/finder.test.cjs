@@ -176,3 +176,44 @@ test('general finder: uncapped media types, search, provider and access filters 
   assert.equal(run('finderTokenPrice({apiPricing:{status:"verified",currency:"USD",unit:"1MP 이미지",rates:[{label:"입력",amount:.01}]}})'),Infinity);
   assert.equal(run('finderTokenPrice({apiPricing:{status:"verified",currency:"USD",unit:"100만 토큰",rates:[{label:"입력",amount:.01}]}})'),.01);
 });
+
+test('2026-12-21 main cards, registered view and finder follow the same snapshots',()=>{
+  const boards=run('hubBoards()');
+  for(const [task,metric,id,expected] of [
+    ['writing','arena','gemini-helium',1496],
+    ['coding','terminal41','gemini-helium',60.6],
+    ['reasoning','hleDiamondReasoning','gemini-helium',76.8],
+    ['reasoning','hleDiamond','gemini-helium',64.7]
+  ]){
+    const card=boards.find(b=>b.spec.metric===metric);
+    const pane=run(`finderEvidence(FINDER_TASKS.find(t=>t.id==='${task}'),{query:'',provider:'all',access:'all',sort:'latest',reasoningMetric:'${metric}'})`);
+    assert.equal(pane.cohort,card.group.id);
+    const match=pane.rows.find(x=>x.m.id===id).r;
+    assert.equal(match.checkedAt,'2026-12-21');
+    assert.equal(Number(match.scoreText),expected);
+    const html=run(`state.metric='${metric}';state.benchmarkCohort='';registeredBenchmarkView()`);
+    assert(html.includes('value="'+pane.cohort+'" selected'));
+  }
+  assert.equal(boards[0].group.id,'aa-v51-20261221');
+  assert.equal(run('AA_CURRENT.models[5][0]'),'gemini-helium');
+  assert.equal(run('modelById("chatgpt-skydive").recordType'),'configuration');
+  assert.equal(run('BENCHMARK_ROWS.filter(r=>r.modelId==="chatgpt-skydive"&&r.benchmark.startsWith("hle")).length'),0);
+});
+test('weekly records preserve license, dates, board boundaries and row identity',()=>{
+  const result=run(`(()=>{
+    const rows=BENCHMARK_ROWS.filter(r=>r.checkedAt==='2026-12-21');
+    const china=MODELS.filter(m=>m.region==='China'&&m.date>='2026-12-14'&&isOpenModel(m));
+    return {rows,china};
+  })()`);
+  assert.equal(result.rows.length,545);
+  assert(result.rows.every(r=>r.evaluationDate===null&&r.benchmarkVersion&&r.harness&&r.reasoningBudget&&r.tools));
+  assert(result.rows.every(r=>r.officialRank===null||r.benchmark.startsWith('arena')||r.benchmark==='terminal41'));
+  assert(result.china.every(m=>m.regionTags.includes('China open weights')));
+  assert(run('modelById("konan-embedding-21").regionTags.includes("Korea")'));
+  assert.equal(run('modelById("youtu-vl-2-32b-a4b-base").releaseDate'),null);
+  assert.equal(run('modelById("embeddinggemma-biomed").accessType'),'open-weights');
+  assert.equal(run('modelById("wemm-decision-27b-1220").accessType'),'open-source-license');
+  assert.equal(result.rows.find(r=>r.benchmark==='terminal41'&&r.modelId==='gemini-helium').harness,'Antigravity CLI');
+  assert.equal(result.rows.find(r=>r.benchmark==='mmmuPro'&&r.modelId==='muse-glimmer-1-5').score,80.29);
+  assert.equal(result.rows.find(r=>r.benchmark==='arenaTextKorean'&&r.modelId==='solar-pro-4').officialRank,118);
+});

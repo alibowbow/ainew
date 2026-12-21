@@ -24,8 +24,8 @@ const FINDER_DECISION_JUMPS = [
   ['microsoft-decision-1-1','빠른 분류·점수화','Microsoft Decision 1.1']
 ];
 const FINDER_BENCHMARKS = {
-  writing:{metric:'arena',cohort:'lmarenatext-20261215',name:'Text Arena · 2026.12.15',note:'사람이 블라인드로 고른 대화 응답 선호도(스타일 보정)예요. 한국어만 본 순위는 벤치마크의 ‘Text Arena · 한국어’에서 볼 수 있어요.'},
-  coding:{metric:'terminal41',cohort:'terminal41-official-20261214',name:'Terminal-Bench 4.1.1',note:'모델과 실행 환경(하니스)을 함께 평가합니다. 점수 옆 설정의 하니스가 다르면 직접 비교하지 않습니다.'},
+  writing:{metric:'arena',name:'Text Arena',note:'사람이 블라인드로 고른 대화 응답 선호도(스타일 보정)예요. 한국어만 본 순위는 벤치마크의 ‘Text Arena · 한국어’에서 볼 수 있어요.'},
+  coding:{metric:'terminal41',name:'Terminal-Bench 4.1',note:'모델과 실행 환경(하니스)을 함께 평가합니다. 점수 옆 설정의 하니스가 다르면 직접 비교하지 않습니다.'},
   vision:{metric:'mmmu',cohort:'qwen4-provider-20261204',name:'멀티모달 모델 카탈로그',note:'텍스트만 생성하는 모델과 구분해, 이미지·영상 등 입력 사양을 확인할 후보를 제시합니다.',unranked:true},
   robotics:{metric:'roboLab120',cohort:'robolab120-20261217',name:'NVIDIA RoboLab-120',note:'Isaac Sim 시뮬레이션의 120개 언어 지시 조작 과제 성공률이에요. 실제 로봇 성능과는 다를 수 있습니다.'}
 };
@@ -165,7 +165,13 @@ function finderTaskCount(task){
   return finderCandidates(task,finderEvidenceMap(task)).length;
 }
 function finderBenchmark(task,settings){
-  if(task.id!=='reasoning')return FINDER_BENCHMARKS[task.id];
+  if(task.id!=='reasoning'){
+    const spec=FINDER_BENCHMARKS[task.id];
+    if(!spec||spec.cohort||spec.unranked)return spec;
+    const active=globalThis.CURRENT_BENCHMARKS_ACTIVE.find(b=>b.key===spec.metric);
+    if(!active)return null;
+    return {...spec,cohort:active.cohort,name:spec.name+' · '+formatDate(active.date)+(active.checkedOnly?' 확인':'')};
+  }
   const spec=REASONING_BOARDS.find(b=>b.metric===settings?.reasoningMetric)||REASONING_BOARDS[0];
   const board=hubBoard(spec);
   if(!board)return null;
