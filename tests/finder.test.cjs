@@ -177,7 +177,7 @@ test('general finder: uncapped media types, search, provider and access filters 
   assert.equal(run('finderTokenPrice({apiPricing:{status:"verified",currency:"USD",unit:"100만 토큰",rates:[{label:"입력",amount:.01}]}})'),.01);
 });
 
-test('2026-12-21 main cards, registered view and finder follow the same snapshots',()=>{
+test('2026-12-22 main cards, registered view and finder follow the same snapshots',()=>{
   const boards=run('hubBoards()');
   for(const [task,metric,id,expected] of [
     ['writing','arena','gemini-helium',1496],
@@ -189,13 +189,13 @@ test('2026-12-21 main cards, registered view and finder follow the same snapshot
     const pane=run(`finderEvidence(FINDER_TASKS.find(t=>t.id==='${task}'),{query:'',provider:'all',access:'all',sort:'latest',reasoningMetric:'${metric}'})`);
     assert.equal(pane.cohort,card.group.id);
     const match=pane.rows.find(x=>x.m.id===id).r;
-    assert.equal(match.checkedAt,'2026-12-21');
+    assert.equal(match.checkedAt,task==='reasoning'?'2026-12-22':'2026-12-21');
     assert.equal(Number(match.scoreText),expected);
     const html=run(`state.metric='${metric}';state.benchmarkCohort='';registeredBenchmarkView()`);
     assert(html.includes('value="'+pane.cohort+'" selected'));
   }
-  assert.equal(boards[0].group.id,'aa-v51-20261221');
-  assert.equal(run('AA_CURRENT.models[5][0]'),'gemini-helium');
+  assert.equal(boards[0].group.id,'aa-v51-20261222');
+  assert.equal(run('AA_CURRENT.models[7][0]'),'gemini-helium');
   assert.equal(run('modelById("chatgpt-skydive").recordType'),'configuration');
   assert.equal(run('BENCHMARK_ROWS.filter(r=>r.modelId==="chatgpt-skydive"&&r.benchmark.startsWith("hle")).length'),0);
 });
@@ -216,4 +216,57 @@ test('weekly records preserve license, dates, board boundaries and row identity'
   assert.equal(result.rows.find(r=>r.benchmark==='terminal41'&&r.modelId==='gemini-helium').harness,'Antigravity CLI');
   assert.equal(result.rows.find(r=>r.benchmark==='mmmuPro'&&r.modelId==='muse-glimmer-1-5').score,80.29);
   assert.equal(result.rows.find(r=>r.benchmark==='arenaTextKorean'&&r.modelId==='solar-pro-4').officialRank,118);
+});
+
+test('December 22 releases are searchable, correctly priced and replay-safe',()=>{
+  const ids=['gpt-ada','claude-opus-5-6','claude-sonnet-5-6'];
+  const [ada,opus,sonnet]=ids.map(id=>run('modelById("'+id+'")'));
+  assert.equal(ada.previewDate,'2026-12-21');
+  assert.equal(ada.releaseDate,null);
+  assert.equal(ada.apiDate,null);
+  assert.equal(ada.accessType,'research-only');
+  assert.equal(ada.apiPricing.status,'no-public-rate');
+  for(const [m,price] of [[opus,4],[sonnet,2]]){
+    assert.equal(m.apiModelId,m.id);
+    assert.equal(m.releaseDate,'2026-12-21');
+    assert.equal(m.apiDate,m.releaseDate);
+    assert.equal(m.previewDate,null);
+    assert.equal(m.apiPricing.source,'https://platform.claude.com/docs/en/models/'+m.id.slice(7)+'/overview');
+    assert.deepEqual(Array.from(m.apiPricing.rates,r=>r.amount),[price,price*5,price/20,price*1.25,price*2]);
+    assert.equal(run('finderTokenPrice(modelById("'+m.id+'"))'),price);
+  }
+  for(const [i,q] of ['gpt ada','오퍼스 5.6','claude-sonnet-5-6'].entries()){
+    const found=run(`(()=>{ const saved={...state}; try{
+      Object.assign(state,{catalogQuery:'${q}',route:'catalog',catalogRegion:'all',catalogCategory:'all',catalogAccess:'all'});
+      const ids=catalogList().map(m=>m.id);
+      state.route='opensource';
+      return [ids,catalogList().length];
+    }finally{Object.assign(state,saved)}})()`);
+    assert.deepEqual(Array.from(found[0]),[ids[i]]);
+    assert.equal(found[1],0);
+  }
+  const snapshot='JSON.stringify([MODELS,BENCHMARK_ROWS,BENCHMARK_SNAPSHOTS,CURRENT_BENCHMARKS_ACTIVE,AA_CURRENT])';
+  const before=run(snapshot);
+  run('applyWeekly20261222(MODELS,METRICS,BENCHMARK_ROWS,BENCHMARK_SNAPSHOTS)');
+  assert.equal(run(snapshot)===before,true);
+});
+test('December 22 provider runs never fill blank independent scores',()=>{
+  const score=(task,pick,id)=>run(`finderEvidence(FINDER_TASKS.find(t=>t.id==='${task}'),{
+    ...finderGeneralSettings(FINDER_TASKS.find(t=>t.id==='${task}')), ${task}Metric:'${pick}'
+  }).rows.find(x=>x.m.id==='${id}').r?.score`);
+  const o='claude-opus-5-6',s='claude-sonnet-5-6',a='gpt-ada';
+  assert.equal(score('reasoning','hleDiamondReasoning',o),82.2);
+  assert.equal(score('reasoning','hleDiamondReasoning',s),undefined);
+  assert.equal(score('reasoning','hleDiamond',o),75.9);
+  assert.equal(score('reasoning','anthropic-56-hleDiamond-20261221',o),78.5);
+  assert.equal(score('reasoning','anthropic-56-hleDiamondTools-20261221',s),84.3);
+  assert.equal(score('reasoning','gdpx',a),33.6);
+  assert.equal(score('reasoning','openai-ada-gpqa-20261221',a),96.97);
+  assert.equal(score('coding','terminal41',o),undefined);
+  assert.equal(score('coding','anthropic-56-terminal41-20261221',o),73);
+  assert.equal(score('coding','anthropic-56-frontierCode20-20261221',s),52.1);
+  assert.equal(run('indexPosition(59)'),4);
+  assert.equal(run('AA_CURRENT.models.find(x=>x[0]==="claude-sonnet-5-6")[3]'),59);
+  assert.equal(run('BENCHMARK_ROWS.find(r=>r.modelId==="gpt-ada"&&r.benchmark==="gdpxChip").score'),37.1);
+  assert(run('BENCHMARK_ROWS.filter(r=>r.checkedAt==="2026-12-22").every(r=>r.evaluationDate===null&&r.harness&&r.tools&&r.reasoningBudget&&r.benchmarkVersion)'));
 });
