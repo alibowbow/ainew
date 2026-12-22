@@ -1193,7 +1193,7 @@ const refreshBoards = get('CURRENT_BENCHMARKS');
 assert.equal(refreshBoards.length,14);
 assert(refreshBoards.every(board=>rows.filter(row=>row.cohort===board.cohort).length===board.entries.length));
 assert(get('benchmarkCurrentLinks().includes("code-arena-index-20261118")'));
-assert(get('benchmarkCurrentLinks().includes("vals-science-20261118")'));
+assert(get('benchmarkCurrentLinks().includes("vals-science-20261221")')); // refreshed 2026-12-22
 get('state.benchmarkViewMode="registered";state.metric="terminal41";state.benchmarkCohort="";state.benchmarkPage=1');
 const terminalView=get('benchmarkView()');
 assert(terminalView.includes('68.2%')&&terminalView.includes('Codex'));

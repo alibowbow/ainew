@@ -24,6 +24,8 @@
 | Agent Arena | 2026-12-15 | 2026-12-18 | 위와 같음 |
 | AA Image Arena · 오픈 웨이트 전체 | 2026-09-27 | 2026-12-22 (24개 행) | [AA](https://artificialanalysis.ai/image/leaderboard/text-to-image/open-weights) |
 | AA Image Arena · 오픈 웨이트 편집 | 2026-09-28 | 2026-12-22 (9개 행) | [AA](https://artificialanalysis.ai/image/leaderboard/editing/open-weights) |
+| Vals Index | 2.2 · 2026-11-18 | 2.3 · 2026-12-21 (39개 행) | [Vals](https://www.vals.ai/benchmarks/vals_index) |
+| Vals Science Index | 2026-11-18 | 2026-12-21 (35개 행) | [Vals](https://www.vals.ai/benchmarks/science_index) |
 
 ## 원본이 바뀌지 않아 그대로 둔 보드
 
@@ -35,6 +37,8 @@
 
 AA가 11~12월에 평가 중단으로 표시했지만 2026년 11월 모델까지 들어 있는 보드는 마지막 스냅샷으로 남겼습니다. 대상은 GDPval-AA, AA-LCR, SciCode, HLE, CritPt, FrontierCode 1.1, Terminal-Bench 2.1·4.0입니다.
 
+Vals Index 2.2는 2026-12-09에 2.3이 공개되며 대체돼 마지막 스냅샷으로 남겼고, 주요 평가 목록에서는 2.3으로 바꿨습니다. Mercury 3(Inception)는 리더보드 참가 항목으로 추가했습니다.
+
 ## 확인하지 못한 보드
 
-Vals Index와 Code Arena Index는 이 환경에서 원본 사이트(vals.ai, arena.ai)에 접속할 수 없어 갱신 여부를 확인하지 못했습니다.
+Code Arena Index는 arena.ai가 자동 요청을 403으로 막아 갱신 여부를 확인하지 못했습니다.
