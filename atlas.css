@@ -98,7 +98,7 @@ summary{cursor:pointer}
 .theme-toggle{display:grid;place-items:center;width:36px;height:36px;flex:none;border-radius:8px;color:var(--ink-2)}
 .theme-toggle:hover{background:var(--hover)}
 .theme-toggle .i{width:18px;height:18px}
-.stage[data-route=history] .search-wrap,.stage[data-route=overview] .search-wrap{display:none}
+.stage[data-route=history] .search-wrap,.stage[data-route=overview] .search-wrap,.stage[data-own-search] .search-wrap{display:none}
 main{position:relative;min-height:55vh;outline:none}
 
 /* ---------- Page titles ---------- */
