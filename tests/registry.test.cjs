@@ -17,7 +17,7 @@ for (const [, attributes, content] of scripts) {
 // 2026-12-17: weekly review, dated leaderboard packs and the rebuilt AA overview list.
 // 2026-12-18: weekly review, AA boards that changed since 12-17 and the full Decision Index.
 const CURRENT_PACKS=['applyWeekly20261217','applyAaEvals20261217','applyAaMedia20261217','applyLeaderboards20261217','applyRoboticsBench20261217','applyAaCurrent20261217',
-  'applyWeekly20261218','applyAaUpdate20261218','applyCurrent20261218','applyAaReasoning20261219','applyWeekly20261219','applyWeekly20261221','applyWeekly20261222','applySourceReview20261218','applyPricing20261220','applyPricing20261222','applyTaxonomy20261220']
+  'applyWeekly20261218','applyAaUpdate20261218','applyCurrent20261218','applyAaReasoning20261219','applyWeekly20261219','applyWeekly20261221','applyWeekly20261222','applySourceReview20261218','applyPricing20261220','applyPricing20261222','applyPriceCorrections20261222','applyTaxonomy20261220','applyCatalog20261221']
   .map(name=>name+'(MODELS,METRICS,BENCHMARK_ROWS,BENCHMARK_SNAPSHOTS)');
 // Dated packs hold ~10k rows. Historical replays below scan BENCHMARK_ROWS linearly, so the
 // 2026-12-17/18 rows are lifted out before a replay and written back by CURRENT_PACKS afterwards.
@@ -314,7 +314,7 @@ assert(get('comparisonBenchmarks([modelById('+JSON.stringify(unscored.id)+')]).i
 console.log('All-source coverage, pagination, empty states and benchmark comparison: pass');
 
 // Weekly additions: no guessed dates, no open-world/open-source confusion.
-assert.equal(models.length,547); // 2026-12-22: GPT-Ada preview and both Claude 5.6 models
+assert.equal(models.length,691); // 2026-12-22: GPT-Ada preview and both Claude 5.6 models; 2026-12-21 catalog update: + 144
 assert.equal(models.filter(m=>m.category==='robotics').length,69);
 for (const id of ["mai-transcribe-2-5","medgemma-2-e4b","medgemma-2-26b-a4b","amazon-ergo-1-0","molmo-3-4b","molmo-3-8b","gemini-4-live","gemini-4-live-translate","cellgemma-e4b"]) assert(modelByIdTest(id), `Missing ${id}`);
 function modelByIdTest(id) { return models.find(m => m.id === id); }
@@ -347,7 +347,7 @@ get('state.catalogPage=1;state.catalogCategory="all"');
   const grouped=get('CATEGORY_GROUPS.flatMap(g=>g[2])');
   assert.equal(JSON.stringify([...grouped].sort()),JSON.stringify([...labels].sort()));
   assert.equal(new Set(grouped).size,grouped.length);
-  assert.equal(JSON.stringify(get('NAV_ROUTES')),JSON.stringify(['overview','catalog','finder','benchmarks','history']));
+  assert.equal(JSON.stringify(get('NAV_ROUTES')),JSON.stringify(['overview','catalog','finder','benchmarks','pricing','labs','trends','history','guide']));
   assert.equal(get('(()=>{location.hash="#/media";const r=routeNow();location.hash="#/catalog";return r})()'),'catalog');
   for(const [id,category] of [['wemm-video-9b','multimodal'],['pplx-decider-v1-3','decision'],['lfm3-d1-2b','decision'],['gemini-2-5-pro','reasoning'],['llama-4-scout','multimodal']])
     assert.equal(get(`modelById("${id}").category`),category,id);
@@ -431,7 +431,7 @@ for(const [id,apiId,languages] of [
   assert(m.highlight.includes(languages));
   assert(!get('isOpenModel(modelById('+JSON.stringify(id)+'))'));
 }
-assert.equal(openCount,233); // 2026-12-21: 8 more open-weight checkpoints
+assert.equal(openCount,305); // 2026-12-21: + 72 open-weight models from the catalog update
 get('state.route="catalog";state.catalogCategory="voice";state.catalogRegion="all";state.catalogAccess="all";state.catalogQuery=""');
 assert(get('catalogList().some(m=>m.id==="gemini-3-8-flash-tts")'));
 assert(get('catalogList().some(m=>m.id==="gemini-3-8-flash-lite-tts")'));
@@ -665,7 +665,7 @@ assert(launchPanel.includes('low <b>42</b>'));
 assert(launchPanel.includes('max <b>52</b>'));
 assert(launchPanel.includes('aa-current-score\">53</td>'));
 assert(css.includes('.modal-head{position:sticky;top:0;'));
-assert(html.includes('atlas.css?v=20261221.5'),'stylesheet URL must invalidate old cached CSS');
+assert(html.includes('atlas.css?v=20261222.1'),'stylesheet URL must invalidate old cached CSS');
 assert(html.includes('aa-index-2026-10-01.js?v=1'),'score data URL must invalidate old cached JS');
 assert(html.includes('launches-2026-10-01.js?v=2'),'launch data URL must invalidate old cached JS');
 assert.equal((html.match(/aria-label="(?:상세|비교) 창 닫기">닫기/g)||[]).length,2);
@@ -1590,7 +1590,7 @@ console.log('December 18 packs, decision board and new records: pass');
   const helium=models.find(m=>m.id==='gemini-helium');
   assert.equal(helium.releaseDate,'2026-12-18');
   assert.equal(helium.apiPricing.status,'verified');
-  assert.equal(helium.apiPricing.rates.map(r=>r.amount).join(','),'1.5,7.5');
+  assert.equal(helium.apiPricing.rates.map(r=>r.amount).join(','),'1.5,7.5,0.075'); // cached-input rate added by applyPricing20261222
   assert.equal(dec19.find(r=>r.modelId==='gemini-helium'&&r.benchmark==='aaIntelligenceV51'&&r.modelVariant==='Xhigh').score,55);
   const gptLive=models.find(m=>m.id==='gpt-live-1-2');
   assert.equal(gptLive.releaseDate,'2026-12-18');
