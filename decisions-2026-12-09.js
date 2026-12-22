@@ -519,7 +519,8 @@ const DECISION_NATIVE = {
   'clef-omni':'https://developers.cloudflare.com/workers-ai/models/clef-omni/',
   'd1.3-ultra':'https://vercel.com/ai-gateway/models/liquid/d1.3-ultra',
 };
-const DECISION_IDS = {'microsoft-decision-1.1':'microsoft-decision-1-1','d1.2':'d1-2','d1.2-ultra':'d1-2-ultra','d1.3-ultra':'d1-3-ultra'};
+// The free OpenRouter routes are the same open-weight models the catalog already lists.
+const DECISION_IDS = {'pplx-decider-v1.3:free':'pplx-decider-v1-3','pplx-decider-flash-v1.3:free':'pplx-decider-flash-v1-3','microsoft-decision-1.1':'microsoft-decision-1-1','d1.2':'d1-2','d1.2-ultra':'d1-2-ultra','d1.3-ultra':'d1-3-ultra'};
 const DECISION_INPUT = {text:'텍스트',image:'이미지',audio:'음성',video:'영상',file:'파일'};
 const DECISION_COHORT = 'aa-decision-v21-20261209';
 
