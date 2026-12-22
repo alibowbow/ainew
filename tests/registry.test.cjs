@@ -17,7 +17,7 @@ for (const [, attributes, content] of scripts) {
 // 2026-12-17: weekly review, dated leaderboard packs and the rebuilt AA overview list.
 // 2026-12-18: weekly review, AA boards that changed since 12-17 and the full Decision Index.
 const CURRENT_PACKS=['applyWeekly20261217','applyAaEvals20261217','applyAaMedia20261217','applyLeaderboards20261217','applyRoboticsBench20261217','applyAaCurrent20261217',
-  'applyWeekly20261218','applyAaUpdate20261218','applyCurrent20261218','applyAaReasoning20261219','applyWeekly20261219','applyWeekly20261221','applyWeekly20261222','applySourceReview20261218','applyPricing20261220','applyPricing20261222','applyPriceCorrections20261222','applyTaxonomy20261220','applyBenchRefresh20261222','applyCatalog20261221']
+  'applyWeekly20261218','applyAaUpdate20261218','applyCurrent20261218','applyAaReasoning20261219','applyWeekly20261219','applyWeekly20261221','applyWeekly20261222','applySourceReview20261218','applyPricing20261220','applyPricing20261222','applyPriceCorrections20261222','applyTaxonomy20261220','applyBenchRefresh20261222','applyCatalog20261221','applyProfiles20261222']
   .map(name=>name+'(MODELS,METRICS,BENCHMARK_ROWS,BENCHMARK_SNAPSHOTS)');
 // Dated packs hold ~10k rows. Historical replays below scan BENCHMARK_ROWS linearly, so the
 // 2026-12-17/18 rows are lifted out before a replay and written back by CURRENT_PACKS afterwards.
@@ -437,7 +437,7 @@ for(const [id,apiId,languages] of [
   assert(m.highlight.includes(languages));
   assert(!get('isOpenModel(modelById('+JSON.stringify(id)+'))'));
 }
-assert.equal(openCount,305); // 2026-12-21: + 72 open-weight models from the catalog update
+assert.equal(openCount,306); // 2026-12-21: + 72 from the catalog update; 2026-12-22: Kimi K3.1 Pro weights confirmed
 get('state.route="catalog";state.catalogCategory="voice";state.catalogRegion="all";state.catalogAccess="all";state.catalogQuery=""');
 assert(get('catalogList().some(m=>m.id==="gemini-3-8-flash-tts")'));
 assert(get('catalogList().some(m=>m.id==="gemini-3-8-flash-lite-tts")'));
@@ -671,7 +671,7 @@ assert(launchPanel.includes('low <b>42</b>'));
 assert(launchPanel.includes('max <b>52</b>'));
 assert(launchPanel.includes('aa-current-score\">53</td>'));
 assert(css.includes('.modal-head{position:sticky;top:0;'));
-assert(html.includes('atlas.css?v=20261222.1'),'stylesheet URL must invalidate old cached CSS');
+assert(html.includes('atlas.css?v=20261222.2'),'stylesheet URL must invalidate old cached CSS');
 assert(html.includes('aa-index-2026-10-01.js?v=1'),'score data URL must invalidate old cached JS');
 assert(html.includes('launches-2026-10-01.js?v=2'),'launch data URL must invalidate old cached JS');
 assert.equal((html.match(/aria-label="(?:상세|비교) 창 닫기">닫기/g)||[]).length,2);
@@ -879,7 +879,7 @@ const k31=models.find(m=>m.id==='kimi-k3-1-pro');
 const boltE4=models.find(m=>m.id==='nemotron-3-5-bolt-e4b-4gb');
 assert(k31&&boltE4,'missing October 26 models');
 assert.equal(k31.releaseDate,'2026-10-23');assert.equal(k31.apiDate,'2026-10-23');assert.equal(k31.weightsDate,null);
-assert.equal(k31.plannedWeightsDate,'2026-11-04');assert.equal(k31.accessType,'api-only');assert.equal(get('isOpenModel(modelById("kimi-k3-1-pro"))'),false);
+assert.equal(k31.plannedWeightsDate,'2026-11-04');assert.equal(k31.accessType,'open-weights');assert.equal(get('isOpenModel(modelById("kimi-k3-1-pro"))'),true); // weights confirmed 2026-12-22
 assert.deepEqual(Array.from(k31.apiPricing.rates,r=>r.amount),[2,10,2,0.2,4,20,4,0.2]);
 assert.equal(boltE4.releaseDate,'2026-10-23');assert.equal(boltE4.apiDate,'2026-10-23');assert.equal(boltE4.weightsDate,'2026-10-23');
 assert.equal(boltE4.accessType,'open-weights');assert.equal(boltE4.license,'OpenMDW-1.1 · Gemma 4 기반 Apache-2.0 조건');
@@ -897,7 +897,7 @@ assert.equal(get('BENCHMARK_SNAPSHOTS.filter(s=>s.id&&s.id.startsWith("review-20
 assert.equal(get('BENCHMARK_SNAPSHOTS.find(s=>s.id==="review-2026-10-26-arena").snapshotDate'),'2026-10-22');
 get('state.route="opensource";state.catalogCategory="all";state.catalogRegion="all";state.catalogAccess="all";state.catalogQuery=""');
 assert(get('catalogList().some(m=>m.id==="nemotron-3-5-bolt-e4b-4gb")'));
-assert(!get('catalogList().some(m=>m.id==="kimi-k3-1-pro")'));
+assert(get('catalogList().some(m=>m.id==="kimi-k3-1-pro")'));
 get('state.route="catalog"');assert.equal(get('catalogList().length'),models.length);
 get('state.route="benchmarks";state.benchmarkViewMode="artificial-analysis"');
 const october26DefaultBench=get('benchmarkView()');
@@ -1676,4 +1676,20 @@ console.log('December 18 packs, decision board and new records: pass');
   get('state.historyEra="all"');
   get('location.hash="#/catalog"');
   console.log('History detail pages (94 events, diagrams, links) and era tabs: pass');
+}
+
+{
+  // Flagship profiles: every profile resolves to a model and fills the fields the modal shows.
+  const profiles=get('MODEL_PROFILES_20261222');
+  for(const id of Object.keys(profiles)){
+    const m=get(`MODELS.find(m=>m.id==="${id}")`);
+    assert(m&&m.profile,id+' has a profile');
+    assert(m.profile.summary&&m.profile.strengths.length>=2&&m.profile.limits&&m.profile.use,id+' profile is complete');
+    assert(m.highlight.length>=15,id+' highlight tells the model apart');
+  }
+  const html=get('modelProfileHtml(MODELS.find(m=>m.id==="claude-opus-5-6"),esc)');
+  for(const label of ['잘하는 일','달라진 점','주의할 점','어울리는 일'])assert(html.includes(label));
+  assert.equal(get('modelProfileHtml({},esc)'),'');
+  assert.equal(get('MODELS.find(m=>m.id==="kimi-k3-1-pro").accessType'),'open-weights');
+  console.log('Flagship model profiles: pass');
 }
