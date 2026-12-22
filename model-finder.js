@@ -29,6 +29,29 @@ const FINDER_BENCHMARKS = {
   vision:{metric:'mmmu',cohort:'qwen4-provider-20261204',name:'멀티모달 모델 카탈로그',note:'텍스트만 생성하는 모델과 구분해, 이미지·영상 등 입력 사양을 확인할 후보를 제시합니다.',unranked:true},
   robotics:{metric:'roboLab120',cohort:'robolab120-20261217',name:'NVIDIA RoboLab-120',note:'Isaac Sim 시뮬레이션의 120개 언어 지시 조작 과제 성공률이에요. 실제 로봇 성능과는 다를 수 있습니다.'}
 };
+// Switching the source must also switch the cohort. Never fill a blank cell
+// with a provider run when an independent leaderboard is selected.
+const FINDER_ALTERNATIVES={
+  reasoning:[
+    {metric:'gpqa',cohort:'openai-ada-gpqa-20261221',name:'GPQA Diamond · OpenAI',note:'OpenAI의 GPT-Ada 시스템 카드에 실린 무도구 과학 평가입니다.'},
+    {metric:'hleDiamond',cohort:'anthropic-56-hleDiamond-20261221',name:'HLE 전체 · Anthropic 무도구',note:'Anthropic 자체 평가 1,000문항 · Opus 5.5 채점 · 문항당 980K 토큰입니다.'},
+    {metric:'hleDiamondTools',cohort:'anthropic-56-hleDiamondTools-20261221',name:'HLE 전체 · Anthropic 도구 사용',note:'Anthropic 자체 평가 1,000문항 · Opus 5.5 채점 · 웹 검색과 코드 실행을 허용합니다.'}
+  ],
+  coding:[
+    {metric:'terminal41',cohort:'anthropic-56-terminal41-20261221',name:'Terminal-Bench 4.1 · Anthropic',note:'Claude Code --bare · 오프라인 66과제 · 과제당 10회 · Max 설정입니다.'},
+    {metric:'frontierCode20',cohort:'anthropic-56-frontierCode20-20261221',name:'FrontierCode 2.0 Main',note:'Anthropic 발표 · 132과제를 각 5회 평가한 모델별 최고 설정입니다.'}
+  ]
+};
+function finderCompareControl(task,f){
+  const extra=FINDER_ALTERNATIVES[task.id];
+  if(!extra)return '';
+  const reasoning=task.id==='reasoning';
+  const standard=reasoning?REASONING_BOARDS.map(b=>[b.metric,b.title+(b.publisher?'':' · AA')]):
+    [['terminal41','Terminal-Bench 4.1 · 공식']];
+  const options=standard.concat(extra.map(b=>[b.cohort,b.name]));
+  const value=(reasoning?f.reasoningMetric:f.codingMetric)||standard[0][0];
+  return `<label>비교 평가<select id="${reasoning?'finderReasoningMetric':'finderCodingMetric'}">${finderOptionList(options,value)}</select></label>`;
+}
 function finderHash(){
   const [,q='']=location.hash.split('?');
   const key=new URLSearchParams(q).get('task');
@@ -165,6 +188,9 @@ function finderTaskCount(task){
   return finderCandidates(task,finderEvidenceMap(task)).length;
 }
 function finderBenchmark(task,settings){
+  const selection=task.id==='reasoning'?settings?.reasoningMetric:settings?.codingMetric;
+  const extra=FINDER_ALTERNATIVES[task.id]?.find(b=>b.cohort===selection);
+  if(extra)return extra;
   if(task.id!=='reasoning'){
     const spec=FINDER_BENCHMARKS[task.id];
     if(!spec||spec.cohort||spec.unranked)return spec;
@@ -176,7 +202,7 @@ function finderBenchmark(task,settings){
   const board=hubBoard(spec);
   if(!board)return null;
   return {metric:spec.metric,name:spec.title,cohort:board.group.id,
-    note:`${spec.what} · Artificial Analysis · ${formatDate(board.group.date)} 확인.`};
+    note:`${spec.what} · ${spec.publisher||'Artificial Analysis'} · ${formatDate(board.group.date)} 확인.`};
 }
 function finderEvidenceMap(task,spec=finderBenchmark(task,finderGeneralSettings(task))){
   const match=new Map();
@@ -213,7 +239,7 @@ function finderEvidence(task,settings=finderGeneralSettings(task)){
     if(settings.access==='priced'&&m.apiPricing?.status!=='verified')return false;
     if(settings.access!=='priced'&&!accessMatches(m,settings.access))return false;
     if(!query.length)return true;
-    const hay=finderSearchKey([m.name,m.id,m.family,m.provider,m.modality,m.highlight,CATEGORY_LABELS[m.category]].join(' '));
+    const hay=finderSearchKey([m.name,m.id,...(m.aliases||[]),m.family,m.provider,m.modality,m.highlight,CATEGORY_LABELS[m.category]].join(' '));
     const modelKey=finderSearchCompact(m.name)+':'+finderSearchCompact(m.id);
     return query.every(token=>hay.includes(token)||(finderSearchCompact(token)&&modelKey.includes(finderSearchCompact(token))));
   }).map(m=>({m,r:scores.get(m.id)||null})).sort((a,b)=>{
@@ -270,7 +296,7 @@ function finderGeneralView(task){
      <a class="source-link" href="#/catalog" data-route="catalog" data-category="${esc(task.id==='media'?'group:media':d.category)}">카탈로그에서 ${esc(categoryLabel(task.id==='media'?'group:media':d.category))} 전체 보기 →</a></header>
     <div class="finder-controls finder-general-controls">
       <label>모델 검색<input id="finderQuery" type="search" autocomplete="off" placeholder="모델명·제공사·기능" value="${esc(f.query)}"></label>
-      ${task.id==='reasoning'?`<label>비교 평가<select id="finderReasoningMetric">${finderOptionList(REASONING_BOARDS.map(b=>[b.metric,b.title]),d.metric)}</select></label>`:''}
+      ${finderCompareControl(task,f)}
       ${task.id==='media'?`<label>미디어 유형<select id="finderMedia">${finderOptionList(FINDER_MEDIA,f.media)}</select></label>`:''}
       <label>제공사<select id="finderProvider">${finderOptionList([['all','모든 제공사'],...d.providers.map(p=>[p,p])],f.provider)}</select></label>
       <label>접근 방식<select id="finderGeneralAccess">${finderOptionList(FINDER_ACCESS,f.access)}</select></label>
@@ -312,7 +338,7 @@ function finderSetControl(target){
   if(settings[target.id]){
     state.finder[settings[target.id]]=target.value;state.finder.all=false;render('#'+target.id);return true;
   }
-  const general={finderMedia:'media',finderProvider:'provider',finderGeneralAccess:'access',finderGeneralSort:'sort',finderReasoningMetric:'reasoningMetric'};
+  const general={finderMedia:'media',finderProvider:'provider',finderGeneralAccess:'access',finderGeneralSort:'sort',finderReasoningMetric:'reasoningMetric',finderCodingMetric:'codingMetric'};
   if(general[target.id]){
     const f=finderGeneralSettings(finderHash());
     f[general[target.id]]=target.value;
