@@ -188,10 +188,12 @@ function applyWeekly20261222(models,metrics,rows,snapshots){
       {name:adjusted?null:'HealthBench Professional · 원점수',domain:'agent'});
   }
   applyBenchPack({checkedAt,metrics:additions,boards},models,metrics,rows,snapshots);
+  // Only this pack's own cohorts: later packs checked the same day must not be rewritten on a replay.
+  const own=new Set(boards.map(b=>b.cohort));
 
   const byGdp=new Map(gdpx.map(([id,v])=>[id,v.split(' · ')]));
   for(const r of rows){
-    if(r.checkedAt!==checkedAt)continue;
+    if(r.checkedAt!==checkedAt||!own.has(r.cohort))continue;
     if(r.cohort==='gdpx-20261221'){
       const [harness,effort]=byGdp.get(r.modelId);
       r.harness=harness||'세부 하니스 미공개';
