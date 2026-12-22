@@ -17,7 +17,7 @@ for (const [, attributes, content] of scripts) {
 // 2026-12-17: weekly review, dated leaderboard packs and the rebuilt AA overview list.
 // 2026-12-18: weekly review, AA boards that changed since 12-17 and the full Decision Index.
 const CURRENT_PACKS=['applyWeekly20261217','applyAaEvals20261217','applyAaMedia20261217','applyLeaderboards20261217','applyRoboticsBench20261217','applyAaCurrent20261217',
-  'applyWeekly20261218','applyAaUpdate20261218','applyCurrent20261218','applyAaReasoning20261219','applyWeekly20261219','applyWeekly20261221','applyWeekly20261222','applySourceReview20261218','applyPricing20261220','applyTaxonomy20261220','applyCatalog20261221']
+  'applyWeekly20261218','applyAaUpdate20261218','applyCurrent20261218','applyAaReasoning20261219','applyWeekly20261219','applyWeekly20261221','applyWeekly20261222','applySourceReview20261218','applyPricing20261220','applyPricing20261222','applyPriceCorrections20261222','applyTaxonomy20261220','applyCatalog20261221']
   .map(name=>name+'(MODELS,METRICS,BENCHMARK_ROWS,BENCHMARK_SNAPSHOTS)');
 // Dated packs hold ~10k rows. Historical replays below scan BENCHMARK_ROWS linearly, so the
 // 2026-12-17/18 rows are lifted out before a replay and written back by CURRENT_PACKS afterwards.
@@ -347,7 +347,7 @@ get('state.catalogPage=1;state.catalogCategory="all"');
   const grouped=get('CATEGORY_GROUPS.flatMap(g=>g[2])');
   assert.equal(JSON.stringify([...grouped].sort()),JSON.stringify([...labels].sort()));
   assert.equal(new Set(grouped).size,grouped.length);
-  assert.equal(JSON.stringify(get('NAV_ROUTES')),JSON.stringify(['overview','catalog','finder','benchmarks','history']));
+  assert.equal(JSON.stringify(get('NAV_ROUTES')),JSON.stringify(['overview','catalog','finder','benchmarks','pricing','labs','trends','history','guide']));
   assert.equal(get('(()=>{location.hash="#/media";const r=routeNow();location.hash="#/catalog";return r})()'),'catalog');
   for(const [id,category] of [['wemm-video-9b','multimodal'],['pplx-decider-v1-3','decision'],['lfm3-d1-2b','decision'],['gemini-2-5-pro','reasoning'],['llama-4-scout','multimodal']])
     assert.equal(get(`modelById("${id}").category`),category,id);
@@ -665,7 +665,7 @@ assert(launchPanel.includes('low <b>42</b>'));
 assert(launchPanel.includes('max <b>52</b>'));
 assert(launchPanel.includes('aa-current-score\">53</td>'));
 assert(css.includes('.modal-head{position:sticky;top:0;'));
-assert(html.includes('atlas.css?v=20261221.5'),'stylesheet URL must invalidate old cached CSS');
+assert(html.includes('atlas.css?v=20261222.1'),'stylesheet URL must invalidate old cached CSS');
 assert(html.includes('aa-index-2026-10-01.js?v=1'),'score data URL must invalidate old cached JS');
 assert(html.includes('launches-2026-10-01.js?v=2'),'launch data URL must invalidate old cached JS');
 assert.equal((html.match(/aria-label="(?:상세|비교) 창 닫기">닫기/g)||[]).length,2);
@@ -720,7 +720,8 @@ assert.equal(rows.filter(r=>r.modelId==='mimo-v2-6-distill-qwen-9b').length,11);
 assert.equal(metrics.museStreamingFinalWer.direction,'lower');
 assert.equal(rows.find(r=>r.modelId==='muse-voice-transcribe'&&r.benchmark==='museStreamingFinalWer').score,3.1);
 assert.equal(rows.find(r=>r.modelId==='gemini-3-8-live-extended-thinking'&&r.benchmark==='aaSpeechToSpeechQuality').score,82.6);
-assert.equal(models.find(m=>m.id==='solar-mini-4').apiPricing.rates[0].amount,0.10);
+assert.equal(models.find(m=>m.id==='solar-mini-4').apiPricing.rates[0].amount,0.05); // applied rate since 2026-10-11
+assert.deepEqual(Array.from(models.find(m=>m.id==='solar-pro-4').apiPricing.rates,r=>r.amount),[0.15,0.6,0.03]);
 assert.equal(effortScores('solar-mini-4')['provider default'],24);
 assert.equal(rows.find(r=>r.modelId==='solar-mini-4'&&r.benchmark==='aaIntelligenceQuoted432').score,24.1);
 assert.equal(models.find(m=>m.id==='mercury-voice').category,'reasoning','Mercury Voice is a text LLM in a voice pipeline');
@@ -923,8 +924,11 @@ const lfm3=models.filter(m=>m.family==='LFM3');
 assert.equal(lfm3.length,6);
 assert(lfm3.every(m=>m.weightsDate==='2026-10-27'&&m.accessType==='open-weights'&&m.license==='LFM Open License v1.0'));
 assert.equal(argon.availabilityUpdateDate,'2026-10-13');
-assert.deepEqual(Array.from(argon.apiPricing.rates,r=>r.amount),[2,10]);
-assert.deepEqual(Array.from(argon.apiPricing.standardRates,r=>r.amount),[4,20]);
+// 2026-12-22: the launch price ended on November 30, so the standard rate is the current one.
+assert.deepEqual(Array.from(argon.apiPricing.rates,r=>r.amount),[4,20,0.2]);
+assert.deepEqual(Array.from(carbon.apiPricing.rates,r=>r.amount),[4,20,0.2]);
+assert.deepEqual(Array.from(models.find(m=>m.id==='gpt-5-6').apiPricing.rates,r=>r.amount),[5,30,0.5,6.25,12.5]);
+assert.equal(argon.apiPricing.standardRates,undefined);
 const v5=rows.filter(r=>r.benchmark==='aaIntelligenceV5'&&r.cohort==='aa-v5-checked-20261031');
 assert.equal(v5.length,7);
 assert(v5.every(r=>r.benchmarkVersion.endsWith('v5.0')&&r.cohort==='aa-v5-checked-20261031'));
@@ -1586,7 +1590,7 @@ console.log('December 18 packs, decision board and new records: pass');
   const helium=models.find(m=>m.id==='gemini-helium');
   assert.equal(helium.releaseDate,'2026-12-18');
   assert.equal(helium.apiPricing.status,'verified');
-  assert.equal(helium.apiPricing.rates.map(r=>r.amount).join(','),'1.5,7.5');
+  assert.equal(helium.apiPricing.rates.map(r=>r.amount).join(','),'1.5,7.5,0.075'); // cached-input rate added by applyPricing20261222
   assert.equal(dec19.find(r=>r.modelId==='gemini-helium'&&r.benchmark==='aaIntelligenceV51'&&r.modelVariant==='Xhigh').score,55);
   const gptLive=models.find(m=>m.id==='gpt-live-1-2');
   assert.equal(gptLive.releaseDate,'2026-12-18');

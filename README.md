@@ -7,6 +7,10 @@ Model Atlas is a zero-build static catalog for AI history, models, modalities, a
 - Global AI history from the Dartmouth proposal/workshop through deep learning, AlphaGo, Transformer, foundation models, reasoning, and agents
 - Source-linked model releases, previews, and research announcements, with separate availability milestones
 - 3D asset/model generation across text-to-3D, image-to-3D, reconstruction, PBR, and controllable 3D workflows
+- API pricing: a token price table with a usage calculator, price against performance, media prices and dated price changes; currencies are never converted
+- AI companies: 38 sourced profiles with product lines, milestones, monthly releases and every registered model, plus the remaining developers
+- Trends computed from the registry: releases, best scores and falling prices over time, open-weights share and context length
+- A guide of 16 short articles with diagrams and paper or vendor sources, and a searchable glossary of 77 terms
 - Search, year/family filters, release sorting, model detail modal, and pinned comparison
 - A main-benchmark hub (55 curated boards in 11 domains) over 13,000 condition-specific scores: full Artificial Analysis LLM and media boards, LMArena, SWE-bench, τ-bench, MathArena, LiveBench, GAIA, Vectara and 21 robotics leaderboards
 - Robotics foundation models (VLA, world-action and robot foundation models) as a catalog category, a model-picker task and a benchmark domain
@@ -17,6 +21,7 @@ Model Atlas is a zero-build static catalog for AI history, models, modalities, a
 ## Design
 
 - The compact masthead uses the same navigation on every route. Narrow layouts place navigation on a second row.
+- Nine menus: 개요 · 카탈로그 · 추천 · 벤치마크 · 가격 · 기업 · 트렌드 · 역사 · 가이드. The last-added four register themselves through `pages.js`; `charts.js` draws their charts and `pages.css` holds their styles.
 - The overview puts model search, recent releases and the Intelligence Index first. Category links and the monthly release chart follow.
 - Model details and theme changes progressively enhance with the View Transitions API.
 - `prefers-reduced-motion`, `prefers-reduced-transparency`, `prefers-contrast` and forced colors are respected. Pretendard Variable loads from jsDelivr and falls back to system fonts offline.
