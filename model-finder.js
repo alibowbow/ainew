@@ -138,7 +138,7 @@ function finderDecisionView(){
       <label>호출 횟수<input id="finderCalls" type="number" inputmode="numeric" min="1" max="10000000" step="1" value="${f.calls}"></label>
     </div>
     <div class="finder-table-wrap" role="region" aria-label="판정·라우팅 모델 비교" tabindex="0">
-      <table class="finder-table"><caption>${n}개 중 ${shown.length}개 표시 · ${formatDate(DECISION_CHECKED)} 확인</caption>
+      <table class="finder-table"><caption>${n}개 중 ${shown.length}개 표시 · ${formatDate(result.reduce((at,m)=>(m.decision.checkedAt||'')>at?m.decision.checkedAt:at,DECISION_CHECKED))} 확인</caption>
         <thead><tr><th scope="col">모델</th><th scope="col">주로 쓸 곳 · 입력</th><th scope="col">AA 점수</th><th scope="col">AA 지연</th><th scope="col">입력 / 100만</th><th scope="col">내 작업 비용</th><th scope="col">비교·원문</th></tr></thead>
         <tbody>${shown.map(m=>finderDecisionRow(m,f.tokens,f.calls)).join('')}</tbody>
       </table>

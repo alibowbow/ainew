@@ -93,7 +93,39 @@ const HISTORY_DETAILS_20261222_LATE = [
 ];
 if (typeof addHistoryDetails === 'function') addHistoryDetails(HISTORY_DETAILS_20261222_LATE);
 
-function applyMenus20261222(models, history){
+// Benchmark-only entries that are a preview or a setting of a catalog model: their rows move to the
+// catalog model as a variant, so they show on its page. Different products (Command A+, Ideogram 4.0
+// Fast on Fal) and unclear versions (Qwen 3.8 Max without a date) stay separate.
+const MENUS_20261222_ENTRY_MERGE = [
+  ['e-gemini-3-1-pro-preview', 'gemini-3-1-pro', 'Preview'],
+  ['e-gemini-3-1-pro-preview-high', 'gemini-3-1-pro', 'Preview · High'],
+  ['e-gemini-3-1-pro-preview-low', 'gemini-3-1-pro', 'Preview · Low'],
+  ['e-gemini-2-5-pro-dec-2025', 'gemini-2-5-pro', '2025-12 버전'],
+  ['e-magi-2-preview', 'magi-2', 'Preview'],
+  ['e-cosmos3-super-text2image-agentic', 'cosmos3-super-text2image', 'agentic'],
+  ['e-molmobot', 'ai2-molmobot', 'π₀'],
+  ['e-wall-wm-2-0-preview', 'x-square-wall-wm-2-0', 'Preview']
+];
+function menusMergeEntries(models, rows){
+  const key = r => [r.modelId, r.benchmark, r.cohort, r.modelVariant || ''].join('|');
+  for (const [from, to, label] of MENUS_20261222_ENTRY_MERGE) {
+    if (!models.some(m => m.id === to)) continue;
+    const taken = new Set(rows.filter(r => r.modelId === to).map(key));
+    for (const r of rows) {
+      if (r.modelId !== from) continue;
+      const moved = Object.assign({}, r, {modelId: to, modelVariant: r.modelVariant ? label + ' · ' + r.modelVariant : label});
+      if (taken.has(key(moved))) continue;
+      taken.add(key(moved));
+      Object.assign(r, {modelId: to, modelVariant: moved.modelVariant});
+    }
+    if (typeof BENCH_ENTRIES !== 'undefined' && !rows.some(r => r.modelId === from)) {
+      const at = BENCH_ENTRIES.findIndex(e => e.id === from);
+      if (at > -1) BENCH_ENTRIES.splice(at, 1);
+    }
+  }
+}
+function applyMenus20261222(models, history, rows){
+  if (Array.isArray(rows)) menusMergeEntries(models, rows);
   for (const [id, d] of Object.entries(MENUS_20261222_DECISIONS)) {
     const model = models.find(m => m.id === id);
     if (!model) continue;
