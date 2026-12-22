@@ -17,13 +17,15 @@ for (const [, attributes, content] of scripts) {
 // 2026-12-17: weekly review, dated leaderboard packs and the rebuilt AA overview list.
 // 2026-12-18: weekly review, AA boards that changed since 12-17 and the full Decision Index.
 const CURRENT_PACKS=['applyWeekly20261217','applyAaEvals20261217','applyAaMedia20261217','applyLeaderboards20261217','applyRoboticsBench20261217','applyAaCurrent20261217',
-  'applyWeekly20261218','applyAaUpdate20261218','applyCurrent20261218','applyAaReasoning20261219','applyWeekly20261219','applyWeekly20261221','applyWeekly20261222','applySourceReview20261218','applyPricing20261220','applyPricing20261222','applyPriceCorrections20261222','applyTaxonomy20261220','applyCatalog20261221','applyProfiles20261222']
+  'applyWeekly20261218','applyAaUpdate20261218','applyCurrent20261218','applyAaReasoning20261219','applyWeekly20261219','applyWeekly20261221','applyWeekly20261222','applySourceReview20261218','applyPricing20261220','applyPricing20261222','applyPriceCorrections20261222','applyTaxonomy20261220','applyBenchRefresh20261222','applyCatalog20261221','applyProfiles20261222']
   .map(name=>name+'(MODELS,METRICS,BENCHMARK_ROWS,BENCHMARK_SNAPSHOTS)');
 // Dated packs hold ~10k rows. Historical replays below scan BENCHMARK_ROWS linearly, so the
 // 2026-12-17/18 rows are lifted out before a replay and written back by CURRENT_PACKS afterwards.
 const liftCurrentRows=()=>vm.runInContext('(()=>{const keep=BENCHMARK_ROWS.filter(r=>!(r.checkedAt>="2026-12-17"));BENCHMARK_ROWS.length=0;for(const r of keep)BENCHMARK_ROWS.push(r)})()',context);
 const get = code => {
   if(code.startsWith('apply'))liftCurrentRows();
+  // Older packs expect boards that the 2026-12-22 cleanup removed; CURRENT_PACKS removes them again.
+  if(code.startsWith('apply'))vm.runInContext('Object.assign(METRICS,BENCH_RETIRED_METRICS)',context);
   const value=vm.runInContext(code, context);
   // Older weekly migrations are deliberately replayed below to prove that the
   // registry is order-safe. Reapply the current migration after the previous
@@ -300,8 +302,12 @@ for(let page=1;page<=Math.ceil(allRows.filter(r=>r.benchmark==='arena').length/1
   get('state.benchmarkPage='+page);arenaHtml+=get('benchmarkView()');
 }
 for(const r of allRows.filter(r=>r.benchmark==='arena')) assert(arenaHtml.includes('data-model="'+r.modelId+'"'));
-get('state.metric="liveCodeBench";state.benchmarkCohort="";state.benchmarkPage=1');
-assert(get('benchmarkView().includes("0개 모델 · 수치 미등록")'));
+// 2026-12-22: dead boards and empty legacy metrics are removed; probe the empty state with a temporary metric.
+for(const key of ['aime2025','aaLiveCodeBench','terminalBenchHard','liveBench','roboChallengeTable30','liveCodeBench','terminal']) assert(!get('METRICS['+JSON.stringify(key)+']'),key+' should be removed');
+assert.equal(get('Object.keys(METRICS).filter(k=>!BENCHMARK_ROWS.some(r=>r.benchmark===k)).length'),0);
+get('METRICS.emptyProbe={key:"emptyProbe",name:"빈 보드",description:"",direction:"higher",domain:"coding",rankable:false}');
+assert(get('benchMetricOptions(["emptyProbe"],"emptyProbe").includes("0개 모델 · 수치 미등록")'));
+get('delete METRICS.emptyProbe');
 const comparison=get('comparisonBenchmarks([modelById("gpt-6-astra"),modelById("deepseek-v4-1-flash"),modelById("meshy-7-1")])');
 assert(comparison.includes('벤치마크 비교'));
 assert(comparison.includes('90.6%'));
