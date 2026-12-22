@@ -191,12 +191,17 @@ function pricingMediaFigure(block, items){
 }
 function pricingMediaView(){
   const other = MODELS.filter(model => model.apiPricing && model.apiPricing.status === 'verified' && ['CNY', 'CREDITS'].includes(model.apiPricing.currency) && !/토큰/.test(model.apiPricing.unit));
+  // Voice, image and video models billed per token have no per-unit figure to chart: list their rates as published, newest first.
+  const tokens = MODELS.filter(model => model.apiPricing && ['verified', 'reference'].includes(model.apiPricing.status) && !PRICING_TEXT_CATEGORIES.includes(model.category) && /토큰/.test(model.apiPricing.unit || '') && (model.apiPricing.rates || []).length)
+    .sort((a, b) => String(b.date || '').localeCompare(String(a.date || '')));
+  const priceList = models => '<ul class="pg-list pg-panel">' + models.map(model => '<li><button type="button" data-model="' + esc(model.id) + '"><span><b>' + esc(model.name) + '</b><small>'
+      + esc(model.apiPricing.rates.map(rate => rate.label + ' ' + priceAmount(model.apiPricing, rate.amount)).join(' · ') + ' / ' + model.apiPricing.unit) + '</small></span>' + PG_CHEVRON + '</button></li>').join('') + '</ul>';
   return '<div class="pg-grid is-2 pr-media">' + PRICING_MEDIA.map(block => {
     const items = pricingMediaItems(block);
     return items.length ? pricingMediaFigure(block, items) : '';
   }).join('') + '</div>'
-    + pgSection({id: 'pricing-other', title: '다른 화폐 · 크레딧', metaHtml: '환산하지 않은 공식 요금', bodyHtml: '<ul class="pg-list pg-panel">' + other.map(model => '<li><button type="button" data-model="' + esc(model.id) + '"><span><b>' + esc(model.name) + '</b><small>'
-      + esc(model.apiPricing.rates.map(rate => rate.label + ' ' + priceAmount(model.apiPricing, rate.amount)).join(' · ') + ' / ' + model.apiPricing.unit) + '</small></span>' + PG_CHEVRON + '</button></li>').join('') + '</ul>'});
+    + (tokens.length ? pgSection({id: 'pricing-media-tokens', title: '토큰 단가 미디어 모델', metaHtml: tokens.length + '개 · 음성 · 이미지 · 영상', bodyHtml: priceList(tokens)}) : '')
+    + pgSection({id: 'pricing-other', title: '다른 화폐 · 크레딧', metaHtml: '환산하지 않은 공식 요금', bodyHtml: priceList(other)});
 }
 
 /* ---------- 요금 변화 ---------- */
