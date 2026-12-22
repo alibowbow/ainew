@@ -151,7 +151,7 @@ Benchmark scores are condition-specific snapshots. Check the linked source for e
 
 Run `node --test tests/*.test.cjs` for syntax, data integrity, filter regression, and benchmark-view checks.
 
-The [December 22 review](reviews/2026-12-22.md) covers GPT-Ada and Claude Opus and Sonnet 5.6. See the [December 21 survey](reviews/2026-12-21.md) for the preceding weekly update. Weekly data updates run before UI initialization and preserve publication and evaluation dates separately from verification dates. Latest-evaluation shortcuts preserve score ordering and condition-specific cohorts. World models remain distinct from mesh-producing 3D models and are available in the media filter.
+Catalog mass update: [2026-12-21](reviews/2026-12-21-catalog.md) (`catalog-2026-12-21.js`). The [December 22 review](reviews/2026-12-22.md) covers GPT-Ada and Claude Opus and Sonnet 5.6. See the [December 21 survey](reviews/2026-12-21.md) for the preceding weekly update. Weekly data updates run before UI initialization and preserve publication and evaluation dates separately from verification dates. Latest-evaluation shortcuts preserve score ordering and condition-specific cohorts. World models remain distinct from mesh-producing 3D models and are available in the media filter.
 
 Image-design review: [2026-09-27](reviews/2026-09-27-image-design.md). The benchmark home also embeds the provider-published UI/UX Design open-weight snapshot using an external `<img>` and links to its registered scores. These are separate from Artificial Analysis's current overall text-to-image leaderboard and from the September 22 Intelligence chart.
 
