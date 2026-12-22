@@ -1669,5 +1669,5 @@ console.log('December 18 packs, decision board and new records: pass');
   assert(get('historyList()').every(e=>e.era==='reasoning'));
   get('state.historyEra="all"');
   get('location.hash="#/catalog"');
-  console.log('History detail pages (77 events, diagrams, links) and era tabs: pass');
+  console.log('History detail pages (94 events, diagrams, links) and era tabs: pass');
 }
