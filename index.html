@@ -74,6 +74,7 @@
 <script src="history-details-3.js?v=1"></script>
 <script src="history-details-4.js?v=1"></script>
 <script src="pricing-2026-12-22.js?v=1"></script>
+<script src="pricing-corrections-2026-12-22.js?v=1"></script>
 <script src="pages.js?v=1"></script>
 <script src="charts.js?v=1"></script>
 <script src="pricing-page.js?v=1"></script>
@@ -184,6 +185,8 @@ applySourceReview20261218(MODELS, METRICS, BENCHMARK_ROWS, BENCHMARK_SNAPSHOTS);
 // Fill missing prices (reference / cheapest host) and tidy price statuses, checked 2026-12-20 KST.
 applyPricing20261220(MODELS);
 applyPricing20261222(MODELS);
+// Replace other launch and promotional prices that have expired, checked 2026-12-22 KST.
+applyPriceCorrections20261222(MODELS);
 applyTaxonomy20261220(MODELS);
 applyCatalog20261221(MODELS,METRICS,BENCHMARK_ROWS,BENCHMARK_SNAPSHOTS);
 // Artificial Analysis public LLM leaderboard, checked 2026-11-13 KST; score order and configurations preserved.

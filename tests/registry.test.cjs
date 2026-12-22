@@ -17,7 +17,7 @@ for (const [, attributes, content] of scripts) {
 // 2026-12-17: weekly review, dated leaderboard packs and the rebuilt AA overview list.
 // 2026-12-18: weekly review, AA boards that changed since 12-17 and the full Decision Index.
 const CURRENT_PACKS=['applyWeekly20261217','applyAaEvals20261217','applyAaMedia20261217','applyLeaderboards20261217','applyRoboticsBench20261217','applyAaCurrent20261217',
-  'applyWeekly20261218','applyAaUpdate20261218','applyCurrent20261218','applyAaReasoning20261219','applyWeekly20261219','applyWeekly20261221','applyWeekly20261222','applySourceReview20261218','applyPricing20261220','applyPricing20261222','applyTaxonomy20261220','applyCatalog20261221']
+  'applyWeekly20261218','applyAaUpdate20261218','applyCurrent20261218','applyAaReasoning20261219','applyWeekly20261219','applyWeekly20261221','applyWeekly20261222','applySourceReview20261218','applyPricing20261220','applyPricing20261222','applyPriceCorrections20261222','applyTaxonomy20261220','applyCatalog20261221']
   .map(name=>name+'(MODELS,METRICS,BENCHMARK_ROWS,BENCHMARK_SNAPSHOTS)');
 // Dated packs hold ~10k rows. Historical replays below scan BENCHMARK_ROWS linearly, so the
 // 2026-12-17/18 rows are lifted out before a replay and written back by CURRENT_PACKS afterwards.
@@ -720,7 +720,8 @@ assert.equal(rows.filter(r=>r.modelId==='mimo-v2-6-distill-qwen-9b').length,11);
 assert.equal(metrics.museStreamingFinalWer.direction,'lower');
 assert.equal(rows.find(r=>r.modelId==='muse-voice-transcribe'&&r.benchmark==='museStreamingFinalWer').score,3.1);
 assert.equal(rows.find(r=>r.modelId==='gemini-3-8-live-extended-thinking'&&r.benchmark==='aaSpeechToSpeechQuality').score,82.6);
-assert.equal(models.find(m=>m.id==='solar-mini-4').apiPricing.rates[0].amount,0.10);
+assert.equal(models.find(m=>m.id==='solar-mini-4').apiPricing.rates[0].amount,0.05); // applied rate since 2026-10-11
+assert.deepEqual(Array.from(models.find(m=>m.id==='solar-pro-4').apiPricing.rates,r=>r.amount),[0.15,0.6,0.03]);
 assert.equal(effortScores('solar-mini-4')['provider default'],24);
 assert.equal(rows.find(r=>r.modelId==='solar-mini-4'&&r.benchmark==='aaIntelligenceQuoted432').score,24.1);
 assert.equal(models.find(m=>m.id==='mercury-voice').category,'reasoning','Mercury Voice is a text LLM in a voice pipeline');
@@ -923,8 +924,11 @@ const lfm3=models.filter(m=>m.family==='LFM3');
 assert.equal(lfm3.length,6);
 assert(lfm3.every(m=>m.weightsDate==='2026-10-27'&&m.accessType==='open-weights'&&m.license==='LFM Open License v1.0'));
 assert.equal(argon.availabilityUpdateDate,'2026-10-13');
-// The $2 / $10 launch price ended on 2026-11-30; applyPricing20261222 moved both models to the standard rate.
-assert.deepEqual(Array.from(argon.apiPricing.rates,r=>r.amount).slice(0,2),[4,20]);
+// 2026-12-22: the launch price ended on November 30, so the standard rate is the current one.
+assert.deepEqual(Array.from(argon.apiPricing.rates,r=>r.amount),[4,20,0.2]);
+assert.deepEqual(Array.from(carbon.apiPricing.rates,r=>r.amount),[4,20,0.2]);
+assert.deepEqual(Array.from(models.find(m=>m.id==='gpt-5-6').apiPricing.rates,r=>r.amount),[5,30,0.5,6.25,12.5]);
+assert.equal(argon.apiPricing.standardRates,undefined);
 const v5=rows.filter(r=>r.benchmark==='aaIntelligenceV5'&&r.cohort==='aa-v5-checked-20261031');
 assert.equal(v5.length,7);
 assert(v5.every(r=>r.benchmarkVersion.endsWith('v5.0')&&r.cohort==='aa-v5-checked-20261031'));
