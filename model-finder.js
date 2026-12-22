@@ -19,7 +19,7 @@ const FINDER_DECISIONS = [
 const FINDER_DECISION_JUMPS = [
   ['d1-3-ultra','복합 판단','Liquid d1.3-ultra'],
   ['jev-1-14','빠른 라우팅','Jev 1.14'],
-  ['gemini-decision-1','음성·영상 판정','Gemini Decision 1'],
+  ['gemini-decision-2','음성·영상 판정','Gemini Decision 2'],
   ['gpt-6-luna-decisions','긴 문맥에서 선택','GPT-6 Luna Decisions'],
   ['microsoft-decision-1-1','빠른 분류·점수화','Microsoft Decision 1.1']
 ];
@@ -101,7 +101,7 @@ function finderPin(m){
 function finderDecisionRow(m,tokens,calls){
   const d=m.decision;
   const score=d.score??'—';
-  const note=DECISION_DETAIL[d.endpoint?.split('/')[1]||'subq-snap-1-3'][1];
+  const note=d.note||DECISION_DETAIL[d.endpoint?.split('/')[1]||'subq-snap-1-3'][1];
   return `<tr><th scope="row" data-label="모델"><button type="button" class="finder-name" data-model="${esc(m.id)}">${esc(m.name)}</button>
        <small>${esc(m.provider)} · ${esc(d.context||'컨텍스트 미확인')}${d.endpoint?' · OpenRouter':' · AA'}</small></th>
      <td class="finder-fit" data-label="강점">${esc(note)}<small>${d.inputs.map(i=>DECISION_INPUT[i]).join(' · ')}</small></td>

@@ -14,7 +14,9 @@ for (const [, attrs, content] of source.matchAll(/<script([^>]*)>([\s\S]*?)<\/sc
 const run=code=>vm.runInContext(code,cx);
 test('decision registry: versions, reported data, API vs benchmark provenance',()=>{
   assert.equal(run('DECISION_RAW.length'),31);
-  assert.equal(run('finderDecisions().length'),31);
+  assert.equal(run('finderDecisions().length'),35); // 2026-12-22: Gemini Decision 2, Nemotron 3.5 Decision 8B, Clef 2, Koa Decisions
+  assert.equal(run('modelById("gemini-decision-2").decision.score'),79);
+  assert.equal(run('modelById("clef-2").decision.endpoint'),'cloudflare/clef-2');
   assert.equal(run('BENCHMARK_ROWS.filter(r=>r.benchmark==="aaDecisionV21").length'),55); // 2026-12-18: +39 rows from the full AA Decision Index board
   assert.equal(run('modelById("gpt-6-luna-decisions").decision.endpoint'),'openai/gpt-6-luna-decisions');
   assert.equal(run('modelById("d1-3-ultra").decision.score'),76);
@@ -30,7 +32,8 @@ test('decision filter, sort, missing values and cost',()=>{
   assert(run('finderDecisions({input:"audio"}).every(m=>m.decision.inputs.includes("audio"))'));
   assert(run('finderDecisions({access:"free",sort:"price"}).every(m=>m.decision.free)'));
   assert(run('finderDecisions({access:"open"}).some(m=>m.id==="clef-flash")'));
-  assert.equal(run('finderDecisions()[0].id'),'subq-snap-1-3');
+  assert.equal(run('finderDecisions()[0].id'),'koa-decisions-preview');
+  assert.match(run('finderDecisionRow(modelById("koa-decisions-preview"),1000,10000)'), /Agentforce Labs/);
   assert.equal(run('finderDecisions({sort:"latency"})[0].id'),'jev-1-13');
   assert.equal(run('finderEstimate(.042,1000,10000)'),'$0.42');
   assert(run('finderDecisionView().includes("OpenRouter 카탈로그")'));
