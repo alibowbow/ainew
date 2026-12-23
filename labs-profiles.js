@@ -153,7 +153,7 @@ const LAB_PROFILES = [
     about: ['칭화대 동창인 양즈린, 저우신위, 우위신이 2023년 3월에 세웠습니다. 중국 이름 월지암면은 핑크 플로이드의 앨범 ‘The Dark Side of the Moon’에서 따왔습니다.',
       '첫 챗봇 Kimi는 2023년 10월에 나왔습니다. 2026년 7월에 공개한 Kimi K3는 가중치를 내려받을 수 있습니다.'],
     lines: [['Kimi K3', '코딩과 에이전트용 주력 모델', 'Kimi K3'], ['Kimi K2', '이전 세대 모델', 'Kimi K2']],
-    path: [['2023.03', '설립', 'https://en.wikipedia.org/wiki/Moonshot_AI'], ['2023.10', '첫 챗봇 Kimi 공개', 'https://en.wikipedia.org/wiki/Moonshot_AI'], ['2026.07', 'Kimi K3 공개', 'model:kimi-k3'], ['2026.10', 'Kimi K3.1 Pro 공개', 'model:kimi-k3-1-pro']],
+    path: [['2023.03', '설립', 'https://en.wikipedia.org/wiki/Moonshot_AI'], ['2023.10', '첫 챗봇 Kimi 공개', 'https://en.wikipedia.org/wiki/Moonshot_AI'], ['2026.07', 'Kimi K3 공개', 'model:kimi-k3'], ['2026.10', 'Kimi K3.1 Pro 공개', 'model:kimi-k3-1-pro'], ['2026.12', 'Kimi K3.2 Flash 공개', 'model:kimi-k3-2-flash']],
     links: [['Kimi', 'https://www.kimi.ai/'], ['API 플랫폼', 'https://platform.kimi.ai/'], ['Hugging Face', 'https://huggingface.co/moonshotai']]},
   {id: 'zai', name: 'Z.ai', note: '즈푸 AI', region: 'China', hq: '중국 베이징', start: ['설립', '2019년'],
     lead: '칭화대 연구실에서 출발해 GLM 시리즈를 만드는 회사입니다. 2026년 1월 홍콩에 상장했습니다.',
