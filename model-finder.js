@@ -26,18 +26,22 @@ const FINDER_DECISION_JUMPS = [
 const FINDER_BENCHMARKS = {
   writing:{metric:'arena',name:'Text Arena',note:'사람이 블라인드로 고른 대화 응답 선호도(스타일 보정)예요. 한국어만 본 순위는 벤치마크의 ‘Text Arena · 한국어’에서 볼 수 있어요.'},
   coding:{metric:'terminal41',name:'Terminal-Bench 4.1',note:'모델과 실행 환경(하니스)을 함께 평가합니다. 점수 옆 설정의 하니스가 다르면 직접 비교하지 않습니다.'},
-  vision:{metric:'mmmu',cohort:'qwen4-provider-20261204',name:'멀티모달 모델 카탈로그',note:'텍스트만 생성하는 모델과 구분해, 이미지·영상 등 입력 사양을 확인할 후보를 제시합니다.',unranked:true},
+  vision:{metric:'mmmuPro',name:'MMMU-Pro · AA',note:'시각 이해 1,730문항 · 도구 없이 10지선다 1회 · 표시된 모델 설정 기준입니다.'},
   robotics:{metric:'roboLab120',cohort:'robolab120-20261217',name:'NVIDIA RoboLab-120',note:'Isaac Sim 시뮬레이션의 120개 언어 지시 조작 과제 성공률이에요. 실제 로봇 성능과는 다를 수 있습니다.'}
 };
 // Switching the source must also switch the cohort. Never fill a blank cell
 // with a provider run when an independent leaderboard is selected.
 const FINDER_ALTERNATIVES={
   reasoning:[
+    {metric:'gpqa',cohort:'fermion-gpqa-20261228',name:'GPQA Diamond · Fermion',note:'396개 프롬프트 · 생각 토큰 30,000개 · 압축판과 원본만 비교합니다.'},
+    {metric:'mmluPro',cohort:'fermion-mmluPro-20261228',name:'MMLU-Pro · Fermion',note:'2,000개 프롬프트 · 생각 토큰 30,000개 · 압축판과 원본만 비교합니다.'},
     {metric:'gpqa',cohort:'openai-ada-gpqa-20261221',name:'GPQA Diamond · OpenAI',note:'OpenAI의 GPT-Ada 시스템 카드에 실린 무도구 과학 평가입니다.'},
     {metric:'hleDiamond',cohort:'anthropic-56-hleDiamond-20261221',name:'HLE 전체 · Anthropic 무도구',note:'Anthropic 자체 평가 1,000문항 · Opus 5.5 채점 · 문항당 980K 토큰입니다.'},
     {metric:'hleDiamondTools',cohort:'anthropic-56-hleDiamondTools-20261221',name:'HLE 전체 · Anthropic 도구 사용',note:'Anthropic 자체 평가 1,000문항 · Opus 5.5 채점 · 웹 검색과 코드 실행을 허용합니다.'}
   ],
   coding:[
+    {metric:'terminal41',cohort:'aa-terminal41-20261228',name:'Terminal-Bench 4.1 · AA',note:'mini-swe-agent · 66과제 · 과제당 3회 pass@1 평균입니다.'},
+    {metric:'deepRsi11',cohort:'aa-deeprsi11-20261228',name:'DeepRSI v1.1 · AA',note:'Stirrup · 13개 연구 과제 · 각 1회 · 최대 48시간 또는 3,500턴입니다.'},
     {metric:'terminal41',cohort:'anthropic-56-terminal41-20261221',name:'Terminal-Bench 4.1 · Anthropic',note:'Claude Code --bare · 오프라인 66과제 · 과제당 10회 · Max 설정입니다.'},
     {metric:'frontierCode20',cohort:'anthropic-56-frontierCode20-20261221',name:'FrontierCode 2.0 Main',note:'Anthropic 발표 · 132과제를 각 5회 평가한 모델별 최고 설정입니다.'}
   ]
@@ -217,7 +221,7 @@ function finderEvidenceMap(task,spec=finderBenchmark(task,finderGeneralSettings(
 function finderGeneralSettings(task){
   const panes=state.finder.panes||(state.finder.panes=Object.create(null));
   const spec=FINDER_BENCHMARKS[task.id];
-  const sort=spec&&!spec.unranked?'evidence':'latest';
+  const sort=spec&&!spec.unranked&&task.id!=='vision'?'evidence':'latest';
   return panes[task.id]||(panes[task.id]={query:'',provider:'all',access:'all',media:'all',sort,limit:FINDER_PAGE_SIZE});
 }
 function finderTokenPrice(m){

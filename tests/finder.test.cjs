@@ -76,7 +76,7 @@ test('task routes render without fabricating comparable scores',()=>{
     assert(run('modelFinderView().includes("작업에 맞는 AI 모델")'));
     if(id!=='decision')assert(run('finderEvidence(finderHash()).rows.length>0'));
   }
-  assert(run('finderEvidence(FINDER_TASKS.find(t=>t.id==="vision")).rows.every(x=>!x.r)'));
+  assert(run('finderEvidence(FINDER_TASKS.find(t=>t.id==="vision")).rows.some(x=>x.r?.cohort==="aa-mmmupro-20261228")'));
   assert(run('overview().includes("작업에 맞는 모델 찾기")'));
   assert(run('benchmarkView().includes("Decision Index v2.1")'));
 });
@@ -180,10 +180,10 @@ test('general finder: uncapped media types, search, provider and access filters 
   assert.equal(run('finderTokenPrice({apiPricing:{status:"verified",currency:"USD",unit:"100만 토큰",rates:[{label:"입력",amount:.01}]}})'),.01);
 });
 
-test('2026-12-22 main cards, registered view and finder follow the same snapshots',()=>{
+test('2026-12-28 main cards, registered view and finder follow the same snapshots',()=>{
   const boards=run('hubBoards()');
   for(const [task,metric,id,expected] of [
-    ['writing','arena','gemini-helium',1496],
+    ['writing','arena','gemini-helium',1497],
     ['coding','terminal41','gemini-helium',60.6],
     ['reasoning','hleDiamondReasoning','gemini-helium',76.8],
     ['reasoning','hleDiamond','gemini-helium',64.7]
@@ -192,13 +192,13 @@ test('2026-12-22 main cards, registered view and finder follow the same snapshot
     const pane=run(`finderEvidence(FINDER_TASKS.find(t=>t.id==='${task}'),{query:'',provider:'all',access:'all',sort:'latest',reasoningMetric:'${metric}'})`);
     assert.equal(pane.cohort,card.group.id);
     const match=pane.rows.find(x=>x.m.id===id).r;
-    assert.equal(match.checkedAt,task==='reasoning'?'2026-12-22':'2026-12-21');
+    assert.equal(match.checkedAt,'2026-12-28');
     assert.equal(Number(match.scoreText),expected);
     const html=run(`state.metric='${metric}';state.benchmarkCohort='';registeredBenchmarkView()`);
     assert(html.includes('value="'+pane.cohort+'" selected'));
   }
-  assert.equal(boards[0].group.id,'aa-v51-20261222');
-  assert.equal(run('AA_CURRENT.models[7][0]'),'gemini-helium');
+  assert.equal(boards[0].group.id,'aa-v511-20261228');
+  assert.equal(run('AA_CURRENT.models[6][0]'),'gemini-helium');
   assert.equal(run('modelById("chatgpt-skydive").recordType'),'configuration');
   assert.equal(run('BENCHMARK_ROWS.filter(r=>r.modelId==="chatgpt-skydive"&&r.benchmark.startsWith("hle")).length'),0);
 });
@@ -253,6 +253,7 @@ test('December 22 releases are searchable, correctly priced and replay-safe',()=
   run('applyWeekly20261222(MODELS,METRICS,BENCHMARK_ROWS,BENCHMARK_SNAPSHOTS)');
   run('applyProfiles20261222(MODELS)'); // same order as index.html: profiles are written last
   run('applyWeekly20261223(MODELS,METRICS,BENCHMARK_ROWS,BENCHMARK_SNAPSHOTS)');
+  run('applyWeekly20261228(MODELS,METRICS,BENCHMARK_ROWS,BENCHMARK_SNAPSHOTS)');
   assert.equal(run(snapshot)===before,true);
 });
 test('December 22 provider runs never fill blank independent scores',()=>{
@@ -261,17 +262,45 @@ test('December 22 provider runs never fill blank independent scores',()=>{
   }).rows.find(x=>x.m.id==='${id}').r?.score`);
   const o='claude-opus-5-6',s='claude-sonnet-5-6',a='gpt-ada';
   assert.equal(score('reasoning','hleDiamondReasoning',o),82.2);
-  assert.equal(score('reasoning','hleDiamondReasoning',s),undefined);
+  assert.equal(score('reasoning','hleDiamondReasoning',s),71.6);
   assert.equal(score('reasoning','hleDiamond',o),75.9);
   assert.equal(score('reasoning','anthropic-56-hleDiamond-20261221',o),78.5);
   assert.equal(score('reasoning','anthropic-56-hleDiamondTools-20261221',s),84.3);
   assert.equal(score('reasoning','gdpx',a),33.6);
   assert.equal(score('reasoning','openai-ada-gpqa-20261221',a),96.97);
-  assert.equal(score('coding','terminal41',o),undefined);
+  assert.equal(score('coding','terminal41',o),70.3);
   assert.equal(score('coding','anthropic-56-terminal41-20261221',o),73);
   assert.equal(score('coding','anthropic-56-frontierCode20-20261221',s),52.1);
   assert.equal(run('indexPosition(59)'),4);
   assert.equal(run('AA_CURRENT.models.find(x=>x[0]==="claude-sonnet-5-6")[3]'),59);
   assert.equal(run('BENCHMARK_ROWS.find(r=>r.modelId==="gpt-ada"&&r.benchmark==="gdpxChip").score'),37.1);
   assert(run('BENCHMARK_ROWS.filter(r=>r.checkedAt==="2026-12-22").every(r=>r.evaluationDate===null&&r.harness&&r.tools&&r.reasoningBudget&&r.benchmarkVersion)'));
+});
+
+test('December 28 open weights, current boards and separate evaluation settings',()=>{
+  const rows=run('BENCHMARK_ROWS.filter(r=>r.checkedAt==="2026-12-28")');
+  assert.equal(rows.length,596);
+  assert.equal(new Set(rows.map(r=>[r.modelId,r.modelVariant,r.benchmark,r.cohort].join('|'))).size,rows.length);
+  assert(rows.every(r=>r.evaluationDate===null&&r.benchmarkVersion&&r.tools&&r.harness&&r.reasoningBudget&&r.source.startsWith('https://')));
+  const glm=run('modelById("glm-5-4")');
+  assert.deepEqual([glm.releaseDate,glm.apiDate,glm.weightsDate],['2026-11-23','2026-12-02','2026-12-23']);
+  for(const id of ['glm-5-4','ling-3-3-flash','hy4-1-flash']){
+    const m=run('modelById("'+id+'")');
+    assert(m.regionTags.includes('China open weights'));
+    assert.equal(m.accessType,id==='ling-3-3-flash'?'open-source-license':'open-weights');
+  }
+  assert.equal(run('modelById("ling-3-3-flash").releaseDate'),null);
+  assert(run('modelById("solar-pro-4").regionTags.includes("Korea")'));
+  assert.equal(rows.filter(r=>r.modelId==='solar-pro-4'&&r.benchmark.startsWith('arena')).length,3);
+  assert.equal(run('BENCH_ENTRIES.some(m=>m.id==="e-gemma-3-270m")'),false);
+  assert.equal(run('AA_CURRENT.version'),'v5.1.1');
+  for(const [task,cohort,id,value] of [
+    ['reasoning','fermion-gpqa-20261228','neutrino-2',78.79],
+    ['coding','aa-terminal41-20261228','claude-opus-5-6',73.74],
+    ['coding','aa-deeprsi11-20261228','claude-opus-5-6',1987]
+  ]){
+    const pane=run(`finderEvidence(FINDER_TASKS.find(t=>t.id==='${task}'),{query:'',provider:'all',access:'all',sort:'latest',${task}Metric:'${cohort}'})`);
+    assert.equal(pane.rows.find(x=>x.m.id===id).r.score,value);
+    assert(pane.rows.every(x=>!x.r||x.r.cohort===cohort));
+  }
 });

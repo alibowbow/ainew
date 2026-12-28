@@ -17,7 +17,7 @@ for (const [, attributes, content] of scripts) {
 // 2026-12-17: weekly review, dated leaderboard packs and the rebuilt AA overview list.
 // 2026-12-18: weekly review, AA boards that changed since 12-17 and the full Decision Index.
 const CURRENT_PACKS=['applyWeekly20261217','applyAaEvals20261217','applyAaMedia20261217','applyLeaderboards20261217','applyRoboticsBench20261217','applyAaCurrent20261217',
-  'applyWeekly20261218','applyAaUpdate20261218','applyCurrent20261218','applyAaReasoning20261219','applyWeekly20261219','applyWeekly20261221','applyWeekly20261222','applySourceReview20261218','applyPricing20261220','applyPricing20261222','applyPriceCorrections20261222','applyTaxonomy20261220','applyBenchRefresh20261222','applyCatalog20261221','applyProfiles20261222','applyWeekly20261223','applyVoice20261225','applyMenus20261222']
+  'applyWeekly20261218','applyAaUpdate20261218','applyCurrent20261218','applyAaReasoning20261219','applyWeekly20261219','applyWeekly20261221','applyWeekly20261222','applySourceReview20261218','applyPricing20261220','applyPricing20261222','applyPriceCorrections20261222','applyTaxonomy20261220','applyBenchRefresh20261222','applyCatalog20261221','applyProfiles20261222','applyWeekly20261223','applyVoice20261225','applyWeekly20261228','applyMenus20261222']
   .map(name=>name+'(MODELS,METRICS,BENCHMARK_ROWS,BENCHMARK_SNAPSHOTS)');
 // Dated packs hold ~10k rows. Historical replays below scan BENCHMARK_ROWS linearly, so the
 // 2026-12-17/18 rows are lifted out before a replay and written back by CURRENT_PACKS afterwards.
@@ -260,11 +260,11 @@ get('state.metric="arena";state.benchmarkCohort="arena-2026-09-13";state.benchma
 assert(get('benchmarkView().includes("Gemini 3.8 Flash")'));
 assert(get('benchmarkView().includes("2026-09-13")'));
 get('state.metric="mmmuPro";state.benchmarkCohort=""');
-assert(get('benchmarkView().includes("공식 출처 확인 · 2026-12-21")'));
+assert(get('benchmarkView().includes("공식 출처 확인 · 2026-12-28")'));
 get('state.metric="mmluPro"');
 assert(get('benchmarkView().includes("Solar Pro 4")'));
 assert(!get('benchmarkView().includes("NaN")'));
-assert(get('benchmarkView().includes("공식 출처 확인 · 2026-12-21")'));
+assert(get('benchmarkView().includes("공식 출처 확인 · 2026-12-28")'));
 get('state.metric="imageArena";state.benchmarkCohort="image-arena-2026-11-08";state.benchmarkPage=1');
 assert(get('benchmarkView().includes("GPT‑Image‑2.6 Sunburst")'));
 assert(get('benchmarkView().includes("1406 Elo")'));
@@ -320,7 +320,7 @@ assert(get('comparisonBenchmarks([modelById('+JSON.stringify(unscored.id)+')]).i
 console.log('All-source coverage, pagination, empty states and benchmark comparison: pass');
 
 // Weekly additions: no guessed dates, no open-world/open-source confusion.
-assert.equal(models.length,762); // 2026-12-25: 69 speech models (GPT-SoVITS, open TTS/ASR weights, voice APIs); 2026-12-23: Kimi K3.2 Flash, SubQ Savant 1.5, Cascade-3, Dory2.0; 2026-12-22: the two Perplexity Decider v1.3 free-route records merged into their catalog entries; GPT-Ada preview and both Claude 5.6 models; 2026-12-21 catalog update: + 144
+assert.equal(models.length,774); // 2026-12-28: + 8 models and 4 Gemma checkpoints; 2026-12-25: 69 speech models (GPT-SoVITS, open TTS/ASR weights, voice APIs); 2026-12-23: Kimi K3.2 Flash, SubQ Savant 1.5, Cascade-3, Dory2.0; 2026-12-22: the two Perplexity Decider v1.3 free-route records merged into their catalog entries; GPT-Ada preview and both Claude 5.6 models; 2026-12-21 catalog update: + 144
 assert.equal(models.filter(m=>m.category==='robotics').length,69);
 for (const id of ["mai-transcribe-2-5","medgemma-2-e4b","medgemma-2-26b-a4b","amazon-ergo-1-0","molmo-3-4b","molmo-3-8b","gemini-4-live","gemini-4-live-translate","cellgemma-e4b"]) assert(modelByIdTest(id), `Missing ${id}`);
 function modelByIdTest(id) { return models.find(m => m.id === id); }
@@ -437,7 +437,7 @@ for(const [id,apiId,languages] of [
   assert(m.highlight.includes(languages));
   assert(!get('isOpenModel(modelById('+JSON.stringify(id)+'))'));
 }
-assert.equal(openCount,351); // 2026-12-25: + 43 open speech models; 2026-12-23: Cascade-3, Dory2.0; 2026-12-21: + 72 from the catalog update; 2026-12-22: Kimi K3.1 Pro weights confirmed
+assert.equal(openCount,364); // 2026-12-28: + 12 and GLM-5.4; 2026-12-25: + 43 open speech models; 2026-12-23: Cascade-3, Dory2.0; 2026-12-21: + 72 from the catalog update; 2026-12-22: Kimi K3.1 Pro weights confirmed
 get('state.route="catalog";state.catalogCategory="voice";state.catalogRegion="all";state.catalogAccess="all";state.catalogQuery=""');
 assert(get('catalogList().some(m=>m.id==="gemini-3-8-flash-tts")'));
 assert(get('catalogList().some(m=>m.id==="gemini-3-8-flash-lite-tts")'));
@@ -495,7 +495,7 @@ const firstPartyHosts=new Set(['www.kimi.ai','mistral.ai','elevenlabs.io','deepg
 for(const m of models){
   const p=m.apiPricing;
   assert(p&&priceStatuses.has(p.status), 'missing price status: '+m.id);
-  assert(['2026-09-24','2026-09-27','2026-09-28','2026-09-29','2026-10-01','2026-10-05','2026-10-12','2026-10-19','2026-10-23','2026-10-26','2026-10-31','2026-11-02','2026-11-09','2026-11-13','2026-11-16','2026-11-18','2026-11-19','2026-11-23','2026-11-30','2026-12-04','2026-12-07','2026-12-09','2026-12-14','2026-12-15','2026-12-17','2026-12-18','2026-12-19','2026-12-20','2026-12-21','2026-12-22','2026-12-23','2026-12-25'].includes(p.checkedAt),'unexpected price check date: '+m.id);
+  assert(['2026-09-24','2026-09-27','2026-09-28','2026-09-29','2026-10-01','2026-10-05','2026-10-12','2026-10-19','2026-10-23','2026-10-26','2026-10-31','2026-11-02','2026-11-09','2026-11-13','2026-11-16','2026-11-18','2026-11-19','2026-11-23','2026-11-30','2026-12-04','2026-12-07','2026-12-09','2026-12-14','2026-12-15','2026-12-17','2026-12-18','2026-12-19','2026-12-20','2026-12-21','2026-12-22','2026-12-23','2026-12-25','2026-12-28'].includes(p.checkedAt),'unexpected price check date: '+m.id);
   if(p.status==='verified'){
     assert(firstPartyHosts.has(new URL(p.source).hostname),'unofficial price source: '+m.id);
     assert(['USD','CNY','CREDITS'].includes(p.currency) && p.unit && p.rates.length,'incomplete price: '+m.id);
@@ -732,7 +732,7 @@ assert.equal(effortScores('solar-mini-4')['provider default'],24);
 assert.equal(rows.find(r=>r.modelId==='solar-mini-4'&&r.benchmark==='aaIntelligenceQuoted432').score,24.1);
 assert.equal(models.find(m=>m.id==='mercury-voice').category,'reasoning','Mercury Voice is a text LLM in a voice pipeline');
 assert.equal(models.find(m=>m.id==='mercury-voice').releaseDate,'2026-09-29');
-assert(models.filter(m=>m.date>='2026-09-01').every(m=>m.benchmarkReview&&['2026-10-01','2026-10-05','2026-10-12','2026-10-19','2026-10-23','2026-10-26','2026-10-31','2026-11-02','2026-11-09','2026-11-13','2026-11-16','2026-11-18','2026-11-19','2026-11-23','2026-11-30','2026-12-04','2026-12-07','2026-12-14','2026-12-15','2026-12-17','2026-12-18','2026-12-19','2026-12-21','2026-12-22','2026-12-23','2026-12-25'].includes(m.benchmarkReview.checkedAt)));
+assert(models.filter(m=>m.date>='2026-09-01').every(m=>m.benchmarkReview&&['2026-10-01','2026-10-05','2026-10-12','2026-10-19','2026-10-23','2026-10-26','2026-10-31','2026-11-02','2026-11-09','2026-11-13','2026-11-16','2026-11-18','2026-11-19','2026-11-23','2026-11-30','2026-12-04','2026-12-07','2026-12-14','2026-12-15','2026-12-17','2026-12-18','2026-12-19','2026-12-21','2026-12-22','2026-12-23','2026-12-25','2026-12-28'].includes(m.benchmarkReview.checkedAt)));
 assert.equal(models.find(m=>m.id==='gemini-3-8-flash-lite-tts').benchmarkReview.aaStatus,'not-applicable');
 assert.equal(models.find(m=>m.id==='decision-model-preview').benchmarkReview.aaStatus,'unconfirmed');
 get('state.benchmarkViewMode="artificial-analysis"');
@@ -1140,7 +1140,7 @@ assert.equal(rows.find(r=>r.modelId==='gpt-6-2-sol'&&r.cohort===review.intellige
 get('state.benchmarkViewMode="registered";state.metric="aa3DElo";state.benchmarkCohort="aa-3d-20261117";state.benchmarkPage=1');
 assert(get('benchmarkView().includes("1318 Elo")&&benchmarkView().includes("1259 Elo")'));
 get('state.benchmarkViewMode="artificial-analysis"');
-assert(get('benchmarkView().includes("Intelligence Index <small>v5.1</small>")'));
+assert(get('benchmarkView().includes("Intelligence Index <small>v5.1.1</small>")'));
 assert(get('benchmarkView().includes("AA-3D · GPT-6.2")'));
 // 2026-12-17: AA marks GPT-6.2 Astra deprecated, so the current overview lists GPT-6.3 Astra instead.
 assert(get('overview().includes("GPT-6.3 Astra")'));
@@ -1159,7 +1159,7 @@ assert.equal(neonResults.find(row=>row.benchmark==='aaCodingAgent21').harness,'A
 assert.equal(get('AA_CURRENT.models[0][0]'),'claude-opus-5-6');
 assert.equal(get('AA_CURRENT.models[3][0]'),'gemini-4-neon');
 assert.equal(get('AA_CURRENT.models.length'),20);
-assert.equal(get('AA_CURRENT.version'),'v5.1');
+assert.equal(get('AA_CURRENT.version'),'v5.1.1');
 assert.equal(get('AA_CURRENT.models[2][0]'),'gpt-6-3-astra');
 const currentIndex=get('aaLatestModelReview()');
 assert(currentIndex.includes('v5.1'));
@@ -1243,7 +1243,7 @@ for(const id of ['glm-5-4','mimo-v2-6-flash-mopd','raon-1-mini','solar-mini-4-5-
 assert.equal(get('modelById("solar-mini-4-5-preview").releaseDate'),null);
 assert.equal(get('modelById("solar-mini-4-5-preview").previewDate'),'2026-11-24');
 assert.equal(get('modelById("glm-5-4").apiDate'),'2026-12-02');
-assert.equal(get('modelById("glm-5-4").weightsDate'),null);
+assert.equal(get('modelById("glm-5-4").weightsDate'),'2026-12-23');
 assert.equal(get('modelById("raon-1-mini").accessType'),'open-source-license');
 assert.equal(get('modelById("nemotron-labs-image-30b-a3b").accessType'),'custom-license');
 assert.equal(get('modelById("openai-healthcare-config").recordType'),'configuration');
@@ -1256,7 +1256,7 @@ assert(rows.filter(row=>row.checkedAt==='2026-11-30').every(row=>row.harness&&ro
 assert.equal(get('BENCHMARK_SNAPSHOTS.filter(s=>s.id&&s.id.startsWith("review-2026-11-30-")).length'),8);
 get('state.route="opensource";state.catalogCategory="all";state.catalogRegion="China";state.catalogAccess="all";state.catalogQuery=""');
 for(const id of ['mimo-v2-6-flash-mopd','ming-image-0-2-design','lingsante-3-1-air-vl','wemm-ecom-9b','sensenova-roborsi-27b'])assert(get('catalogList().some(m=>m.id==='+JSON.stringify(id)+')'));
-assert(!get('catalogList().some(m=>m.id==="glm-5-4")'));
+assert(get('catalogList().some(m=>m.id==="glm-5-4")'));
 get('state.route="catalog";state.catalogRegion="Korea";state.catalogAccess="all"');
 for(const id of ['raon-1-mini','solar-mini-4-5-preview','solar-pro-4-contributor'])assert(get('catalogList().some(m=>m.id==='+JSON.stringify(id)+')'));
 get('state.route="benchmarks";state.benchmarkViewMode="registered";state.metric="terminal41";state.benchmarkCohort="";state.benchmarkPage=1');
@@ -1288,8 +1288,8 @@ assert.equal(rows.find(row=>row.modelId==='qwen4-35b-a3b'&&row.cohort==='qwen4-p
 assert.equal(rows.find(row=>row.modelId==='step-5'&&row.cohort==='step5-provider-20261201'&&row.benchmark==='terminal41').score,44.4);
 assert.equal(get('BENCHMARK_SNAPSHOTS.filter(s=>s.id&&s.id.startsWith("review-2026-12-07-")).length'),8);
 // 2026-12-17 shortcuts lead with the full AA board; the December Terminal-Bench board stays listed.
-assert.equal(get('CURRENT_BENCHMARKS_ACTIVE[0].cohort'),'aa-v51-20261222');
-assert(get('CURRENT_BENCHMARKS_ACTIVE.some(b=>b.cohort==="terminal41-official-20261221")'));
+assert.equal(get('CURRENT_BENCHMARKS_ACTIVE[0].cohort'),'aa-v511-20261228');
+assert(get('CURRENT_BENCHMARKS_ACTIVE.some(b=>b.cohort==="terminal41-official-20261228")'));
 assert(rows.filter(row=>row.checkedAt==='2026-12-07').every(row=>row.harness&&row.tools&&row.reasoningBudget&&row.benchmarkVersion));
 get('state.route="opensource";state.catalogCategory="all";state.catalogRegion="China";state.catalogAccess="all";state.catalogQuery=""');
 for(const id of ['qwen4-35b-a3b','motubrain2-base','motubrain2-nano-base'])assert(get('catalogList().some(m=>m.id==='+JSON.stringify(id)+')'));
@@ -1347,7 +1347,7 @@ assert.equal(rows.find(row=>row.benchmark==='aaS2Sv21'&&row.modelId==='fish-audi
 assert.equal(get('BENCHMARK_SNAPSHOTS.filter(s=>s.id&&s.id.startsWith("review-2026-12-15-")).length'),7);
 assert.equal(rows.find(row=>row.cohort==='terminal41-official-20261212'&&row.modelId==='gpt-6-3-astra').score,71.72);
 const codingRows=get('finderEvidence(FINDER_TASKS.find(t=>t.id==="coding")).rows');
-assert(codingRows.some(x=>x.m.id==='gpt-6-3-astra'&&x.r&&x.r.cohort==='terminal41-official-20261221'));
+assert(codingRows.some(x=>x.m.id==='gpt-6-3-astra'&&x.r&&x.r.cohort==='terminal41-official-20261228'));
 assert(codingRows.some(x=>x.m.id==='gpt-6-3-astra'&&x.r&&Math.abs(x.r.score-68.2)<0.001));
 assert(codingRows.some(x=>x.m.id==='deepseek-v4-1-flash-1214'&&x.r?.score===57));
 get('state.route="benchmarks";state.benchmarkViewMode="registered";state.metric="terminal41";state.benchmarkCohort="";state.benchmarkPage=1');
@@ -1545,7 +1545,7 @@ for(const r of dec18.filter(r=>r.sourceType==='provider-reported'))assert.equal(
 for(const k of ['fleursEnglishWer','commonVoice17EnglishWer','notsofarDer','notsofarTcpWer'])assert.equal(metrics[k].direction,'lower',k);
 // Shortcuts and hub cards read the new boards.
 const shortcuts=get('CURRENT_BENCHMARKS_ACTIVE');
-assert.equal(shortcuts[0].cohort,'aa-v51-20261222');
+assert.equal(shortcuts[0].cohort,'aa-v511-20261228');
 assert.equal(JSON.stringify(shortcuts.slice(1,3).map(b=>b.cohort)),JSON.stringify(['aa-aadecisionv21-20261218','aa-aaspeechtospeechindex-20261218']));
 const hub18=new Map(get('hubBoards()').map(b=>[b.spec.metric,b.group.id]));
 assert.equal(hub18.get('aaDecisionV21'),'aa-aadecisionv21-20261218');
@@ -1700,7 +1700,7 @@ console.log('December 18 packs, decision board and new records: pass');
   assert.equal(kimi.apiDate,null);
   assert.equal(kimi.weightsDate,null);
   assert(!get('isOpenModel(modelById("kimi-k3-2-flash"))'));
-  assert.equal(get('AA_CURRENT.models.find(x=>x[0]==="kimi-k3-2-flash")[3]'),43);
+  assert.equal(get('AA_CURRENT.models.find(x=>x[0]==="kimi-k3-2-flash")[3]'),44);
   const dec23=get('BENCHMARK_ROWS').filter(r=>r.checkedAt==='2026-12-23');
   assert(dec23.length>400&&dec23.every(r=>models.some(m=>m.id===r.modelId)),'every new score belongs to a catalog model');
   for(const id of ['kimi-k3-2-flash','subq-savant-1-5','nemotron-labs-cascade-3-30b-a3b','nemotron-labs-dory-2-0-4b','gpt-6-2-cyber'])assert(models.find(m=>m.id===id).profile.strengths.length>=2,id);
