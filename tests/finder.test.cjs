@@ -182,22 +182,22 @@ test('general finder: uncapped media types, search, provider and access filters 
 
 test('2026-12-28 main cards, registered view and finder follow the same snapshots',()=>{
   const boards=run('hubBoards()');
-  for(const [task,metric,id,expected] of [
-    ['writing','arena','gemini-helium',1497],
-    ['coding','terminal41','gemini-helium',60.6],
-    ['reasoning','hleDiamondReasoning','gemini-helium',76.8],
-    ['reasoning','hleDiamond','gemini-helium',64.7]
+  for(const [task,metric,id,expected,checked] of [
+    ['writing','arena','gemini-helium',1496,'2026-12-30'],
+    ['coding','terminal41','gemini-helium',60.6,'2026-12-28'],
+    ['reasoning','hleDiamondReasoning','gemini-helium',76.8,'2026-12-28'],
+    ['reasoning','hleDiamond','gemini-helium',64.7,'2026-12-28']
   ]){
     const card=boards.find(b=>b.spec.metric===metric);
     const pane=run(`finderEvidence(FINDER_TASKS.find(t=>t.id==='${task}'),{query:'',provider:'all',access:'all',sort:'latest',reasoningMetric:'${metric}'})`);
     assert.equal(pane.cohort,card.group.id);
     const match=pane.rows.find(x=>x.m.id===id).r;
-    assert.equal(match.checkedAt,'2026-12-28');
+    assert.equal(match.checkedAt,checked);
     assert.equal(Number(match.scoreText),expected);
     const html=run(`state.metric='${metric}';state.benchmarkCohort='';registeredBenchmarkView()`);
     assert(html.includes('value="'+pane.cohort+'" selected'));
   }
-  assert.equal(boards[0].group.id,'aa-v511-20261228');
+  assert.equal(boards[0].group.id,'aa-v511-20261230');
   assert.equal(run('AA_CURRENT.models[6][0]'),'gemini-helium');
   assert.equal(run('modelById("chatgpt-skydive").recordType'),'configuration');
   assert.equal(run('BENCHMARK_ROWS.filter(r=>r.modelId==="chatgpt-skydive"&&r.benchmark.startsWith("hle")).length'),0);
@@ -254,6 +254,7 @@ test('December 22 releases are searchable, correctly priced and replay-safe',()=
   run('applyProfiles20261222(MODELS)'); // same order as index.html: profiles are written last
   run('applyWeekly20261223(MODELS,METRICS,BENCHMARK_ROWS,BENCHMARK_SNAPSHOTS)');
   run('applyWeekly20261228(MODELS,METRICS,BENCHMARK_ROWS,BENCHMARK_SNAPSHOTS)');
+  run('applyWeekly20261230(MODELS,METRICS,BENCHMARK_ROWS,BENCHMARK_SNAPSHOTS)');
   assert.equal(run(snapshot)===before,true);
 });
 test('December 22 provider runs never fill blank independent scores',()=>{
