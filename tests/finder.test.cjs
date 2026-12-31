@@ -197,7 +197,7 @@ test('2026-12-28 main cards, registered view and finder follow the same snapshot
     const html=run(`state.metric='${metric}';state.benchmarkCohort='';registeredBenchmarkView()`);
     assert(html.includes('value="'+pane.cohort+'" selected'));
   }
-  assert.equal(boards[0].group.id,'aa-v511-20261231');
+  assert.equal(boards[0].group.id,'aa-v511-20270101');
   assert.equal(run('AA_CURRENT.models[6][0]'),'gemini-helium');
   assert.equal(run('modelById("chatgpt-skydive").recordType'),'configuration');
   assert.equal(run('BENCHMARK_ROWS.filter(r=>r.modelId==="chatgpt-skydive"&&r.benchmark.startsWith("hle")).length'),0);
@@ -256,6 +256,7 @@ test('December 22 releases are searchable, correctly priced and replay-safe',()=
   run('applyWeekly20261228(MODELS,METRICS,BENCHMARK_ROWS,BENCHMARK_SNAPSHOTS)');
   run('applyWeekly20261230(MODELS,METRICS,BENCHMARK_ROWS,BENCHMARK_SNAPSHOTS)');
   run('applyWeekly20261231(MODELS,METRICS,BENCHMARK_ROWS,BENCHMARK_SNAPSHOTS)');
+  run('applyWeekly20270101(MODELS,METRICS,BENCHMARK_ROWS,BENCHMARK_SNAPSHOTS)');
   assert.equal(run(snapshot)===before,true);
 });
 test('December 22 provider runs never fill blank independent scores',()=>{
