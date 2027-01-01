@@ -17,7 +17,7 @@ for (const [, attributes, content] of scripts) {
 // 2026-12-17: weekly review, dated leaderboard packs and the rebuilt AA overview list.
 // 2026-12-18: weekly review, AA boards that changed since 12-17 and the full Decision Index.
 const CURRENT_PACKS=['applyWeekly20261217','applyAaEvals20261217','applyAaMedia20261217','applyLeaderboards20261217','applyRoboticsBench20261217','applyAaCurrent20261217',
-  'applyWeekly20261218','applyAaUpdate20261218','applyCurrent20261218','applyAaReasoning20261219','applyWeekly20261219','applyWeekly20261221','applyWeekly20261222','applySourceReview20261218','applyPricing20261220','applyPricing20261222','applyPriceCorrections20261222','applyTaxonomy20261220','applyBenchRefresh20261222','applyCatalog20261221','applyProfiles20261222','applyWeekly20261223','applyVoice20261225','applyWeekly20261228','applyWeekly20261230','applyWeekly20261231','applyMenus20261222']
+  'applyWeekly20261218','applyAaUpdate20261218','applyCurrent20261218','applyAaReasoning20261219','applyWeekly20261219','applyWeekly20261221','applyWeekly20261222','applySourceReview20261218','applyPricing20261220','applyPricing20261222','applyPriceCorrections20261222','applyTaxonomy20261220','applyBenchRefresh20261222','applyCatalog20261221','applyProfiles20261222','applyWeekly20261223','applyVoice20261225','applyWeekly20261228','applyWeekly20261230','applyWeekly20261231','applyWeekly20270101','applyMenus20261222']
   .map(name=>name+'(MODELS,METRICS,BENCHMARK_ROWS,BENCHMARK_SNAPSHOTS)');
 // Dated packs hold ~10k rows. Historical replays below scan BENCHMARK_ROWS linearly, so the
 // 2026-12-17/18 rows are lifted out before a replay and written back by CURRENT_PACKS afterwards.
@@ -320,7 +320,7 @@ assert(get('comparisonBenchmarks([modelById('+JSON.stringify(unscored.id)+')]).i
 console.log('All-source coverage, pagination, empty states and benchmark comparison: pass');
 
 // Weekly additions: no guessed dates, no open-world/open-source confusion.
-assert.equal(models.length,797); // 2026-12-31: + 6 models (Qwen-Image-3.5, Qwen-Audio-4-ASR, Xing4.1-Flash, LLaDA3.0-Air-Preview, Uni-Merge Qwen3.5 9B Embodied 9in1, Xiaomi-Robotics-2); 2026-12-30: + 17 models; 2026-12-28: + 8 models and 4 Gemma checkpoints; 2026-12-25: 69 speech models (GPT-SoVITS, open TTS/ASR weights, voice APIs); 2026-12-23: Kimi K3.2 Flash, SubQ Savant 1.5, Cascade-3, Dory2.0; 2026-12-22: the two Perplexity Decider v1.3 free-route records merged into their catalog entries; GPT-Ada preview and both Claude 5.6 models; 2026-12-21 catalog update: + 144
+assert.equal(models.length,804); // 2027-01-01: + 7 models (Grok 5, River-1-Base, Agnes 3.1 Flash/Pro, SkyCUA-27B, Relic-Y2K-20B Base/Pheno); 2026-12-31: + 6 models (Qwen-Image-3.5, Qwen-Audio-4-ASR, Xing4.1-Flash, LLaDA3.0-Air-Preview, Uni-Merge Qwen3.5 9B Embodied 9in1, Xiaomi-Robotics-2); 2026-12-30: + 17 models; 2026-12-28: + 8 models and 4 Gemma checkpoints; 2026-12-25: 69 speech models (GPT-SoVITS, open TTS/ASR weights, voice APIs); 2026-12-23: Kimi K3.2 Flash, SubQ Savant 1.5, Cascade-3, Dory2.0; 2026-12-22: the two Perplexity Decider v1.3 free-route records merged into their catalog entries; GPT-Ada preview and both Claude 5.6 models; 2026-12-21 catalog update: + 144
 assert.equal(models.filter(m=>m.category==='robotics').length,72); // 2026-12-31: + Xiaomi-Robotics-2; 2026-12-30: + ETA-RL-27B, Hy4-Hypa
 for (const id of ["mai-transcribe-2-5","medgemma-2-e4b","medgemma-2-26b-a4b","amazon-ergo-1-0","molmo-3-4b","molmo-3-8b","gemini-4-live","gemini-4-live-translate","cellgemma-e4b"]) assert(modelByIdTest(id), `Missing ${id}`);
 function modelByIdTest(id) { return models.find(m => m.id === id); }
@@ -437,7 +437,7 @@ for(const [id,apiId,languages] of [
   assert(m.highlight.includes(languages));
   assert(!get('isOpenModel(modelById('+JSON.stringify(id)+'))'));
 }
-assert.equal(openCount,378); // 2026-12-31: + 3 open models (Xing4.1-Flash, LLaDA3.0-Air-Preview, Uni-Merge Qwen3.5 9B Embodied 9in1); 2026-12-30: + 10 new open models and MAGI-2 weights; 2026-12-28: + 12 and GLM-5.4; 2026-12-25: + 43 open speech models; 2026-12-23: Cascade-3, Dory2.0; 2026-12-21: + 72 from the catalog update; 2026-12-22: Kimi K3.1 Pro weights confirmed
+assert.equal(openCount,384); // 2027-01-01: + 6 open models (River-1-Base, Agnes 3.1 Flash/Pro, SkyCUA-27B, Relic-Y2K-20B Base/Pheno); 2026-12-31: + 3 open models (Xing4.1-Flash, LLaDA3.0-Air-Preview, Uni-Merge Qwen3.5 9B Embodied 9in1); 2026-12-30: + 10 new open models and MAGI-2 weights; 2026-12-28: + 12 and GLM-5.4; 2026-12-25: + 43 open speech models; 2026-12-23: Cascade-3, Dory2.0; 2026-12-21: + 72 from the catalog update; 2026-12-22: Kimi K3.1 Pro weights confirmed
 get('state.route="catalog";state.catalogCategory="voice";state.catalogRegion="all";state.catalogAccess="all";state.catalogQuery=""');
 assert(get('catalogList().some(m=>m.id==="gemini-3-8-flash-tts")'));
 assert(get('catalogList().some(m=>m.id==="gemini-3-8-flash-lite-tts")'));
@@ -491,11 +491,11 @@ assert.equal(get('catalogList().length'),models.length,'weekly open filter leaks
 console.log('September 28 launches, lineage, prices, benchmark metadata and filter isolation: pass');
 
 const priceStatuses=new Set(['verified','reference','provider-dependent','no-public-rate','unverified']);
-const firstPartyHosts=new Set(['www.kimi.ai','mistral.ai','elevenlabs.io','deepgram.com','subq.ai','openai.com','developers.openai.com','developers.cloudflare.com','platform.claude.com','ai.google.dev','cloud.google.com','api-docs.deepseek.com','docs.x.ai','docs.meshy.ai','docs.z.ai','docs.mistral.ai','platform.minimaxi.com','www.upstage.ai','help.aliyun.com','ideogram.ai','particle.ai','fal.ai','blog.google','www.inceptionlabs.ai','microsoft.ai','learn.microsoft.com','dev.meta.ai','research.meta.ai','www.anthropic.com','www.minimax.io','platform.kimi.ai','huggingface.co','www.liquid.ai','tinker-docs.thinkingmachines.ai','docs.aws.amazon.com','docs.qwencloud.com','platform.stepfun.ai','platform.minimax.io','kling.ai','fish.audio','bfl.ai','openrouter.ai','gr.inc','higgsfield.ai']);
+const firstPartyHosts=new Set(['www.kimi.ai','mistral.ai','elevenlabs.io','deepgram.com','subq.ai','openai.com','developers.openai.com','developers.cloudflare.com','platform.claude.com','ai.google.dev','cloud.google.com','api-docs.deepseek.com','docs.x.ai','docs.meshy.ai','docs.z.ai','docs.mistral.ai','platform.minimaxi.com','www.upstage.ai','help.aliyun.com','ideogram.ai','particle.ai','fal.ai','blog.google','www.inceptionlabs.ai','microsoft.ai','learn.microsoft.com','dev.meta.ai','research.meta.ai','www.anthropic.com','www.minimax.io','platform.kimi.ai','huggingface.co','www.liquid.ai','tinker-docs.thinkingmachines.ai','docs.aws.amazon.com','docs.qwencloud.com','platform.stepfun.ai','platform.minimax.io','kling.ai','fish.audio','bfl.ai','openrouter.ai','gr.inc','higgsfield.ai','wiki.agnes-ai.com','docs.grok.com','spacexsi.com']);
 for(const m of models){
   const p=m.apiPricing;
   assert(p&&priceStatuses.has(p.status), 'missing price status: '+m.id);
-  assert(['2026-09-24','2026-09-27','2026-09-28','2026-09-29','2026-10-01','2026-10-05','2026-10-12','2026-10-19','2026-10-23','2026-10-26','2026-10-31','2026-11-02','2026-11-09','2026-11-13','2026-11-16','2026-11-18','2026-11-19','2026-11-23','2026-11-30','2026-12-04','2026-12-07','2026-12-09','2026-12-14','2026-12-15','2026-12-17','2026-12-18','2026-12-19','2026-12-20','2026-12-21','2026-12-22','2026-12-23','2026-12-25','2026-12-28','2026-12-30','2026-12-31'].includes(p.checkedAt),'unexpected price check date: '+m.id);
+  assert(['2026-09-24','2026-09-27','2026-09-28','2026-09-29','2026-10-01','2026-10-05','2026-10-12','2026-10-19','2026-10-23','2026-10-26','2026-10-31','2026-11-02','2026-11-09','2026-11-13','2026-11-16','2026-11-18','2026-11-19','2026-11-23','2026-11-30','2026-12-04','2026-12-07','2026-12-09','2026-12-14','2026-12-15','2026-12-17','2026-12-18','2026-12-19','2026-12-20','2026-12-21','2026-12-22','2026-12-23','2026-12-25','2026-12-28','2026-12-30','2026-12-31','2027-01-01'].includes(p.checkedAt),'unexpected price check date: '+m.id);
   if(p.status==='verified'){
     assert(firstPartyHosts.has(new URL(p.source).hostname),'unofficial price source: '+m.id);
     assert(['USD','CNY','CREDITS'].includes(p.currency) && p.unit && p.rates.length,'incomplete price: '+m.id);
@@ -732,7 +732,7 @@ assert.equal(effortScores('solar-mini-4')['provider default'],24);
 assert.equal(rows.find(r=>r.modelId==='solar-mini-4'&&r.benchmark==='aaIntelligenceQuoted432').score,24.1);
 assert.equal(models.find(m=>m.id==='mercury-voice').category,'reasoning','Mercury Voice is a text LLM in a voice pipeline');
 assert.equal(models.find(m=>m.id==='mercury-voice').releaseDate,'2026-09-29');
-assert(models.filter(m=>m.date>='2026-09-01').every(m=>m.benchmarkReview&&['2026-10-01','2026-10-05','2026-10-12','2026-10-19','2026-10-23','2026-10-26','2026-10-31','2026-11-02','2026-11-09','2026-11-13','2026-11-16','2026-11-18','2026-11-19','2026-11-23','2026-11-30','2026-12-04','2026-12-07','2026-12-14','2026-12-15','2026-12-17','2026-12-18','2026-12-19','2026-12-21','2026-12-22','2026-12-23','2026-12-25','2026-12-28','2026-12-30','2026-12-31'].includes(m.benchmarkReview.checkedAt)));
+assert(models.filter(m=>m.date>='2026-09-01').every(m=>m.benchmarkReview&&['2026-10-01','2026-10-05','2026-10-12','2026-10-19','2026-10-23','2026-10-26','2026-10-31','2026-11-02','2026-11-09','2026-11-13','2026-11-16','2026-11-18','2026-11-19','2026-11-23','2026-11-30','2026-12-04','2026-12-07','2026-12-14','2026-12-15','2026-12-17','2026-12-18','2026-12-19','2026-12-21','2026-12-22','2026-12-23','2026-12-25','2026-12-28','2026-12-30','2026-12-31','2027-01-01'].includes(m.benchmarkReview.checkedAt)));
 assert.equal(models.find(m=>m.id==='gemini-3-8-flash-lite-tts').benchmarkReview.aaStatus,'not-applicable');
 assert.equal(models.find(m=>m.id==='decision-model-preview').benchmarkReview.aaStatus,'unconfirmed');
 get('state.benchmarkViewMode="artificial-analysis"');
@@ -1288,7 +1288,7 @@ assert.equal(rows.find(row=>row.modelId==='qwen4-35b-a3b'&&row.cohort==='qwen4-p
 assert.equal(rows.find(row=>row.modelId==='step-5'&&row.cohort==='step5-provider-20261201'&&row.benchmark==='terminal41').score,44.4);
 assert.equal(get('BENCHMARK_SNAPSHOTS.filter(s=>s.id&&s.id.startsWith("review-2026-12-07-")).length'),8);
 // 2026-12-17 shortcuts lead with the full AA board; the December Terminal-Bench board stays listed.
-assert.equal(get('CURRENT_BENCHMARKS_ACTIVE[0].cohort'),'aa-v511-20261231');
+assert.equal(get('CURRENT_BENCHMARKS_ACTIVE[0].cohort'),'aa-v511-20270101');
 assert(get('CURRENT_BENCHMARKS_ACTIVE.some(b=>b.cohort==="terminal41-official-20261228")'));
 assert(rows.filter(row=>row.checkedAt==='2026-12-07').every(row=>row.harness&&row.tools&&row.reasoningBudget&&row.benchmarkVersion));
 get('state.route="opensource";state.catalogCategory="all";state.catalogRegion="China";state.catalogAccess="all";state.catalogQuery=""');
@@ -1545,7 +1545,7 @@ for(const r of dec18.filter(r=>r.sourceType==='provider-reported'))assert.equal(
 for(const k of ['fleursEnglishWer','commonVoice17EnglishWer','notsofarDer','notsofarTcpWer'])assert.equal(metrics[k].direction,'lower',k);
 // Shortcuts and hub cards read the new boards.
 const shortcuts=get('CURRENT_BENCHMARKS_ACTIVE');
-assert.equal(shortcuts[0].cohort,'aa-v511-20261231');
+assert.equal(shortcuts[0].cohort,'aa-v511-20270101');
 assert.equal(JSON.stringify(shortcuts.slice(1,3).map(b=>b.cohort)),JSON.stringify(['aa-aadecisionv21-20261218','aa-aaspeechtospeechindex-20261218']));
 const hub18=new Map(get('hubBoards()').map(b=>[b.spec.metric,b.group.id]));
 assert.equal(hub18.get('aaDecisionV21'),'aa-aadecisionv21-20261218');
@@ -1721,7 +1721,7 @@ console.log('December 18 packs, decision board and new records: pass');
   assert.equal(allRows.find(r=>r.modelId==='qwen-audio-4-tts'&&r.benchmark==='aaTtsArena'&&r.cohort==='aa-aattsprovidervoice-20261230').officialRank,1);
   assert.equal(allRows.find(r=>r.modelId==='qwen-audio-4-tts'&&r.benchmark==='aaTtsCloneArena'&&r.cohort==='aa-aattscontrolledvoice-20261230').score,1274);
   assert.equal(allRows.filter(r=>r.cohort==='lmarenatext-20261228').length,15);
-  assert.equal(get('CURRENT_BENCHMARKS_ACTIVE[0].cohort'),'aa-v511-20261231');
+  assert.equal(get('CURRENT_BENCHMARKS_ACTIVE[0].cohort'),'aa-v511-20270101');
   assert.equal(get('modelById("magi-2").weightsDate'),'2026-12-28');
   assert.equal(get('modelById("kimi-k3-2-flash").apiDate'),'2026-12-28');
   assert.equal(get('modelById("telegram-tinyasr").license'),'Apache-2.0');
@@ -1739,8 +1739,8 @@ console.log('December 18 packs, decision board and new records: pass');
   assert.equal(allRows.filter(r=>r.checkedAt==='2026-12-31').length,107);
   assert.equal(allRows.filter(r=>r.cohort==='aa-v511-20261231').length,107);
   assert.equal(allRows.find(r=>r.modelId==='xing4-1-flash'&&r.benchmark==='aaIntelligenceV511'&&r.cohort==='aa-v511-20261231').score,33);
-  assert.equal(get('CURRENT_BENCHMARKS_ACTIVE[0].cohort'),'aa-v511-20261231');
-  assert.equal(get('AA_CURRENT.checkedAt'),'2026-12-31');
+  assert.equal(get('CURRENT_BENCHMARKS_ACTIVE[0].cohort'),'aa-v511-20270101');
+  assert.equal(get('AA_CURRENT.checkedAt'),'2027-01-01');
   assert.equal(get('modelById("qwen-image-3-5").apiPricing.currency'),'CNY');
   assert.equal(get('modelById("qwen-image-3-5").apiPricing.rates[0].amount'),0.05);
   assert.equal(get('modelById("qwen-image-3-5").weightsDate'),null);
@@ -1759,4 +1759,44 @@ console.log('December 18 packs, decision board and new records: pass');
   assert(!get('isOpenModel(modelById("xiaomi-robotics-2"))'));
   assert.equal(get('modelById("xiaomi-robotics-2").weightsDate'),null);
   console.log('December 31 releases and refreshed AA snapshot: pass');
+}
+
+// January 1: Grok 5 beta, River-1-Base, Agnes 3.1 Flash/Pro, SkyCUA-27B and two Relic checkpoints.
+{
+  for(const id of ['grok-5','river-1-base','agnes-3-1-flash','agnes-3-1-pro','skycua-27b','relic-y2k-20b-base','relic-y2k-20b-pheno']){
+    const m=models.find(x=>x.id===id);assert(m&&m.checkedAt==='2027-01-01',id);
+  }
+  assert.equal(allRows.filter(r=>r.checkedAt==='2027-01-01').length,111);
+  assert.equal(allRows.filter(r=>r.cohort==='aa-v511-20270101').length,111);
+  assert.equal(allRows.find(r=>r.modelId==='grok-5'&&r.benchmark==='aaIntelligenceV511'&&r.modelVariant==='Max'&&r.cohort==='aa-v511-20270101').score,60);
+  assert.equal(allRows.find(r=>r.modelId==='grok-5'&&r.benchmark==='aaIntelligenceV511'&&r.modelVariant==='Low'&&r.cohort==='aa-v511-20270101').score,48);
+  assert.equal(allRows.filter(r=>r.benchmark==='aaIntelligenceV511'&&r.cohort==='aa-v511-20261231').length,107);
+  assert.equal(get('CURRENT_BENCHMARKS_ACTIVE[0].cohort'),'aa-v511-20270101');
+  assert.equal(get('AA_CURRENT.checkedAt'),'2027-01-01');
+  assert.equal(get('AA_CURRENT.newIds[0]'),'grok-5');
+  assert.equal(get('modelById("grok-5").apiPricing.status'),'verified');
+  assert.equal(get('modelById("grok-5").apiPricing.rates[0].amount'),1);
+  assert.equal(get('modelById("grok-5").apiModelId'),'grok-5-beta');
+  assert.equal(get('modelById("grok-5").previewDate'),'2026-12-31');
+  assert.equal(get('modelById("grok-5").releaseDate'),null);
+  assert.equal(get('modelById("grok-5").weightsDate'),null);
+  assert.equal(get('modelById("grok-5").benchmarkReview.aaStatus'),'confirmed');
+  assert(!get('isOpenModel(modelById("grok-5"))'));
+  assert.equal(get('modelById("river-1-base").accessType'),'open-weights');
+  assert.equal(get('modelById("river-1-base").weightsDate'),'2026-12-31');
+  assert.equal(get('modelById("river-1-base").apiPricing.status'),'provider-dependent');
+  assert.equal(get('isOpenModel(modelById("agnes-3-1-flash"))'),true);
+  assert.equal(get('modelById("agnes-3-1-flash").accessType'),'open-source-license');
+  assert.equal(get('modelById("agnes-3-1-flash").apiPricing.rates[0].amount'),0.0025);
+  assert.equal(get('modelById("agnes-3-1-pro").accessType'),'open-weights');
+  assert.equal(get('modelById("agnes-3-1-pro").license'),'Qwen Community License 1.0');
+  assert.equal(get('modelById("agnes-3-1-pro").apiPricing.rates[0].amount'),0.003);
+  assert.equal(get('modelById("skycua-27b").accessType'),'open-source-license');
+  assert.equal(get('modelById("skycua-27b").apiPricing.status'),'no-public-rate');
+  assert.equal(get('modelById("skycua-27b").regionTags.includes("China open weights")'),true);
+  assert.equal(get('modelById("relic-y2k-20b-base").license'),'Apache-2.0');
+  assert.equal(get('modelById("relic-y2k-20b-base").context'),'4,096 토큰 (장문맥 확장 전)');
+  assert.equal(get('modelById("relic-y2k-20b-pheno").context'),'131,072 토큰');
+  assert.equal(get('isOpenModel(modelById("relic-y2k-20b-pheno"))'),true);
+  console.log('January 1 releases and refreshed AA snapshot: pass');
 }
