@@ -257,6 +257,7 @@ test('December 22 releases are searchable, correctly priced and replay-safe',()=
   run('applyWeekly20261230(MODELS,METRICS,BENCHMARK_ROWS,BENCHMARK_SNAPSHOTS)');
   run('applyWeekly20261231(MODELS,METRICS,BENCHMARK_ROWS,BENCHMARK_SNAPSHOTS)');
   run('applyWeekly20270101(MODELS,METRICS,BENCHMARK_ROWS,BENCHMARK_SNAPSHOTS)');
+  run('applyWeekly20270102(MODELS,METRICS,BENCHMARK_ROWS,BENCHMARK_SNAPSHOTS)');
   assert.equal(run(snapshot)===before,true);
 });
 test('December 22 provider runs never fill blank independent scores',()=>{
